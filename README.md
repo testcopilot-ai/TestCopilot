@@ -1,5 +1,5 @@
 # Replication package for paper  
-# "Scenario-Driven Test Case Generation with Autonomous Agents"
+# "Scenario-Driven Test Case Generation via a Structured LLM Pipeline"
 
 ![Architecture](TestCopilot_module.PNG)
 
