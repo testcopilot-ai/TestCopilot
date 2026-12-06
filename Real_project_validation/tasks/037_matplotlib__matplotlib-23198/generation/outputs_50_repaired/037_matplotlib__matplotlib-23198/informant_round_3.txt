@@ -1,0 +1,5 @@
+{
+  "verdict": "FAIL",
+  "feedback": "Tests for ncols keyword fail on both buggy and fixed versions because the buggy version does not accept ncols as a keyword argument; the test expects ncols to work but it doesn't on the fixed version either (the patch adds ncols as a keyword-only argument after ncol, but the test passes ncols as a positional keyword which is not supported). The test must be adjusted to match the actual API: ncols is a keyword-only argument that must be passed after ncol, and the internal attribute is _ncols. The test should use ncol for the old spelling and ncols for the new spelling correctly.",
+  "violations": ["1", "2", "5", "6", "7"]
+}

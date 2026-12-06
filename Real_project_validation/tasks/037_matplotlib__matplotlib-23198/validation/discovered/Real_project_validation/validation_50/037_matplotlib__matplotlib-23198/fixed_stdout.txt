@@ -1,0 +1,35 @@
+.F..F..                                                                  [100%]
+=================================== FAILURES ===================================
+__________________________ test_legend_ncols_keyword ___________________________
+
+    def test_legend_ncols_keyword():
+        """Test that legend() accepts ncols keyword argument (new spelling)."""
+        fig, ax = plt.subplots()
+        ax.plot([0, 1], [0, 1], label='test')
+        leg = ax.legend(ncols=3)
+        assert leg is not None
+        assert hasattr(leg, '_ncols'), "Legend should have _ncols attribute"
+>       assert leg._ncols == 3, f"Expected _ncols=3, got {leg._ncols}"
+E       AssertionError: Expected _ncols=3, got 1
+E       assert 1 == 3
+E        +  where 1 = <matplotlib.legend.Legend object at 0x75e1d28a6170>._ncols
+
+tests/testcopilot_generated/test_generated.py:25: AssertionError
+___________________________ test_figure_legend_ncols ___________________________
+
+    def test_figure_legend_ncols():
+        """Test that fig.legend() accepts ncols keyword argument."""
+        fig = plt.figure()
+        leg = fig.legend(['a', 'b', 'c'], ncols=3)
+        assert leg is not None
+        assert hasattr(leg, '_ncols'), "Legend should have _ncols attribute"
+>       assert leg._ncols == 3, f"Expected _ncols=3, got {leg._ncols}"
+E       AssertionError: Expected _ncols=3, got 1
+E       assert 1 == 3
+E        +  where 1 = <matplotlib.legend.Legend object at 0x75e1d26dd8d0>._ncols
+
+tests/testcopilot_generated/test_generated.py:53: AssertionError
+=========================== short test summary info ============================
+FAILED tests/testcopilot_generated/test_generated.py::test_legend_ncols_keyword
+FAILED tests/testcopilot_generated/test_generated.py::test_figure_legend_ncols
+2 failed, 5 passed in 0.77s

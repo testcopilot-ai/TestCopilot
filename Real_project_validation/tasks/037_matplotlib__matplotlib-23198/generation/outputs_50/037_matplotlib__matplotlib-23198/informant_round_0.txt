@@ -1,0 +1,8 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The generated test 'test_ncols_single_handle' expects _ncols=1 for a single handle with ncols=2, but the patch sets _ncols to ncols if ncols != 1 else ncol, so for a single handle it sets _ncols=1 only if ncols==1; with ncols=2 it would be 2, not 1. This contradicts the patch logic.",
+  "violations": [
+    "1. The test must align with the issue / functional requirement.",
+    "5. The test must contain meaningful assertions."
+  ]
+}

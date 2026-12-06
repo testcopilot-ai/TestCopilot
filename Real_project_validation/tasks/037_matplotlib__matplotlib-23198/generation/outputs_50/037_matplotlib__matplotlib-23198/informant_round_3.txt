@@ -1,0 +1,8 @@
+{
+  "verdict": "FAIL",
+  "feedback": "Test test_ncols_single_handle incorrectly asserts _ncols==2, but the issue states that with a single handle, ncols should be forced to 1. Also, test_ncols_invalid_value does not have a meaningful assertion for the ValueError case.",
+  "violations": [
+    "The test must align with the issue / functional requirement.",
+    "The test must contain meaningful assertions."
+  ]
+}

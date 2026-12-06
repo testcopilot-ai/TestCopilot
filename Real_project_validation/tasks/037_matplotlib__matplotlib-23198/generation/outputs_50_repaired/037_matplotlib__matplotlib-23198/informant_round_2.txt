@@ -1,0 +1,5 @@
+{
+  "verdict": "FAIL",
+  "feedback": "Tests for ncols keyword fail on both buggy and fixed versions because the buggy version does not accept ncols as a keyword argument; the test expects ncols to work but it doesn't on the fixed version either (the patch only adds backward compatibility for ncol, not ncols as a primary parameter). The test is not specific to the issue: the issue is about inconsistency between ncol/ncols, but the patch makes ncols the primary parameter and ncol a deprecated synonym. The test incorrectly assumes ncols is accepted directly, which is not the case in the fixed version (the patch changes the internal parameter name but still accepts ncol as a keyword). The test must be revised to match the actual fix.",
+  "violations": ["1", "2", "5", "6", "7"]
+}

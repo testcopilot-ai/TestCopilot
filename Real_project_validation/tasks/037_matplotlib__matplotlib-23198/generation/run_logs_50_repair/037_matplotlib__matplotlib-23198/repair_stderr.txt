@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "[LOCAL_PATH_OMITTED]", line 835, in <module>
+    main()
+  File "[LOCAL_PATH_OMITTED]", line 665, in main
+    raw_scenario_output = client.chat(
+  File "[LOCAL_PATH_OMITTED]", line 82, in chat
+    raise RuntimeError(f"DeepSeek request failed after retries: {last_err}")
+RuntimeError: DeepSeek request failed after retries: DeepSeek API error 401: {"error":{"message":"Authentication Fails, Your api key: ****1877 is invalid","type":"authentication_error","param":null,"code":"invalid_request_error"}}
