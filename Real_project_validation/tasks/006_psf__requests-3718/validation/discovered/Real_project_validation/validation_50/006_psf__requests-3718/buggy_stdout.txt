@@ -1,0 +1,190 @@
+.FFF..                                                                   [100%]
+=================================== FAILURES ===================================
+_ TestResponseContentWithNoneRaw.test_content_with_raw_none_and_status_code_200 _
+
+self = <tests.testcopilot_generated.test_generated.TestResponseContentWithNoneRaw testMethod=test_content_with_raw_none_and_status_code_200>
+
+    def test_content_with_raw_none_and_status_code_200(self):
+        r = Response()
+        r.raw = None
+        r.status_code = 200
+>       self.assertIsNone(r.content)
+
+tests/testcopilot_generated/test_generated.py:15: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+requests/models.py:775: in content
+    self._content = bytes().join(self.iter_content(CONTENT_CHUNK_SIZE)) or bytes()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def generate():
+        # Special case for urllib3.
+        if hasattr(self.raw, 'stream'):
+            try:
+                for chunk in self.raw.stream(chunk_size, decode_content=True):
+                    yield chunk
+            except ProtocolError as e:
+                raise ChunkedEncodingError(e)
+            except DecodeError as e:
+                raise ContentDecodingError(e)
+            except ReadTimeoutError as e:
+                raise ConnectionError(e)
+        else:
+            # Standard file-like object.
+            while True:
+>               chunk = self.raw.read(chunk_size)
+E               AttributeError: 'NoneType' object has no attribute 'read'
+
+requests/models.py:708: AttributeError
+_ TestResponseContentWithNoneRaw.test_content_with_raw_none_and_status_code_301 _
+
+self = <tests.testcopilot_generated.test_generated.TestResponseContentWithNoneRaw testMethod=test_content_with_raw_none_and_status_code_301>
+
+    def test_content_with_raw_none_and_status_code_301(self):
+        r = Response()
+        r.raw = None
+        r.status_code = 301
+>       self.assertIsNone(r.content)
+
+tests/testcopilot_generated/test_generated.py:21: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+requests/models.py:775: in content
+    self._content = bytes().join(self.iter_content(CONTENT_CHUNK_SIZE)) or bytes()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def generate():
+        # Special case for urllib3.
+        if hasattr(self.raw, 'stream'):
+            try:
+                for chunk in self.raw.stream(chunk_size, decode_content=True):
+                    yield chunk
+            except ProtocolError as e:
+                raise ChunkedEncodingError(e)
+            except DecodeError as e:
+                raise ContentDecodingError(e)
+            except ReadTimeoutError as e:
+                raise ConnectionError(e)
+        else:
+            # Standard file-like object.
+            while True:
+>               chunk = self.raw.read(chunk_size)
+E               AttributeError: 'NoneType' object has no attribute 'read'
+
+requests/models.py:708: AttributeError
+_ TestResponseContentWithNoneRaw.test_content_with_raw_none_and_status_code_404 _
+
+self = <tests.testcopilot_generated.test_generated.TestResponseContentWithNoneRaw testMethod=test_content_with_raw_none_and_status_code_404>
+
+    def test_content_with_raw_none_and_status_code_404(self):
+        r = Response()
+        r.raw = None
+        r.status_code = 404
+>       self.assertIsNone(r.content)
+
+tests/testcopilot_generated/test_generated.py:27: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+requests/models.py:775: in content
+    self._content = bytes().join(self.iter_content(CONTENT_CHUNK_SIZE)) or bytes()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def generate():
+        # Special case for urllib3.
+        if hasattr(self.raw, 'stream'):
+            try:
+                for chunk in self.raw.stream(chunk_size, decode_content=True):
+                    yield chunk
+            except ProtocolError as e:
+                raise ChunkedEncodingError(e)
+            except DecodeError as e:
+                raise ContentDecodingError(e)
+            except ReadTimeoutError as e:
+                raise ConnectionError(e)
+        else:
+            # Standard file-like object.
+            while True:
+>               chunk = self.raw.read(chunk_size)
+E               AttributeError: 'NoneType' object has no attribute 'read'
+
+requests/models.py:708: AttributeError
+=============================== warnings summary ===============================
+requests/packages/urllib3/connectionpool.py:103
+  [LOCAL_PATH_OMITTED] DeprecationWarning: invalid escape sequence '\*'
+    """
+
+requests/packages/urllib3/connectionpool.py:453
+  [LOCAL_PATH_OMITTED] DeprecationWarning: invalid escape sequence '\*'
+    """
+
+requests/packages/urllib3/connectionpool.py:847
+  [LOCAL_PATH_OMITTED] DeprecationWarning: invalid escape sequence '\*'
+    """
+
+requests/packages/urllib3/poolmanager.py:84
+  [LOCAL_PATH_OMITTED] DeprecationWarning: invalid escape sequence '\*'
+    """
+
+requests/models.py:821
+  [LOCAL_PATH_OMITTED] DeprecationWarning: invalid escape sequence '\*'
+    """Returns the json-encoded content of a response, if any.
+
+requests/api.py:60
+  [LOCAL_PATH_OMITTED] DeprecationWarning: invalid escape sequence '\*'
+    """Sends a GET request.
+
+requests/api.py:74
+  [LOCAL_PATH_OMITTED] DeprecationWarning: invalid escape sequence '\*'
+    """Sends a OPTIONS request.
+
+requests/api.py:87
+  [LOCAL_PATH_OMITTED] DeprecationWarning: invalid escape sequence '\*'
+    """Sends a HEAD request.
+
+requests/api.py:100
+  [LOCAL_PATH_OMITTED] DeprecationWarning: invalid escape sequence '\*'
+    """Sends a POST request.
+
+requests/api.py:114
+  [LOCAL_PATH_OMITTED] DeprecationWarning: invalid escape sequence '\*'
+    """Sends a PUT request.
+
+requests/api.py:128
+  [LOCAL_PATH_OMITTED] DeprecationWarning: invalid escape sequence '\*'
+    """Sends a PATCH request.
+
+requests/api.py:142
+  [LOCAL_PATH_OMITTED] DeprecationWarning: invalid escape sequence '\*'
+    """Sends a DELETE request.
+
+requests/sessions.py:493
+  [LOCAL_PATH_OMITTED] DeprecationWarning: invalid escape sequence '\*'
+    """Sends a GET request. Returns :class:`Response` object.
+
+requests/sessions.py:504
+  [LOCAL_PATH_OMITTED] DeprecationWarning: invalid escape sequence '\*'
+    """Sends a OPTIONS request. Returns :class:`Response` object.
+
+requests/sessions.py:515
+  [LOCAL_PATH_OMITTED] DeprecationWarning: invalid escape sequence '\*'
+    """Sends a HEAD request. Returns :class:`Response` object.
+
+requests/sessions.py:526
+  [LOCAL_PATH_OMITTED] DeprecationWarning: invalid escape sequence '\*'
+    """Sends a POST request. Returns :class:`Response` object.
+
+requests/sessions.py:538
+  [LOCAL_PATH_OMITTED] DeprecationWarning: invalid escape sequence '\*'
+    """Sends a PUT request. Returns :class:`Response` object.
+
+requests/sessions.py:549
+  [LOCAL_PATH_OMITTED] DeprecationWarning: invalid escape sequence '\*'
+    """Sends a PATCH request. Returns :class:`Response` object.
+
+requests/sessions.py:560
+  [LOCAL_PATH_OMITTED] DeprecationWarning: invalid escape sequence '\*'
+    """Sends a DELETE request. Returns :class:`Response` object.
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/testcopilot_generated/test_generated.py::TestResponseContentWithNoneRaw::test_content_with_raw_none_and_status_code_200
+FAILED tests/testcopilot_generated/test_generated.py::TestResponseContentWithNoneRaw::test_content_with_raw_none_and_status_code_301
+FAILED tests/testcopilot_generated/test_generated.py::TestResponseContentWithNoneRaw::test_content_with_raw_none_and_status_code_404
+3 failed, 3 passed, 19 warnings in 0.25s
