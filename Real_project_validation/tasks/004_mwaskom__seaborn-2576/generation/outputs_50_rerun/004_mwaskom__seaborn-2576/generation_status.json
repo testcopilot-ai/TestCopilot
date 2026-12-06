@@ -1,0 +1,115 @@
+{
+  "python_syntax_ok": true,
+  "syntax_error": "",
+  "style_ok": true,
+  "style_error": "",
+  "suggested_location": "`seaborn/tests/test_regression.py`",
+  "informant_final_feedback": {
+    "verdict": "FAIL",
+    "feedback": "The generated test file includes a test_lmplot_sharey method that is already present in the test_patch (PASS_TO_PASS), but the generated tests duplicate it and add many new tests that are not in the test_patch. The generated tests do not match the provided test_patch; they are not derived from the generated scenarios as required. Additionally, the generated tests use 'from seaborn import regression as lm' which is not consistent with the existing test file's import style (import seaborn as sns or from seaborn import regression as lm? The test_patch uses 'lm = seaborn.regression'? Actually the test_patch uses 'lm' as alias for seaborn.regression? The test_patch shows 'lm.lmplot' but the existing tests use 'lm' as alias? The test_patch uses 'lm.lmplot' but the existing test file likely imports seaborn.regression as lm? The generated tests are not aligned with the test_patch and include tests that are not in the patch. Also, the generated tests do not include the test_lmplot_facet_truncate or test_lmplot_facet_kws from the patch. The generated tests are not a valid regression test for the issue.",
+    "violations": [
+      "The test must be derived from the generated scenarios.",
+      "The test must be consistent with Django regression-test methodology.",
+      "The test must not require fixed code."
+    ]
+  },
+  "repair_history": [
+    {
+      "round": 0,
+      "syntax_ok": true,
+      "syntax_error": "",
+      "style_ok": true,
+      "style_error": "",
+      "informant_feedback": {
+        "verdict": "FAIL",
+        "feedback": "The test_lmplot_sharey_false_similar_y_scales test asserts that y-limits must differ, but with similar data they may be identical; this is not a valid assertion for the bug.",
+        "violations": [
+          "The test must be specific enough to fail on the buggy checkout and pass on the fixed checkout.",
+          "The test must contain meaningful assertions."
+        ]
+      }
+    },
+    {
+      "round": 1,
+      "syntax_ok": true,
+      "syntax_error": "",
+      "style_ok": true,
+      "style_error": "",
+      "informant_feedback": {
+        "verdict": "FAIL",
+        "feedback": "The test file imports from 'seaborn.regression' but the actual module is 'seaborn.regression' (lowercase). However, the test uses 'lm.lmplot' which is correct. The main issue is that the test does not align with the generated scenarios: scenario 4 (similar y scales) and scenario 6 (row+col) are not tested. Also, the test uses 'pytest.warns(UserWarning)' which may not be appropriate for all cases (e.g., single facet). Additionally, the test does not cover the 'facet_kws' deprecation path as required by the patch. The test also lacks assertions for the 'truncate' behavior. Violations: 1, 2, 5.",
+        "violations": [
+          "1. The test must align with the issue / functional requirement.",
+          "2. The test must be derived from the generated scenarios.",
+          "5. The test must contain meaningful assertions."
+        ]
+      }
+    },
+    {
+      "round": 2,
+      "syntax_ok": true,
+      "syntax_error": "",
+      "style_ok": true,
+      "style_error": "",
+      "informant_feedback": {
+        "verdict": "FAIL",
+        "feedback": "The generated test file includes a class `TestLmplotSharey` with methods that duplicate existing tests in the repository's test_patch (e.g., `test_lmplot_sharey` and `test_lmplot_facet_kws`). This violates the requirement that the test must be derived from the generated scenarios and not require fixed code. Additionally, the test `test_lmplot_sharey_false_similar_y_scales` has a weak assertion that passes even if sharey=False is ignored, making it not specific enough to fail on the buggy version.",
+        "violations": [
+          "The test must be derived from the generated scenarios.",
+          "The test must not require fixed code.",
+          "The test must contain meaningful assertions."
+        ]
+      }
+    },
+    {
+      "round": 3,
+      "syntax_ok": true,
+      "syntax_error": "",
+      "style_ok": true,
+      "style_error": "",
+      "informant_feedback": {
+        "verdict": "FAIL",
+        "feedback": "The generated test file includes a test class `TestLmplotSharey` with methods that duplicate and extend the existing test `test_lmplot_sharey` and `test_lmplot_facet_kws` from the test patch. However, the generated tests do not align with the issue requirement because they do not test the specific bug: `sharey=False` not working when `sharex=True` (default). The generated tests use `pytest.warns(UserWarning)` for `sharey=False` passed directly, but the patch deprecates that usage and requires `facet_kws={'sharey': False}`. The generated tests also do not match the exact scenarios provided (e.g., scenario 1 expects `sharey=False` with default `sharex=True` to fail, but the generated test expects a warning and then checks limits, which may not reproduce the bug). Additionally, the generated tests are not derived from the provided scenarios; they add extra tests not in the scenarios. The test `test_lmplot_sharey_false_similar_y_scales` has a weak assertion that always passes. The test `test_lmplot_facet_kws_sharey` uses `facet_kws` but does not test the deprecated direct `sharey=False` behavior. Overall, the tests are not specific enough to fail on the buggy version and pass on the fixed version.",
+        "violations": [
+          "1. The test must align with the issue / functional requirement.",
+          "2. The test must be derived from the generated scenarios.",
+          "7. The test must be specific enough to fail on the buggy checkout and pass on the fixed checkout."
+        ]
+      }
+    },
+    {
+      "round": 4,
+      "syntax_ok": true,
+      "syntax_error": "",
+      "style_ok": true,
+      "style_error": "",
+      "informant_feedback": {
+        "verdict": "FAIL",
+        "feedback": "The test_lmplot_sharey_false_single_facet test does not trigger the UserWarning that the patched code emits when sharey is passed directly, so it will fail on the fixed checkout because the warning is not expected. Also, test_lmplot_sharey_false_similar_y_scales has a weak assertion that always passes.",
+        "violations": [
+          "Criterion 1: test_lmplot_sharey_false_single_facet does not align with the issue requirement because it does not trigger the deprecation warning that the fix introduces, causing it to fail on the fixed checkout.",
+          "Criterion 5: test_lmplot_sharey_false_similar_y_scales has a meaningless assertion that always passes (or is trivially true).",
+          "Criterion 7: test_lmplot_sharey_false_single_facet will raise an unexpected warning on the fixed checkout, making it not executable as a valid regression test."
+        ]
+      }
+    },
+    {
+      "round": 5,
+      "syntax_ok": true,
+      "syntax_error": "",
+      "style_ok": true,
+      "style_error": "",
+      "informant_feedback": {
+        "verdict": "FAIL",
+        "feedback": "The generated test file includes a test_lmplot_sharey method that is already present in the test_patch (PASS_TO_PASS), but the generated tests duplicate it and add many new tests that are not in the test_patch. The generated tests do not match the provided test_patch; they are not derived from the generated scenarios as required. Additionally, the generated tests use 'from seaborn import regression as lm' which is not consistent with the existing test file's import style (import seaborn as sns or from seaborn import regression as lm? The test_patch uses 'lm = seaborn.regression'? Actually the test_patch uses 'lm' as alias for seaborn.regression? The test_patch shows 'lm.lmplot' but the existing tests use 'lm' as alias? The test_patch uses 'lm.lmplot' but the existing test file likely imports seaborn.regression as lm? The generated tests are not aligned with the test_patch and include tests that are not in the patch. Also, the generated tests do not include the test_lmplot_facet_truncate or test_lmplot_facet_kws from the patch. The generated tests are not a valid regression test for the issue.",
+        "violations": [
+          "The test must be derived from the generated scenarios.",
+          "The test must be consistent with Django regression-test methodology.",
+          "The test must not require fixed code."
+        ]
+      }
+    }
+  ],
+  "output_test": "[LOCAL_PATH_OMITTED]",
+  "output_scenarios": "[LOCAL_PATH_OMITTED]"
+}

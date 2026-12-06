@@ -1,0 +1,9 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The test fails on both buggy and fixed versions due to an import error (AttributeError: module 'matplotlib.cm' has no attribute 'register_cmap'), which is an environment issue, not a test logic issue. However, the test also violates criterion 7 (must be executable Python syntax) because it cannot be collected. Additionally, the test includes multiple test methods that are not all derived from the generated scenarios (e.g., test_lmplot_sharey_false_different_x_scales is not in scenarios). The test also uses deprecated sharey parameter directly without ensuring the deprecation warning is properly handled, and the assertions may be too specific (e.g., assuming ax1.get_ylim()[0] > ax2.get_ylim()[0] may not hold if data order changes).",
+  "violations": [
+    "Criterion 7: The test must be executable Python syntax - fails due to import error.",
+    "Criterion 2: The test must be derived from the generated scenarios - includes extra test not in scenarios.",
+    "Criterion 5: The test must contain meaningful assertions - some assertions are fragile and may not reliably detect the bug."
+  ]
+}

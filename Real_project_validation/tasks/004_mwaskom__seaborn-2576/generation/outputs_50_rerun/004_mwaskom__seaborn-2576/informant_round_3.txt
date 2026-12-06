@@ -1,0 +1,9 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The generated test file includes a test class `TestLmplotSharey` with methods that duplicate and extend the existing test `test_lmplot_sharey` and `test_lmplot_facet_kws` from the test patch. However, the generated tests do not align with the issue requirement because they do not test the specific bug: `sharey=False` not working when `sharex=True` (default). The generated tests use `pytest.warns(UserWarning)` for `sharey=False` passed directly, but the patch deprecates that usage and requires `facet_kws={'sharey': False}`. The generated tests also do not match the exact scenarios provided (e.g., scenario 1 expects `sharey=False` with default `sharex=True` to fail, but the generated test expects a warning and then checks limits, which may not reproduce the bug). Additionally, the generated tests are not derived from the provided scenarios; they add extra tests not in the scenarios. The test `test_lmplot_sharey_false_similar_y_scales` has a weak assertion that always passes. The test `test_lmplot_facet_kws_sharey` uses `facet_kws` but does not test the deprecated direct `sharey=False` behavior. Overall, the tests are not specific enough to fail on the buggy version and pass on the fixed version.",
+  "violations": [
+    "1. The test must align with the issue / functional requirement.",
+    "2. The test must be derived from the generated scenarios.",
+    "7. The test must be specific enough to fail on the buggy checkout and pass on the fixed checkout."
+  ]
+}

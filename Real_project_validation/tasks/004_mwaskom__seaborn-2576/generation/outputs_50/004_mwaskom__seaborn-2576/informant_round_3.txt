@@ -1,0 +1,9 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The test contains a production-code patch (style_error) and uses incorrect import paths (seaborn.utils instead of seaborn).",
+  "violations": [
+    "The test must not contain a production-code patch.",
+    "The test must be consistent with Django regression-test methodology.",
+    "The test must be executable Python syntax."
+  ]
+}

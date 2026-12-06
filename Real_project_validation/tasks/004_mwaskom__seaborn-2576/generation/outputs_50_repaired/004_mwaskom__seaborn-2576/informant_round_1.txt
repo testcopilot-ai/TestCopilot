@@ -1,0 +1,10 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The test fails on both buggy and fixed versions due to an import error (AttributeError: module 'matplotlib.cm' has no attribute 'register_cmap'), indicating an environment incompatibility, not a test logic issue. Additionally, the test does not align with the generated scenarios (e.g., missing scenario 3 for similar y scales, scenario 5 for single facet, scenario 6 for facet_kws sharey, scenario 7 for xlim). The test also uses deprecated sharey parameter without testing the new facet_kws API as required by the patch.",
+  "violations": [
+    "1. The test must align with the issue / functional requirement.",
+    "2. The test must be derived from the generated scenarios.",
+    "6. The test must be consistent with Django regression-test methodology.",
+    "7. The test must be executable Python syntax."
+  ]
+}

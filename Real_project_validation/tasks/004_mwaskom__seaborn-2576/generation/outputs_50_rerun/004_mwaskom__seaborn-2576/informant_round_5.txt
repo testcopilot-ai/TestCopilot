@@ -1,0 +1,9 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The generated test file includes a test_lmplot_sharey method that is already present in the test_patch (PASS_TO_PASS), but the generated tests duplicate it and add many new tests that are not in the test_patch. The generated tests do not match the provided test_patch; they are not derived from the generated scenarios as required. Additionally, the generated tests use 'from seaborn import regression as lm' which is not consistent with the existing test file's import style (import seaborn as sns or from seaborn import regression as lm? The test_patch uses 'lm = seaborn.regression'? Actually the test_patch uses 'lm' as alias for seaborn.regression? The test_patch shows 'lm.lmplot' but the existing tests use 'lm' as alias? The test_patch uses 'lm.lmplot' but the existing test file likely imports seaborn.regression as lm? The generated tests are not aligned with the test_patch and include tests that are not in the patch. Also, the generated tests do not include the test_lmplot_facet_truncate or test_lmplot_facet_kws from the patch. The generated tests are not a valid regression test for the issue.",
+  "violations": [
+    "The test must be derived from the generated scenarios.",
+    "The test must be consistent with Django regression-test methodology.",
+    "The test must not require fixed code."
+  ]
+}

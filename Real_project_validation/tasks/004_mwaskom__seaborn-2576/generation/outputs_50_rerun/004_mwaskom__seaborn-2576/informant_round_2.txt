@@ -1,0 +1,9 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The generated test file includes a class `TestLmplotSharey` with methods that duplicate existing tests in the repository's test_patch (e.g., `test_lmplot_sharey` and `test_lmplot_facet_kws`). This violates the requirement that the test must be derived from the generated scenarios and not require fixed code. Additionally, the test `test_lmplot_sharey_false_similar_y_scales` has a weak assertion that passes even if sharey=False is ignored, making it not specific enough to fail on the buggy version.",
+  "violations": [
+    "The test must be derived from the generated scenarios.",
+    "The test must not require fixed code.",
+    "The test must contain meaningful assertions."
+  ]
+}

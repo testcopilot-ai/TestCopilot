@@ -1,0 +1,15 @@
+Scenarios:
+
+1. Condition: lmplot is called with sharey=False and col faceting, using data where y values have very different scales across facets (e.g., one facet has y in range 2-5, another has y in range 200-500). Expected behavior: Each facet should have its own y-axis limits that reflect the data in that facet only, so the y-axis ranges should be different between facets. Why this exposes the issue: The bug causes sharey=False to be ignored, making all facets share the same y-axis limits, which prevents individual rescaling.
+
+2. Condition: lmplot is called with sharey=False and sharex=False simultaneously, using data where both x and y values have different scales across facets. Expected behavior: Both x and y axes should be independently scaled per facet. Why this exposes the issue: The issue report notes that adding sharex=False makes sharey=False work, so testing the combination verifies the workaround and the underlying bug.
+
+3. Condition: lmplot is called with sharey=False and col faceting, using data where y values have similar scales across facets (e.g., both facets have y in range 2-7). Expected behavior: Even with similar data ranges, the y-axis limits should not be forced to be identical; they should be independently determined per facet. Why this exposes the issue: The bug forces shared y limits even when data ranges are similar, so the test verifies that limits are not artificially equalized.
+
+4. Condition: lmplot is called with sharey=False and both row and col faceting, using data where y values have different scales across all facets. Expected behavior: Each subplot in the grid should have its own y-axis limits. Why this exposes the issue: The bug affects all faceting dimensions, so testing with both row and col ensures the fix works for multi-dimensional faceting.
+
+5. Condition: lmplot is called with sharey=False and a single facet (only one level of the col variable). Expected behavior: The plot should render without error and have reasonable y-axis limits. Why this exposes the issue: The bug might cause errors or incorrect behavior even with a single facet when sharey=False is passed.
+
+6. Condition: lmplot is called with facet_kws={'sharey': False} instead of passing sharey directly, using data with different y scales. Expected behavior: The y-axis limits should be independently scaled per facet, and no deprecation warning should be raised (since the new API is used). Why this exposes the issue: The fix introduces a new facet_kws parameter and deprecates the direct sharey parameter, so testing the new API ensures it works correctly.
+
+7. Condition: lmplot is called with facet_kws={'xlim': (-4, 20)} to set custom x-axis limits, using data with x values in a different range. Expected behavior: All facets should have x-axis limits set to (-4, 20), overriding the data-driven limits. Why this exposes the issue: The issue also mentions that xlim is not accepted by lmplot, so this tests that facet_kws can pass xlim to FacetGrid correctly.

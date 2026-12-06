@@ -1,0 +1,84 @@
+{
+  "python_syntax_ok": true,
+  "syntax_error": "",
+  "style_ok": false,
+  "style_error": "Output appears to contain a patch or production-code change",
+  "suggested_location": "`tests/test_regression_load_dataset.py`",
+  "informant_final_feedback": {
+    "verdict": "FAIL",
+    "feedback": "The test contains a production-code patch (style_error) and uses incorrect import paths (seaborn.utils instead of seaborn).",
+    "violations": [
+      "The test must not contain a production-code patch.",
+      "The test must be consistent with Django regression-test methodology.",
+      "The test must be executable Python syntax."
+    ]
+  },
+  "repair_history": [
+    {
+      "round": 0,
+      "syntax_ok": true,
+      "syntax_error": "",
+      "style_ok": false,
+      "style_error": "Output appears to contain a patch or production-code change",
+      "informant_feedback": {
+        "verdict": "FAIL",
+        "feedback": "The test contains a production-code patch (style_error) and uses incorrect import paths (seaborn.utils instead of seaborn).",
+        "violations": [
+          "The test must not contain a production-code patch.",
+          "The test must be consistent with Django regression-test methodology.",
+          "The test must be executable Python syntax."
+        ]
+      }
+    },
+    {
+      "round": 1,
+      "syntax_ok": true,
+      "syntax_error": "",
+      "style_ok": false,
+      "style_error": "Output appears to contain a patch or production-code change",
+      "informant_feedback": {
+        "verdict": "FAIL",
+        "feedback": "The test contains a production-code patch (style_error) and uses incorrect import paths (seaborn.utils instead of seaborn).",
+        "violations": [
+          "The test must not contain a production-code patch.",
+          "The test must be consistent with Django regression-test methodology.",
+          "The test must be executable Python syntax."
+        ]
+      }
+    },
+    {
+      "round": 2,
+      "syntax_ok": true,
+      "syntax_error": "",
+      "style_ok": false,
+      "style_error": "Output appears to contain a patch or production-code change",
+      "informant_feedback": {
+        "verdict": "FAIL",
+        "feedback": "The test contains a production-code patch (style_error) and uses incorrect import paths (seaborn.utils instead of seaborn).",
+        "violations": [
+          "The test must not contain a production-code patch.",
+          "The test must be consistent with Django regression-test methodology.",
+          "The test must be executable Python syntax."
+        ]
+      }
+    },
+    {
+      "round": 3,
+      "syntax_ok": true,
+      "syntax_error": "",
+      "style_ok": false,
+      "style_error": "Output appears to contain a patch or production-code change",
+      "informant_feedback": {
+        "verdict": "FAIL",
+        "feedback": "The test contains a production-code patch (style_error) and uses incorrect import paths (seaborn.utils instead of seaborn).",
+        "violations": [
+          "The test must not contain a production-code patch.",
+          "The test must be consistent with Django regression-test methodology.",
+          "The test must be executable Python syntax."
+        ]
+      }
+    }
+  ],
+  "output_test": "[LOCAL_PATH_OMITTED]",
+  "output_scenarios": "[LOCAL_PATH_OMITTED]"
+}
