@@ -1,0 +1,7 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The test uses hardcoded URLs (httpbin.org) instead of the test helper httpbin() from the project's test suite, violating Django/Requests regression-test methodology.",
+  "violations": [
+    "The test must be consistent with Django regression-test methodology."
+  ]
+}

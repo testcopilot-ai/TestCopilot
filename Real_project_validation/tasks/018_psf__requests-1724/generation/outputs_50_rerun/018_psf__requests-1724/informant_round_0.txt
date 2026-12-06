@@ -1,0 +1,9 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The test uses httpbin.org, an external service, which is not consistent with Django regression-test methodology that requires isolated, reproducible tests. Also, the test imports builtin_str but does not use it, and the test is not minimal—it includes many scenarios that are not directly derived from the issue's core requirement.",
+  "violations": [
+    "The test must be consistent with Django regression-test methodology.",
+    "The test must be derived from the generated scenarios.",
+    "The test must be specific enough to fail on the buggy checkout and pass on the fixed checkout."
+  ]
+}

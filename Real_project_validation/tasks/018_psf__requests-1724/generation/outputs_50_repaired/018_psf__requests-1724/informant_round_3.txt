@@ -1,0 +1,10 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The test uses httpbin.org URLs which require network access and are unreliable (503 errors in output). The test should avoid external network calls and instead test the internal preparation logic that triggers the bug. Also, the test file path is incorrect causing FileNotFoundError.",
+  "violations": [
+    "1. The test must align with the issue / functional requirement.",
+    "5. The test must contain meaningful assertions.",
+    "6. The test must be consistent with Django regression-test methodology.",
+    "7. The test must be executable Python syntax."
+  ]
+}

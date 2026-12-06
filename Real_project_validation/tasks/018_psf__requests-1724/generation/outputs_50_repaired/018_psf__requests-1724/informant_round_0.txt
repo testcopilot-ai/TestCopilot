@@ -1,0 +1,10 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The test relies on external httpbin.org, which returns 503 (service unavailable) in the test environment, causing all assertions to fail. The test does not fail specifically on the buggy version and pass on the fixed version; it fails on both due to network dependency. Additionally, the test uses file paths that do not exist in the test directory.",
+  "violations": [
+    "1. The test must align with the issue / functional requirement.",
+    "5. The test must contain meaningful assertions.",
+    "6. The test must be consistent with Django regression-test methodology.",
+    "7. The test must be executable Python syntax."
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The test uses httpbin.org, an external service, which is not consistent with Django regression-test methodology that requires isolated, reproducible tests without external dependencies.",
+  "violations": [
+    "Criterion 6: The test must be consistent with Django regression-test methodology (no external network calls)."
+  ]
+}
