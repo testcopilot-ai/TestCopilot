@@ -1,0 +1,5 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The test uses 'block_collapse' which is not imported; the import statement is missing 'block_collapse'.",
+  "violations": ["7. The test must be executable Python syntax."]
+}

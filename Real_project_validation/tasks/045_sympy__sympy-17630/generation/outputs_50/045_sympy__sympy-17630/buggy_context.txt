@@ -1,0 +1,835 @@
+### File: setup.py
+#!/usr/bin/env python
+"""Setup script for SymPy.
+
+This uses Setuptools (https://setuptools.pypa.io/en/latest/) the standard
+python mechanism for installing packages.
+For the easiest installation just type the command (you'll probably need
+root privileges for that):
+
+    pip install .
+
+This will install the library in the default location. For instructions on
+how to customize the installation procedure read the output of:
+
+    pip install --help
+
+In addition, there are some other commands:
+
+    python setup.py test  -> will run the complete test suite
+
+To get a full list of available commands, read the output of:
+
+    python setup.py --help-commands
+
+Or, if all else fails, feel free to write to the sympy list at
+sympy@googlegroups.com and ask for help.
+"""
+
+import sys
+import os
+import subprocess
+from pathlib import Path
+
+from setuptools import setup, Command
+from setuptools.command.sdist import sdist
+
+
+# This directory
+dir_setup = os.path.dirname(os.path.realpath(__file__))
+
+extra_kwargs = {
+    'zip_safe': False,
+    'entry_points': {
+        'console_scripts': [
+            'isympy = isympy:main',
+        ]
+    }
+}
+
+# Keep in sync with sympy/__init__.py and python_requires below
+if sys.version_info < (3, 10):
+    print("SymPy requires Python 3.9 or newer. Python %d.%d detected"
+          % sys.version_info[:2])
+    sys.exit(-1)
+
+# Check that this list is uptodate against the result of the command:
+# python bin/generate_module_list.py
+modules = [
+    'sympy.algebras',
+    'sympy.assumptions',
+    'sympy.assumptions.handlers',
+    'sympy.assumptions.predicates',
+    'sympy.assumptions.relation',
+    'sympy.benchmarks',
+    'sympy.calculus',
+    'sympy.categories',
+    'sympy.codegen',
+    'sympy.combinatorics',
+    'sympy.concrete',
+    'sympy.core',
+    'sympy.core.benchmarks',
+    'sympy.crypto',
+    'sympy.diffgeom',
+    'sympy.discrete',
+    'sympy.external',
+    'sympy.functions',
+    'sympy.functions.combinatorial',
+    'sympy.functions.elementary',
+    'sympy.functions.elementary.benchmarks',
+    'sympy.functions.special',
+    'sympy.functions.special.benchmarks',
+    'sympy.geometry',
+    'sympy.holonomic',
+    'sympy.integrals',
+    'sympy.integrals.benchmarks',
+    'sympy.interactive',
+    'sympy.liealgebras',
+    'sympy.logic',
+    'sympy.logic.algorithms',
+    'sympy.logic.utilities',
+    'sympy.matrices',
+    'sympy.matrices.benchmarks',
+    'sympy.matrices.expressions',
+    'sympy.multipledispatch',
+    'sympy.ntheory',
+    'sympy.parsing',
+    'sympy.parsing.autolev',
+    'sympy.parsing.autolev._antlr',
+    'sympy.parsing.c',
+    'sympy.parsing.fortran',
+    'sympy.parsing.latex',
+    'sympy.parsing.latex._antlr',
+    'sympy.parsing.latex.lark',
+    'sympy.physics',
+    'sympy.physics.biomechanics',
+    'sympy.physics.continuum_mechanics',
+    'sympy.physics.control',
+    'sympy.physics.hep',
+    'sympy.physics.mechanics',
+    'sympy.physics.optics',
+    'sympy.physics.quantum',
+    'sympy.physics.units',
+    'sympy.physics.units.definitions',
+    'sympy.physics.units.systems',
+    'sympy.physics.vector',
+    'sympy.plotting',
+    'sympy.plotting.backends',
+    'sympy.plotting.backends.matplotlibbackend',
+    'sympy.plotting.backends.textbackend',
+    'sympy.plotting.intervalmath',
+    'sympy.plotting.pygletplot',
+    'sympy.polys',
+    'sympy.polys.agca',
+    'sympy.polys.benchmarks',
+    'sympy.polys.domains',
+    'sympy.polys.matrices',
+    'sympy.polys.numberfields',
+    'sympy.polys.series',
+    'sympy.printing',
+    'sympy.printing.pretty',
+    'sympy.sandbox',
+    'sympy.series',
+    'sympy.series.benchmarks',
+    'sympy.sets',
+    'sympy.sets.handlers',
+    'sympy.simplify',
+    'sympy.solvers',
+    'sympy.solvers.benchmarks',
+    'sympy.solvers.diophantine',
+    'sympy.solvers.ode',
+    'sympy.stats',
+    'sympy.stats.sampling',
+    'sympy.strategies',
+    'sympy.strategies.branch',
+    'sympy.tensor',
+    'sympy.tensor.array',
+    'sympy.tensor.array.expressions',
+    'sympy.testing',
+    'sympy.unify',
+    'sympy.utilities',
+    'sympy.utilities._compilation',
+    'sympy.utilities.mathml',
+    'sympy.utilities.mathml.data',
+    'sympy.vector',
+]
+
+
+class test_sympy(Command):
+    """Runs all tests under the sympy/ folder
+    """
+
+    description = "run all tests and doctests; also see bin/test and bin/doctest"
+    user_options = []  # setuptools complains if this is not here.
+
+    def __init__(self, *args):
+        self.args = args[0]  # so we can pass it to other classes
+        Command.__init__(self, *args)
+
+    def initialize_options(self):  # setuptools wants this
+        pass
+
+    def finalize_options(self):    # this too
+        pass
+
+    def run(self):
+        from sympy.testing import runtests
+        runtests.run_all_tests()
+
+
+class antlr(Command):
+    """Generate code with antlr4"""
+    description = "generate parser code from antlr grammars"
+    user_options = []  # setuptools complains if this is not here.
+
+    def __init__(self, *args):
+        self.args = args[0]  # so w
+
+
+### File: conftest.py
+# -*- coding: utf-8 -*-
+
+from __future__ import print_function, division, absolute_import
+
+import os
+from itertools import chain
+import json
+import sys
+import warnings
+import pytest
+from sympy.testing.runtests import setup_pprint, _get_doctest_blacklist
+
+durations_path = os.path.join(os.path.dirname(__file__), '.ci', 'durations.json')
+blacklist_path = os.path.join(os.path.dirname(__file__), '.ci', 'blacklisted.json')
+
+collect_ignore = _get_doctest_blacklist()
+
+# Set up printing for doctests
+setup_pprint(disable_line_wrap=False)
+sys.__displayhook__ = sys.displayhook
+#from sympy import pprint_use_unicode
+#pprint_use_unicode(False)
+
+
+def _mk_group(group_dict):
+    return list(chain(*[[k+'::'+v for v in files] for k, files in group_dict.items()]))
+
+if os.path.exists(durations_path):
+    with open(durations_path, 'rt') as fin:
+        text = fin.read()
+    veryslow_group, slow_group = [_mk_group(group_dict) for group_dict in json.loads(text)]
+else:
+    # warnings in conftest has issues: https://github.com/pytest-dev/pytest/issues/2891
+    warnings.warn("conftest.py:22: Could not find %s, --quickcheck and --veryquickcheck will have no effect.\n" % durations_path)
+    veryslow_group, slow_group = [], []
+
+if os.path.exists(blacklist_path):
+    with open(blacklist_path, 'rt') as stream:
+        blacklist_group = _mk_group(json.load(stream))
+else:
+    warnings.warn("conftest.py:28: Could not find %s, no tests will be skipped due to blacklisting\n" % blacklist_path)
+    blacklist_group = []
+
+
+def pytest_addoption(parser):
+    parser.addoption("--quickcheck", dest="runquick", action="store_true",
+                     help="Skip very slow tests (see ./ci/parse_durations_log.py)")
+    parser.addoption("--veryquickcheck", dest="runveryquick", action="store_true",
+                     help="Skip slow & very slow (see ./ci/parse_durations_log.py)")
+
+
+def pytest_configure(config):
+    # register an additional marker
+    config.addinivalue_line("markers", "slow: manually marked test as slow (use .ci/durations.json instead)")
+    config.addinivalue_line("markers", "quickcheck: skip very slow tests")
+    config.addinivalue_line("markers", "veryquickcheck: skip slow & very slow tests")
+
+
+def pytest_runtest_setup(item):
+    if isinstance(item, pytest.Function):
+        if item.nodeid in veryslow_group and (item.config.getvalue("runquick") or
+                                              item.config.getvalue("runveryquick")):
+            pytest.skip("very slow test, skipping since --quickcheck or --veryquickcheck was passed.")
+            return
+        if item.nodeid in slow_group and item.config.getvalue("runveryquick"):
+            pytest.skip("slow test, skipping since --veryquickcheck was passed.")
+            return
+
+        if item.nodeid in blacklist_group:
+            pytest.skip("blacklisted test, see %s" % blacklist_path)
+            return
+
+
+
+### File: isympy.py
+"""
+Python shell for SymPy.
+
+This is just a normal Python shell (IPython shell if you have the
+IPython package installed), that executes the following commands for
+the user:
+
+    >>> from __future__ import division
+    >>> from sympy import *
+    >>> x, y, z, t = symbols('x y z t')
+    >>> k, m, n = symbols('k m n', integer=True)
+    >>> f, g, h = symbols('f g h', cls=Function)
+    >>> init_printing()
+
+So starting 'isympy' is equivalent to starting Python (or IPython) and
+executing the above commands by hand.  It is intended for easy and quick
+experimentation with SymPy.  isympy is a good way to use SymPy as an
+interactive calculator. If you have IPython and Matplotlib installed, then
+interactive plotting is enabled by default.
+
+COMMAND LINE OPTIONS
+--------------------
+
+-c CONSOLE, --console=CONSOLE
+
+     Use the specified shell (Python or IPython) shell as the console
+     backend instead of the default one (IPython if present, Python
+     otherwise), e.g.:
+
+        $isympy -c python
+
+    CONSOLE must be one of 'ipython' or 'python'
+
+-p PRETTY, --pretty PRETTY
+
+    Setup pretty-printing in SymPy. When pretty-printing is enabled,
+    expressions can be printed with Unicode or ASCII. The default is
+    to use pretty-printing (with Unicode if the terminal supports it).
+    When this option is 'no', expressions will not be pretty-printed
+    and ASCII will be used:
+
+        $isympy -p no
+
+    PRETTY must be one of 'unicode', 'ascii', or 'no'
+
+-t TYPES, --types=TYPES
+
+    Setup the ground types for the polys.  By default, gmpy ground types
+    are used if gmpy2 or gmpy is installed, otherwise it falls back to python
+    ground types, which are a little bit slower.  You can manually
+    choose python ground types even if gmpy is installed (e.g., for
+    testing purposes):
+
+        $isympy -t python
+
+    TYPES must be one of 'gmpy', 'gmpy1' or 'python'
+
+    Note that the ground type gmpy1 is primarily intended for testing; it
+    forces the use of gmpy version 1 even if gmpy2 is available.
+
+    This is the same as setting the environment variable
+    SYMPY_GROUND_TYPES to the given ground type (e.g.,
+    SYMPY_GROUND_TYPES='gmpy')
+
+    The ground types can be determined interactively from the variable
+    sympy.polys.domains.GROUND_TYPES.
+
+-o ORDER, --order ORDER
+
+    Setup the ordering of terms for printing.  The default is lex, which
+    orders terms lexicographically (e.g., x**2 + x + 1). You can choose
+    other orderings, such as rev-lex, which will use reverse
+    lexicographic ordering (e.g., 1 + x + x**2):
+
+        $isympy -o rev-lex
+
+    ORDER must be one of 'lex', 'rev-lex', 'grlex', 'rev-grlex',
+    'grevlex', 'rev-grevlex', 'old', or 'none'.
+
+    Note that for very large expressions, ORDER='none' may speed up
+    printing considerably but the terms will have no canonical order.
+
+-q, --quiet
+
+    Print only Python's and SymPy's versions to stdout at startup.
+
+-d, --doctest
+
+    Use the same format that should be used for doctests.  This is
+    equivalent to -c python -p no.
+
+-C, --no-cache
+
+    Disable the caching mechanism.  Disabling the cache may slow certain
+    operations down considerably.  This is useful for testing the cache,
+    or for benchmarking, as the cache can result in deceptive timings.
+
+    This is equivalent to setting the environment variable
+    SYMPY_USE_CACHE to 'no'.
+
+-a, --auto-symbols (requires at least IPython 0.11)
+
+    Automatically create missing symbols.  Normally, typing a name of a
+    Symbol that has not been instantiated first would raise NameError,
+    but with this option enabled, any undefined name will be
+    automatically created as a Symbol.
+
+    Note that this is intended only for interactive, calculator style
+    usage. In a script that uses SymPy, Symbols should be instantiated
+    at the top, so that it's clear what they are.
+
+    This will not override any names that are already defined, which
+    includes the single character letters represented by the mnemonic
+    QCOSINE (see the "Gotchas and Pitfalls" document in the
+    documentation). You can delete existing names by executing "del
+    name".  If a name is defined, typing "'name' in dir()" will return True.
+
+    The Symbols that are created using this have default assumptions.
+    If you want to place assumptions on symbols, you should create them
+    using symbols() or var().
+
+    Finally, this only works in the top level namespace. So, for
+    example, if you define a function in isympy with an undefined
+    Symbol, it will not work.
+
+    See also the -i and -I options.
+
+-i, --int-to-Integer (requires at least IPython 0.11)
+
+    Automatically wrap int literals with Integer.  This makes it so that
+    things like 1/2 will come out as Rational(1, 2), rather than 0.5.  This
+    works by preprocessing the source and wrapping all int literals with
+    Integer.  Note that this will not change the behavior of int literals
+    assigned to variables, and it also won't change the behavior of functions
+    th
+
+
+### File: sympy/abc.py
+"""
+This module exports all latin and greek letters as Symbols, so you can
+conveniently do
+
+    >>> from sympy.abc import x, y
+
+instead of the slightly more clunky-looking
+
+    >>> from sympy import symbols
+    >>> x, y = symbols('x y')
+
+Caveats
+=======
+
+1. As of the time of writing this, the names ``O``, ``S``, ``I``, ``N``,
+``E``, and ``Q`` are colliding with names defined in SymPy. If you import them
+from both ``sympy.abc`` and ``sympy``, the second import will "win".
+This is an issue only for * imports, which should only be used for short-lived
+code such as interactive sessions and throwaway scripts that do not survive
+until the next SymPy upgrade, where ``sympy`` may contain a different set of
+names.
+
+2. This module does not define symbol names on demand, i.e.
+``from sympy.abc import foo`` will be reported as an error because
+``sympy.abc`` does not contain the name ``foo``. To get a symbol named ``foo``,
+you still need to use ``Symbol('foo')`` or ``symbols('foo')``.
+You can freely mix usage of ``sympy.abc`` and ``Symbol``/``symbols``, though
+sticking with one and only one way to get the symbols does tend to make the code
+more readable.
+
+The module also defines some special names to help detect which names clash
+with the default SymPy namespace.
+
+``_clash1`` defines all the single letter variables that clash with
+SymPy objects; ``_clash2`` defines the multi-letter clashing symbols;
+and ``_clash`` is the union of both. These can be passed for ``locals``
+during sympification if one desires Symbols rather than the non-Symbol
+objects for those names.
+
+Examples
+========
+
+>>> from sympy import S
+>>> from sympy.abc import _clash1, _clash2, _clash
+>>> S("Q & C", locals=_clash1)
+C & Q
+>>> S('pi(x)', locals=_clash2)
+pi(x)
+>>> S('pi(C, Q)', locals=_clash)
+pi(C, Q)
+
+"""
+from __future__ import annotations
+from typing import Any
+
+import string
+
+from .core import Symbol, symbols
+from .core.alphabets import greeks
+from sympy.parsing.sympy_parser import null
+
+##### Symbol definitions #####
+
+# Implementation note: The easiest way to avoid typos in the symbols()
+# parameter is to copy it from the left-hand side of the assignment.
+
+a, b, c, d, e, f, g, h, i, j = symbols('a, b, c, d, e, f, g, h, i, j', seq=True)
+k, l, m, n, o, p, q, r, s, t = symbols('k, l, m, n, o, p, q, r, s, t', seq=True)
+u, v, w, x, y, z = symbols('u, v, w, x, y, z', seq=True)
+
+A, B, C, D, E, F, G, H, I, J = symbols('A, B, C, D, E, F, G, H, I, J', seq=True)
+K, L, M, N, O, P, Q, R, S, T = symbols('K, L, M, N, O, P, Q, R, S, T', seq=True)
+U, V, W, X, Y, Z = symbols('U, V, W, X, Y, Z', seq=True)
+
+alpha, beta, gamma, delta = symbols('alpha, beta, gamma, delta', seq=True)
+epsilon, zeta, eta, theta = symbols('epsilon, zeta, eta, theta', seq=True)
+iota, kappa, lamda, mu = symbols('iota, kappa, lamda, mu', seq=True)
+nu, xi, omicron, pi = symbols('nu, xi, omicron, pi', seq=True)
+rho, sigma, tau, upsilon = symbols('rho, sigma, tau, upsilon', seq=True)
+phi, chi, psi, omega = symbols('phi, chi, psi, omega', seq=True)
+
+
+##### Clashing-symbols diagnostics #####
+
+# We want to know which names in SymPy collide with those in here.
+# This is mostly for diagnosing SymPy's namespace during SymPy development.
+
+_latin = list(string.ascii_letters)
+# QOSINE should not be imported as they clash; gamma, pi and zeta clash, too
+_greek = list(greeks) # make a copy, so we can mutate it
+# Note: We import lamda since lambda is a reserved keyword in Python
+_greek.remove("lambda")
+_greek.append("lamda")
+
+ns: dict[str, Any] = {}
+exec('from sympy import *', ns)
+_clash1: dict[str, Any] = {}
+_clash2: dict[str, Any] = {}
+while ns:
+    _k, _ = ns.popitem()
+    if _k in _greek:
+        _clash2[_k] = null
+        _greek.remove(_k)
+    elif _k in _latin:
+        _clash1[_k] = null
+        _latin.remove(_k)
+_clash = {}
+_clash.update(_clash1)
+_clash.update(_clash2)
+
+del _latin, _greek, Symbol, _k, null
+
+
+
+### File: sympy/__init__.py
+# noqa: I002
+"""
+SymPy is a Python library for symbolic mathematics. It aims to become a
+full-featured computer algebra system (CAS) while keeping the code as simple
+as possible in order to be comprehensible and easily extensible.  SymPy is
+written entirely in Python. It depends on mpmath, and other external libraries
+may be optionally for things like plotting support.
+
+See the webpage for more information and documentation:
+
+    https://sympy.org
+
+"""
+
+
+# Keep this in sync with setup.py/pyproject.toml
+import sys
+if sys.version_info < (3, 9):
+    raise ImportError("Python version 3.9 or above is required for SymPy.")
+del sys
+
+
+try:
+    import mpmath
+except ImportError:
+    raise ImportError("SymPy now depends on mpmath as an external library. "
+    "See https://docs.sympy.org/latest/install.html#mpmath for more information.")
+
+del mpmath
+
+from sympy.release import __version__
+from sympy.core.cache import lazy_function
+
+if 'dev' in __version__:
+    def enable_warnings():
+        import warnings
+        warnings.filterwarnings('default',   '.*',   DeprecationWarning, module='sympy.*')
+        del warnings
+    enable_warnings()
+    del enable_warnings
+
+
+def __sympy_debug():
+    # helper function so we don't import os globally
+    import os
+    debug_str = os.getenv('SYMPY_DEBUG', 'False')
+    if debug_str in ('True', 'False'):
+        return eval(debug_str)
+    else:
+        raise RuntimeError("unrecognized value for SYMPY_DEBUG: %s" %
+                           debug_str)
+# Fails py2 test if using type hinting
+SYMPY_DEBUG = __sympy_debug()  # type: bool
+
+
+from .core import (sympify, SympifyError, cacheit, Basic, Atom,
+        preorder_traversal, S, Expr, AtomicExpr, UnevaluatedExpr, Symbol,
+        Wild, Dummy, symbols, var, Number, Float, Rational, Integer,
+        NumberSymbol, RealNumber, igcd, ilcm, seterr, E, I, nan, oo, pi, zoo,
+        AlgebraicNumber, comp, mod_inverse, Pow, integer_nthroot, integer_log,
+        trailing, Mul, prod, Add, Mod, Rel, Eq, Ne, Lt, Le, Gt, Ge, Equality,
+        GreaterThan, LessThan, Unequality, StrictGreaterThan, StrictLessThan,
+        vectorize, Lambda, WildFunction, Derivative, diff, FunctionClass,
+        Function, Subs, expand, PoleError, count_ops, expand_mul, expand_log,
+        expand_func, expand_trig, expand_complex, expand_multinomial, nfloat,
+        expand_power_base, expand_power_exp, arity, PrecisionExhausted, N,
+        evalf, Tuple, Dict, gcd_terms, factor_terms, factor_nc, evaluate,
+        Catalan, EulerGamma, GoldenRatio, TribonacciConstant, bottom_up, use,
+        postorder_traversal, default_sort_key, ordered, num_digits)
+
+from .logic import (to_cnf, to_dnf, to_nnf, And, Or, Not, Xor, Nand, Nor,
+        Implies, Equivalent, ITE, POSform, SOPform, simplify_logic, bool_map,
+        true, false, satisfiable)
+
+from .assumptions import (AppliedPredicate, Predicate, AssumptionsContext,
+        assuming, Q, ask, refine)
+
+from .polys import (Poly, PurePoly, poly_from_expr, parallel_poly_from_expr,
+        degree, total_degree, degree_list, LC, LM, LT, pdiv, prem, pquo,
+        pexquo, div, rem, quo, exquo, half_gcdex, gcdex, invert,
+        subresultants, resultant, discriminant, cofactors, gcd_list, gcd,
+        lcm_list, lcm, terms_gcd, trunc, monic, content, primitive, compose,
+        decompose, sturm, gff_list, gff, sqf_norm, sqf_part, sqf_list, sqf,
+        factor_list, factor, intervals, refine_root, count_roots, all_roots,
+        real_roots, nroots, ground_roots, nth_power_roots_poly, cancel,
+        reduced, groebner, is_zero_dimensional, hurwitz_conditions,
+        schur_conditions, GroebnerBasis, poly, symmetrize, horner, interpolate,
+        rational_interpolate, viete, together, BasePolynomialError,
+        ExactQuotientFailed, PolynomialDivisionFailed,
+        OperationNotSupported, HeuristicGCDFailed, HomomorphismFailed,
+        IsomorphismFailed, ExtraneousFactors, EvaluationFailed,
+        RefinementFailed, CoercionFailed, NotInvertible, NotReversible,
+        NotAlgebraic, DomainError, PolynomialError, UnificationFailed,
+        GeneratorsError, GeneratorsNeeded, ComputationFailed,
+        UnivariatePolynomialError, MultivariatePolynomialError,
+        PolificationFailed, OptionError, FlagError, minpoly,
+        minimal_polynomial, primitive_element, field_isomorphism,
+        to_number_field, isolate, round_two, prime_decomp, prime_valuation,
+        galois_group, itermonomials, Monomial, lex, grlex,
+        grevlex, ilex, igrlex, igrevlex, CRootOf, rootof, RootOf,
+        ComplexRootOf, RootSum, roots, Domain, FiniteField, IntegerRing,
+        RationalField, RealField, ComplexField, PythonFiniteField,
+        GMPYFiniteField, PythonIntegerRing, GMPYIntegerRing, PythonRational,
+        GMPYRationalField, AlgebraicField, PolynomialRing, FractionField,
+        ExpressionDomain, FF_python, FF_gmpy, ZZ_python, ZZ_gmpy, QQ_python,
+        QQ_gmpy, GF, FF, ZZ, QQ, ZZ_I, QQ_I, RR, CC, EX, EXRAW,
+        construct_domain, swinnerton_dyer_poly, cyc
+
+
+### File: sympy/release.py
+from __future__ import annotations
+__version__ = "1.15.0.dev"
+
+
+
+### File: sympy/this.py
+"""
+The Zen of SymPy.
+"""
+from __future__ import annotations
+
+s = """The Zen of SymPy
+
+Unevaluated is better than evaluated.
+The user interface matters.
+Printing matters.
+Pure Python can be fast enough.
+If it's too slow, it's (probably) your fault.
+Documentation matters.
+Correctness is more important than speed.
+Push it in now and improve upon it later.
+Coverage by testing matters.
+Smart tests are better than random tests.
+But random tests sometimes find what your smartest test missed.
+The Python way is probably the right way.
+Community is more important than code."""
+
+print(s)
+
+
+
+### File: sympy/conftest.py
+from __future__ import annotations
+import sys
+
+sys._running_pytest = True  # type: ignore
+from sympy.external.importtools import version_tuple
+
+import pytest
+from sympy.core.cache import clear_cache, USE_CACHE
+from sympy.external.gmpy import GROUND_TYPES
+from sympy.utilities.misc import ARCH
+import re
+
+try:
+    import hypothesis
+
+    hypothesis.settings.register_profile("sympy_hypothesis_profile", deadline=None)
+    hypothesis.settings.load_profile("sympy_hypothesis_profile")
+except ImportError:
+    raise ImportError(
+        "hypothesis is a required dependency to run the SymPy test suite. "
+        "Install it with 'pip install hypothesis' or 'conda install -c conda-forge hypothesis'"
+    )
+
+
+sp = re.compile(r"([0-9]+)/([1-9][0-9]*)")
+
+
+def process_split(config, items):
+    split = config.getoption("--split")
+    if not split:
+        return
+    m = sp.match(split)
+    if not m:
+        raise ValueError(
+            "split must be a string of the form a/b " "where a and b are ints."
+        )
+    i, t = map(int, m.groups())
+    start, end = (i - 1) * len(items) // t, i * len(items) // t
+
+    if i < t:
+        # remove elements from end of list first
+        del items[end:]
+    del items[:start]
+
+
+def pytest_report_header(config):
+    s = "architecture: %s\n" % ARCH
+    s += "cache:        %s\n" % USE_CACHE
+    version = ""
+    if GROUND_TYPES == "gmpy":
+        import gmpy2
+
+        version = gmpy2.version()
+    elif GROUND_TYPES == "flint":
+        try:
+            from flint import __version__
+        except ImportError:
+            version = "unknown"
+        else:
+            version = f'(python-flint=={__version__})'
+    s += "ground types: %s %s\n" % (GROUND_TYPES, version)
+    return s
+
+
+def pytest_terminal_summary(terminalreporter):
+    if terminalreporter.stats.get("error", None) or terminalreporter.stats.get(
+        "failed", None
+    ):
+        terminalreporter.write_sep(" ", "DO *NOT* COMMIT!", red=True, bold=True)
+
+
+def pytest_addoption(parser):
+    parser.addoption("--split", action="store", default="", help="split tests")
+
+
+def pytest_collection_modifyitems(config, items):
+    """pytest hook."""
+    # handle splits
+    process_split(config, items)
+
+
+@pytest.fixture(autouse=True, scope="module")
+def file_clear_cache():
+    clear_cache()
+
+
+@pytest.fixture(autouse=True, scope="module")
+def check_disabled(request):
+    if getattr(request.module, "disabled", False):
+        pytest.skip("test requirements not met.")
+    elif getattr(request.module, "ipython", False):
+        # need to check version and options for ipython tests
+        if (
+            version_tuple(pytest.__version__) < version_tuple("2.6.3")
+            and pytest.config.getvalue("-s") != "no"
+        ):
+            pytest.skip("run py.test with -s or upgrade to newer version.")
+
+
+
+### File: sympy/galgebra.py
+from __future__ import annotations
+raise ImportError("""As of SymPy 1.0 the galgebra module is maintained separately at https://github.com/pygae/galgebra""")
+
+
+
+### File: sympy/ntheory/__init__.py
+"""
+Number theory module (primes, etc)
+"""
+from __future__ import annotations
+
+from .generate import nextprime, prevprime, prime, primepi, primerange, \
+    randprime, Sieve, sieve, primorial, cycle_length, composite, compositepi
+from .primetest import isprime, is_gaussian_prime, is_mersenne_prime
+from .factor_ import divisors, proper_divisors, factorint, multiplicity, \
+    multiplicity_in_factorial, perfect_power, factor_cache, pollard_pm1, \
+    pollard_rho, primefactors, totient, \
+    divisor_count, proper_divisor_count, divisor_sigma, factorrat, \
+    reduced_totient, primenu, primeomega, mersenne_prime_exponent, \
+    is_perfect, is_abundant, is_deficient, is_amicable, is_carmichael, \
+    abundance, dra, drm
+
+from .partitions_ import npartitions
+from .residue_ntheory import is_primitive_root, is_quad_residue, \
+    legendre_symbol, jacobi_symbol, n_order, sqrt_mod, quadratic_residues, \
+    primitive_root, nthroot_mod, is_nthpow_residue, sqrt_mod_iter, mobius, \
+    discrete_log, quadratic_congruence, polynomial_congruence
+from .multinomial import binomial_coefficients, binomial_coefficients_list, \
+    multinomial_coefficients
+from .continued_fraction import continued_fraction_periodic, \
+    continued_fraction_iterator, continued_fraction_reduce, \
+    continued_fraction_convergents, continued_fraction
+from .digits import count_digits, digits, is_palindromic
+from .egyptian_fraction import egyptian_fraction
+from .ecm import ecm
+from .qs import qs, qs_factor
+__all__ = [
+    'nextprime', 'prevprime', 'prime', 'primepi', 'primerange', 'randprime',
+    'Sieve', 'sieve', 'primorial', 'cycle_length', 'composite', 'compositepi',
+
+    'isprime', 'is_gaussian_prime', 'is_mersenne_prime',
+
+
+    'divisors', 'proper_divisors', 'factorint', 'multiplicity', 'perfect_power',
+    'pollard_pm1', 'factor_cache', 'pollard_rho', 'primefactors', 'totient',
+    'divisor_count', 'proper_divisor_count', 'divisor_sigma', 'factorrat',
+    'reduced_totient', 'primenu', 'primeomega', 'mersenne_prime_exponent',
+    'is_perfect', 'is_abundant', 'is_deficient', 'is_amicable',
+    'is_carmichael', 'abundance', 'dra', 'drm', 'multiplicity_in_factorial',
+
+    'npartitions',
+
+    'is_primitive_root', 'is_quad_residue', 'legendre_symbol',
+    'jacobi_symbol', 'n_order', 'sqrt_mod', 'quadratic_residues',
+    'primitive_root', 'nthroot_mod', 'is_nthpow_residue', 'sqrt_mod_iter',
+    'mobius', 'discrete_log', 'quadratic_congruence', 'polynomial_congruence',
+
+    'binomial_coefficients', 'binomial_coefficients_list',
+    'multinomial_coefficients',
+
+    'continued_fraction_periodic', 'continued_fraction_iterator',
+    'continued_fraction_reduce', 'continued_fraction_convergents',
+    'continued_fraction',
+
+    'digits',
+    'count_digits',
+    'is_palindromic',
+
+    'egyptian_fraction',
+
+    'ecm',
+
+    'qs', 'qs_factor',
+]
+

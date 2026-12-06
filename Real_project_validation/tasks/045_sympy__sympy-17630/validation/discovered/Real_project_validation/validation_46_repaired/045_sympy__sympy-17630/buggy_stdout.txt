@@ -1,0 +1,67 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______________________________ test_issue_17624 _______________________________
+
+    def test_issue_17624():
+        a = MatrixSymbol("a", 2, 2)
+        z = ZeroMatrix(2, 2)
+        b = BlockMatrix([[a, z], [z, z]])
+    
+        # Single multiplication via block_collapse should succeed
+>       result1 = block_collapse(b * b)
+
+tests/testcopilot_generated/test_generated.py:9: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+sympy/matrices/expressions/blockmatrix.py:393: in block_collapse
+    result = rule(expr)
+sympy/strategies/core.py:11: in exhaustive_rl
+    new, old = rule(expr), expr
+sympy/strategies/core.py:44: in chain_rl
+    expr = rule(expr)
+sympy/strategies/core.py:11: in exhaustive_rl
+    new, old = rule(expr), expr
+sympy/strategies/core.py:33: in conditioned_rl
+    return rule(expr)
+sympy/strategies/core.py:95: in switch_rl
+    return rl(expr)
+sympy/matrices/expressions/blockmatrix.py:467: in bc_matmul
+    matrices[i] = A._blockmul(B)
+sympy/matrices/expressions/blockmatrix.py:167: in _blockmul
+    return BlockMatrix(self.blocks*other.blocks)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cls = <class 'sympy.matrices.expressions.blockmatrix.BlockMatrix'>
+args = (Matrix([
+[a**2, 0],
+[   0, 0]]),), kwargs = {}
+ImmutableDenseMatrix = <class 'sympy.matrices.immutable.ImmutableDenseMatrix'>
+is_sequence = <function is_sequence at 0x7fb4b5cc1b40>
+
+    def __new__(cls, *args, **kwargs):
+        from sympy.matrices.immutable import ImmutableDenseMatrix
+        from sympy.utilities.iterables import is_sequence
+        isMat = lambda i: getattr(i, 'is_Matrix', False)
+        if len(args) != 1 or \
+                not is_sequence(args[0]) or \
+                len(set([isMat(r) for r in args[0]])) != 1:
+>           raise ValueError(filldedent('''
+                expecting a sequence of 1 or more rows
+                containing Matrices.'''))
+E           ValueError: 
+E           expecting a sequence of 1 or more rows containing Matrices.
+
+sympy/matrices/expressions/blockmatrix.py:86: ValueError
+=============================== warnings summary ===============================
+sympy/external/importtools.py:159
+  [LOCAL_PATH_OMITTED] DeprecationWarning: distutils Version classes are deprecated. Use packaging.version instead.
+    if LooseVersion(modversion) < LooseVersion(min_module_version):
+
+../../../../miniconda3/envs/furqan_env/lib/python3.10/site-packages/_pytest/config/__init__.py:1373
+  [LOCAL_PATH_OMITTED] PytestConfigWarning: Unknown config option: doctestplus
+  
+    self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/testcopilot_generated/test_generated.py::test_issue_17624 - Valu...
+1 failed, 2 warnings in 0.25s
