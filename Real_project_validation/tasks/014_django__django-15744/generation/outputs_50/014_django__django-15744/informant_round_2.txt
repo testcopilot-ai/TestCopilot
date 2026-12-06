@@ -1,0 +1,5 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The test uses `self.async_request_factory` which is not defined in the test class, causing a NameError. This violates executable Python syntax (criterion 7).",
+  "violations": ["7"]
+}

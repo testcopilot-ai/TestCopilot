@@ -1,0 +1,10 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The test imports 'ApplicationCommunicator' from 'channels.testing', which is not a standard Django dependency and is not available in the repository. This causes a NameError on both buggy and fixed versions.",
+  "violations": [
+    "2. The test must be derived from the generated scenarios.",
+    "5. The test must contain meaningful assertions.",
+    "6. The test must be consistent with Django regression-test methodology.",
+    "7. The test must be executable Python syntax."
+  ]
+}

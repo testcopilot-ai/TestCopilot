@@ -1,0 +1,9 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The test defines its own post_echo view and ASGITest class, but does not register the view in a URL configuration or use the existing test URLs. The test uses a hardcoded scope without the required 'root_path' key, which may cause issues. Additionally, the test does not follow Django's regression-test methodology of using the existing test infrastructure (e.g., async_request_factory).",
+  "violations": [
+    "The test must be derived from the generated scenarios.",
+    "The test must be consistent with Django regression-test methodology.",
+    "The test must not require fixed code."
+  ]
+}

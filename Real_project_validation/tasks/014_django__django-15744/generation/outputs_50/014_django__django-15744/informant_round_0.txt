@@ -1,0 +1,8 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The test defines its own ASGI views (post_echo_view, etc.) instead of using the existing Django URL configuration and views from the test_patch (e.g., post_echo in urls.py). This bypasses the actual ASGI handler and does not test the fix for the issue.",
+  "violations": [
+    "The test must be derived from the generated scenarios.",
+    "The test must be consistent with Django regression-test methodology."
+  ]
+}

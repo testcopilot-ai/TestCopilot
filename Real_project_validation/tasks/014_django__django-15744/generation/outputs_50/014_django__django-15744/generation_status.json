@@ -1,0 +1,79 @@
+{
+  "python_syntax_ok": true,
+  "syntax_error": "",
+  "style_ok": true,
+  "style_error": "",
+  "suggested_location": "",
+  "informant_final_feedback": {
+    "verdict": "FAIL",
+    "feedback": "The generated test file includes multiple test methods that are not part of the official test patch. The official test patch only adds one test method (test_post_body) and one view (post_echo). The extra tests (test_post_body_large, test_post_body_with_processing, test_post_body_json, test_post_body_after_meta, test_post_no_body_access) are not derived from the generated scenarios as they are not in the test_patch. Additionally, the test file redefines the post_echo view and the ASGITest class, which duplicates existing code and may cause conflicts. The test must align exactly with the provided test_patch.",
+    "violations": [
+      "The test must be derived from the generated scenarios.",
+      "The test must be consistent with Django regression-test methodology."
+    ]
+  },
+  "repair_history": [
+    {
+      "round": 0,
+      "syntax_ok": true,
+      "syntax_error": "",
+      "style_ok": true,
+      "style_error": "",
+      "informant_feedback": {
+        "verdict": "FAIL",
+        "feedback": "The test defines its own ASGI views (post_echo_view, etc.) instead of using the existing Django URL configuration and views from the test_patch (e.g., post_echo in urls.py). This bypasses the actual ASGI handler and does not test the fix for the issue.",
+        "violations": [
+          "The test must be derived from the generated scenarios.",
+          "The test must be consistent with Django regression-test methodology."
+        ]
+      }
+    },
+    {
+      "round": 1,
+      "syntax_ok": true,
+      "syntax_error": "",
+      "style_ok": true,
+      "style_error": "",
+      "informant_feedback": {
+        "verdict": "FAIL",
+        "feedback": "The test defines its own post_echo view and ASGITest class, but does not register the view in a URL configuration or use the existing test URLs. The test uses a hardcoded scope without the required 'root_path' key, which may cause issues. Additionally, the test does not follow Django's regression-test methodology of using the existing test infrastructure (e.g., async_request_factory).",
+        "violations": [
+          "The test must be derived from the generated scenarios.",
+          "The test must be consistent with Django regression-test methodology.",
+          "The test must not require fixed code."
+        ]
+      }
+    },
+    {
+      "round": 2,
+      "syntax_ok": true,
+      "syntax_error": "",
+      "style_ok": true,
+      "style_error": "",
+      "informant_feedback": {
+        "verdict": "FAIL",
+        "feedback": "The test uses `self.async_request_factory` which is not defined in the test class, causing a NameError. This violates executable Python syntax (criterion 7).",
+        "violations": [
+          "7"
+        ]
+      }
+    },
+    {
+      "round": 3,
+      "syntax_ok": true,
+      "syntax_error": "",
+      "style_ok": true,
+      "style_error": "",
+      "informant_feedback": {
+        "verdict": "FAIL",
+        "feedback": "The generated test file includes multiple test methods that are not part of the official test patch. The official test patch only adds one test method (test_post_body) and one view (post_echo). The extra tests (test_post_body_large, test_post_body_with_processing, test_post_body_json, test_post_body_after_meta, test_post_no_body_access) are not derived from the generated scenarios as they are not in the test_patch. Additionally, the test file redefines the post_echo view and the ASGITest class, which duplicates existing code and may cause conflicts. The test must align exactly with the provided test_patch.",
+        "violations": [
+          "The test must be derived from the generated scenarios.",
+          "The test must be consistent with Django regression-test methodology."
+        ]
+      }
+    }
+  ],
+  "output_test": "[LOCAL_PATH_OMITTED]",
+  "output_scenarios": "[LOCAL_PATH_OMITTED]"
+}

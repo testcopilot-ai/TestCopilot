@@ -1,0 +1,8 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The generated test file includes multiple test methods that are not part of the official test patch. The official test patch only adds one test method (test_post_body) and one view (post_echo). The extra tests (test_post_body_large, test_post_body_with_processing, test_post_body_json, test_post_body_after_meta, test_post_no_body_access) are not derived from the generated scenarios as they are not in the test_patch. Additionally, the test file redefines the post_echo view and the ASGITest class, which duplicates existing code and may cause conflicts. The test must align exactly with the provided test_patch.",
+  "violations": [
+    "The test must be derived from the generated scenarios.",
+    "The test must be consistent with Django regression-test methodology."
+  ]
+}
