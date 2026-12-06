@@ -1,0 +1,26 @@
+
+==================================== ERRORS ====================================
+________ ERROR collecting tests/testcopilot_generated/test_generated.py ________
+tests/testcopilot_generated/test_generated.py:5: in <module>
+    from seaborn import matrix as mat
+seaborn/__init__.py:9: in <module>
+    from .matrix import *  # noqa: F401,F403
+seaborn/matrix.py:13: in <module>
+    from . import cm
+seaborn/cm.py:1582: in <module>
+    mpl_cm.register_cmap(_name, _cmap)
+E   AttributeError: module 'matplotlib.cm' has no attribute 'register_cmap'
+=============================== warnings summary ===============================
+seaborn/rcmod.py:82
+  [LOCAL_PATH_OMITTED] DeprecationWarning: distutils Version classes are deprecated. Use packaging.version instead.
+    if LooseVersion(mpl.__version__) >= "3.0":
+
+../../../../miniconda3/envs/furqan_env/lib/python3.10/site-packages/setuptools/_distutils/version.py:336
+  [LOCAL_PATH_OMITTED] DeprecationWarning: distutils Version classes are deprecated. Use packaging.version instead.
+    other = LooseVersion(other)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+ERROR tests/testcopilot_generated/test_generated.py - AttributeError: module ...
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+2 warnings, 1 error in 1.95s

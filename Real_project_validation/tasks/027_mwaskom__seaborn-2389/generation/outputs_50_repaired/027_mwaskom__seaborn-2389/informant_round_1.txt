@@ -1,0 +1,8 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The test fails to import seaborn.matrix due to a matplotlib compatibility issue (AttributeError: module 'matplotlib.cm' has no attribute 'register_cmap'), which is unrelated to the test logic. The test itself is syntactically correct and aligns with the issue, but it cannot execute in the current environment. Additionally, the test uses a class-based structure with setup_method, which is not standard Django regression-test methodology (Django uses unittest.TestCase).",
+  "violations": [
+    "The test must be executable Python syntax.",
+    "The test must be consistent with Django regression-test methodology."
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The generated test uses `mat.ClusterGrid` directly, but the existing test suite uses `mat.ClusterGrid` via `sns.clustermap` or the class itself. However, the test does not align with the actual test patch which adds a method to `TestClustermap` class. The generated test creates a new class `TestClustermapCategoricalColors` instead of adding to the existing `TestClustermap` class, violating Django/seaborn regression-test methodology (criterion 6). Also, the test uses `mat.ClusterGrid` directly without the typical `sns.clustermap` wrapper, which may not match the intended usage.",
+  "violations": ["6. The test must be consistent with Django regression-test methodology."]
+}

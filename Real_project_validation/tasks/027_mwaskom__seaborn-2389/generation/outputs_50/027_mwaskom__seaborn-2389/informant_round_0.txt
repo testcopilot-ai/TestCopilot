@@ -1,0 +1,9 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The test uses `mat.ClusterGrid` directly instead of `sns.clustermap`, which is inconsistent with Django regression-test methodology. Also, the test does not align with the actual test_patch provided (which uses `mat.ClusterGrid` but within a class `TestClustermap` and includes assertions on `cg.row_colors` and `cg.col_colors`). The generated test lacks meaningful assertions beyond checking the number of axes.",
+  "violations": [
+    "1. The test must align with the issue / functional requirement.",
+    "5. The test must contain meaningful assertions.",
+    "6. The test must be consistent with Django regression-test methodology."
+  ]
+}

@@ -1,0 +1,15 @@
+Scenarios:
+
+1. Condition: A pandas Series with a categorical dtype is passed as row_colors or col_colors to clustermap, and the categories do not include 'white'. Expected behavior: The clustermap should be created successfully without raising a ValueError. Why this exposes the issue: The buggy code uses `colors.fillna('white')` on a categorical Series, which fails if 'white' is not an existing category.
+
+2. Condition: A pandas DataFrame with categorical dtype columns is passed as row_colors or col_colors to clustermap, and the categories do not include 'white'. Expected behavior: The clustermap should be created successfully without raising a ValueError. Why this exposes the issue: The buggy code applies `fillna('white')` to the entire DataFrame, which fails for categorical columns lacking the 'white' category.
+
+3. Condition: A pandas Series with a categorical dtype is passed as row_colors to clustermap, and the Series contains NaN values. Expected behavior: The NaN values should be replaced with the color white (or a transparent equivalent) in the resulting plot, and no error should occur. Why this exposes the issue: The buggy code attempts to fill NaN with 'white' on a categorical Series, which raises a ValueError if 'white' is not a category.
+
+4. Condition: A pandas Series with a categorical dtype is passed as col_colors to clustermap, and the categories include 'white'. Expected behavior: The clustermap should be created successfully, and any NaN values should be replaced with white. Why this exposes the issue: This scenario tests that the fix does not break the case where 'white' is already a category, which previously worked.
+
+5. Condition: A pandas Series with a non-categorical dtype (e.g., object) is passed as row_colors to clustermap, and the Series contains NaN values. Expected behavior: The clustermap should be created successfully, and NaN values should be replaced with white. Why this exposes the issue: The buggy code's `fillna('white')` works for non-categorical Series, but the fix should not break this existing behavior.
+
+6. Condition: A pandas DataFrame with mixed dtype columns (some categorical, some object) is passed as row_colors to clustermap, and the DataFrame contains NaN values. Expected behavior: The clustermap should be created successfully, and NaN values should be replaced with white in all columns. Why this exposes the issue: The buggy code's `fillna('white')` would fail on categorical columns, but the fix should handle mixed dtypes correctly.
+
+7. Condition: A pandas Series with a categorical dtype is passed as row_colors to clustermap, and the Series has no NaN values. Expected behavior: The clustermap should be created successfully without any errors. Why this exposes the issue: This scenario ensures that the fix does not introduce errors for categorical Series without NaN values, which previously worked if 'white' was a category but would fail if it wasn't.
