@@ -1,0 +1,121 @@
+sFF                                                                      [100%]
+=================================== FAILURES ===================================
+__________________________ test_config_from_file_json __________________________
+
+    def test_config_from_file_json():
+        """Test that from_file still works with json.load (text mode default)."""
+        app = flask.Flask(__name__)
+        current_dir = os.path.dirname(os.path.abspath(__file__))
+        config_path = os.path.join(current_dir, "static", "config.json")
+>       app.config.from_file(config_path, json.load)
+
+tests/testcopilot_generated/test_generated.py:23: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Config {'DEBUG': False, 'TESTING': False, 'PROPAGATE_EXCEPTIONS': None, 'SECRET_KEY': None, 'SECRET_KEY_FALLBACKS': N...FERRED_URL_SCHEME': 'http', 'TEMPLATES_AUTO_RELOAD': None, 'MAX_COOKIE_SIZE': 4093, 'PROVIDE_AUTOMATIC_OPTIONS': True}>
+filename = '[LOCAL_PATH_OMITTED]'
+load = <function load at 0x7aaebfdda0e0>, silent = False, text = True
+
+    def from_file(
+        self,
+        filename: str | os.PathLike[str],
+        load: t.Callable[[t.IO[t.Any]], t.Mapping[str, t.Any]],
+        silent: bool = False,
+        text: bool = True,
+    ) -> bool:
+        """Update the values in the config from a file that is loaded
+        using the ``load`` parameter. The loaded data is passed to the
+        :meth:`from_mapping` method.
+    
+        .. code-block:: python
+    
+            import json
+            app.config.from_file("config.json", load=json.load)
+    
+            import tomllib
+            app.config.from_file("config.toml", load=tomllib.load, text=False)
+    
+        :param filename: The path to the data file. This can be an
+            absolute path or relative to the config root path.
+        :param load: A callable that takes a file handle and returns a
+            mapping of loaded data from the file.
+        :type load: ``Callable[[Reader], Mapping]`` where ``Reader``
+            implements a ``read`` method.
+        :param silent: Ignore the file if it doesn't exist.
+        :param text: Open the file in text or binary mode.
+        :return: ``True`` if the file was loaded successfully.
+    
+        .. versionchanged:: 2.3
+            The ``text`` parameter was added.
+    
+        .. versionadded:: 2.0
+        """
+        filename = os.path.join(self.root_path, filename)
+    
+        try:
+>           with open(filename, "r" if text else "rb") as f:
+E           FileNotFoundError: [Errno 2] Unable to load configuration file (No such file or directory): '[LOCAL_PATH_OMITTED]'
+
+../../../../miniconda3/envs/furqan_env/lib/python3.10/site-packages/flask/config.py:293: FileNotFoundError
+______________ test_config_from_file_text_false_with_text_loader _______________
+
+    def test_config_from_file_text_false_with_text_loader():
+        """Test that using text=False with a text-mode loader raises TypeError."""
+        app = flask.Flask(__name__)
+        current_dir = os.path.dirname(os.path.abspath(__file__))
+        config_path = os.path.join(current_dir, "static", "config.json")
+        with pytest.raises(TypeError):
+>           app.config.from_file(config_path, json.load, text=False)
+
+tests/testcopilot_generated/test_generated.py:34: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Config {'DEBUG': False, 'TESTING': False, 'PROPAGATE_EXCEPTIONS': None, 'SECRET_KEY': None, 'SECRET_KEY_FALLBACKS': N...FERRED_URL_SCHEME': 'http', 'TEMPLATES_AUTO_RELOAD': None, 'MAX_COOKIE_SIZE': 4093, 'PROVIDE_AUTOMATIC_OPTIONS': True}>
+filename = '[LOCAL_PATH_OMITTED]'
+load = <function load at 0x7aaebfdda0e0>, silent = False, text = False
+
+    def from_file(
+        self,
+        filename: str | os.PathLike[str],
+        load: t.Callable[[t.IO[t.Any]], t.Mapping[str, t.Any]],
+        silent: bool = False,
+        text: bool = True,
+    ) -> bool:
+        """Update the values in the config from a file that is loaded
+        using the ``load`` parameter. The loaded data is passed to the
+        :meth:`from_mapping` method.
+    
+        .. code-block:: python
+    
+            import json
+            app.config.from_file("config.json", load=json.load)
+    
+            import tomllib
+            app.config.from_file("config.toml", load=tomllib.load, text=False)
+    
+        :param filename: The path to the data file. This can be an
+            absolute path or relative to the config root path.
+        :param load: A callable that takes a file handle and returns a
+            mapping of loaded data from the file.
+        :type load: ``Callable[[Reader], Mapping]`` where ``Reader``
+            implements a ``read`` method.
+        :param silent: Ignore the file if it doesn't exist.
+        :param text: Open the file in text or binary mode.
+        :return: ``True`` if the file was loaded successfully.
+    
+        .. versionchanged:: 2.3
+            The ``text`` parameter was added.
+    
+        .. versionadded:: 2.0
+        """
+        filename = os.path.join(self.root_path, filename)
+    
+        try:
+>           with open(filename, "r" if text else "rb") as f:
+E           FileNotFoundError: [Errno 2] Unable to load configuration file (No such file or directory): '[LOCAL_PATH_OMITTED]'
+
+../../../../miniconda3/envs/furqan_env/lib/python3.10/site-packages/flask/config.py:293: FileNotFoundError
+=========================== short test summary info ============================
+FAILED tests/testcopilot_generated/test_generated.py::test_config_from_file_json
+FAILED tests/testcopilot_generated/test_generated.py::test_config_from_file_text_false_with_text_loader
+2 failed, 1 skipped in 0.21s
