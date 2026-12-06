@@ -1,0 +1,8 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The test file fails to import due to missing 'pkg_resources' module, which is an environment issue, not a test logic issue. However, the test itself is not executable in the current environment, violating criterion 7 (executable Python syntax). Additionally, the test does not align with the issue requirement because it does not reproduce the original error (TypeError) on the buggy version; it only checks that interpolation succeeds, which is a weak assertion. The test should assert that the buggy version raises a TypeError and the fixed version does not.",
+  "violations": [
+    "Criterion 1: The test must align with the issue / functional requirement.",
+    "Criterion 7: The test must be executable Python syntax."
+  ]
+}

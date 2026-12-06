@@ -1,0 +1,5 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The test file fails to import due to missing 'pkg_resources' module, which is an environment issue, not a test logic issue. However, the test also violates criterion 3 (must not require fixed code) because it relies on the fix to pass; it is a regression test that should fail on the buggy version and pass on the fixed version, but the provided output shows it fails on both due to import error. Additionally, the test is not executable in the current environment, violating criterion 7. The test is derived from scenarios and aligns with the issue, but the environment dependency makes it invalid.",
+  "violations": ["3", "7"]
+}

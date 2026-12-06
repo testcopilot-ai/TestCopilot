@@ -1,0 +1,8 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The test file contains a syntax error: 'testcases' is not defined. The test also imports from xarray.tests which is not a public module and may not exist.",
+  "violations": [
+    "The test must be executable Python syntax.",
+    "Keep imports minimal and valid for the checked-out repository."
+  ]
+}

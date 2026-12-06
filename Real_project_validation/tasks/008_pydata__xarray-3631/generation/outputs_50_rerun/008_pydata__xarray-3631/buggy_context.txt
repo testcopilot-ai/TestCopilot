@@ -1,0 +1,3831 @@
+### File: xarray/core/dataset.py
+import copy
+import datetime
+import functools
+import sys
+import warnings
+from collections import defaultdict
+from html import escape
+from numbers import Number
+from operator import methodcaller
+from pathlib import Path
+from typing import (
+    TYPE_CHECKING,
+    Any,
+    Callable,
+    DefaultDict,
+    Dict,
+    Hashable,
+    Iterable,
+    Iterator,
+    List,
+    Mapping,
+    MutableMapping,
+    Optional,
+    Sequence,
+    Set,
+    Tuple,
+    TypeVar,
+    Union,
+    cast,
+    overload,
+)
+
+import numpy as np
+import pandas as pd
+
+import xarray as xr
+
+from ..coding.cftimeindex import _parse_array_of_cftime_strings
+from ..plot.dataset_plot import _Dataset_PlotMethods
+from . import (
+    alignment,
+    dtypes,
+    duck_array_ops,
+    formatting,
+    formatting_html,
+    groupby,
+    ops,
+    resample,
+    rolling,
+    utils,
+    weighted,
+)
+from .alignment import _broadcast_helper, _get_broadcast_dims_map_common_coords, align
+from .common import (
+    DataWithCoords,
+    ImplementsDatasetReduce,
+    _contains_datetime_like_objects,
+)
+from .coordinates import (
+    DatasetCoordinates,
+    LevelCoordinatesSource,
+    assert_coordinate_consistent,
+    remap_label_indexers,
+)
+from .duck_array_ops import datetime_to_numeric
+from .indexes import (
+    Indexes,
+    default_indexes,
+    isel_variable_and_index,
+    propagate_indexes,
+    remove_unused_levels_categories,
+    roll_index,
+)
+from .indexing import is_fancy_indexer
+from .merge import (
+    dataset_merge_method,
+    dataset_update_method,
+    merge_coordinates_without_align,
+    merge_data_and_coords,
+)
+from .missing import get_clean_interp_index
+from .options import OPTIONS, _get_keep_attrs
+from .pycompat import dask_array_type
+from .utils import (
+    Default,
+    Frozen,
+    SortedKeysDict,
+    _check_inplace,
+    _default,
+    decode_numpy_dict_values,
+    drop_dims_from_indexers,
+    either_dict_or_kwargs,
+    hashable,
+    infix_dims,
+    is_dict_like,
+    is_scalar,
+    maybe_wrap_array,
+)
+from .variable import (
+    IndexVariable,
+    Variable,
+    as_variable,
+    assert_unique_multiindex_level_names,
+    broadcast_variables,
+)
+
+if TYPE_CHECKING:
+    from ..backends import AbstractDataStore, ZarrStore
+    from .dataarray import DataArray
+    from .merge import CoercibleMapping
+
+    T_DSorDA = TypeVar("T_DSorDA", DataArray, "Dataset")
+
+    try:
+        from dask.delayed import Delayed
+    except ImportError:
+        Delayed = None
+
+
+# list of attributes of pd.DatetimeIndex that are ndarrays of time info
+_DATETIMEINDEX_COMPONENTS = [
+    "year",
+    "month",
+    "day",
+    "hour",
+    "minute",
+    "second",
+    "microsecond",
+    "nanosecond",
+    "date",
+    "time",
+    "dayofyear",
+    "weekofyear",
+    "dayofweek",
+    "quarter",
+]
+
+
+def _get_virtual_variable(
+    variables, key: Hashable, level_vars: Mapping = None, dim_sizes: Mapping = None
+) -> Tuple[Hashable, Hashable, Variable]:
+    """Get a virtual variable (e.g., 'time.year' or a MultiIndex level)
+    from a dict of xarray.Variable objects (if possible)
+    """
+    if level_vars is None:
+        level_vars = {}
+    if dim_sizes is None:
+        dim_sizes = {}
+
+    if key in dim_sizes:
+        data = pd.Index(range(dim_sizes[key]), name=key)
+        variable = IndexVariable((key,), data)
+        return key, key, variable
+
+    if not isinstance(key, str):
+        raise KeyError(key)
+
+    split_key = key.split(".", 1)
+    var_name: Optional[str]
+    if len(split_key) == 2:
+        ref_name, var_name = split_key
+    elif len(split_key) == 1:
+        ref_name, var_name = key, None
+    else:
+        raise KeyError(key)
+
+    if ref_name in level_vars:
+        dim_var = variables[level_vars[ref_name]]
+        ref_var = dim_var.to_index_variable().get_level_variable(ref_name)
+    else:
+        ref_var = variables[ref_name]
+
+    if var_name is None:
+        virtual_var = ref_var
+        var_name = key
+    else:
+        if _contains_datetime_like_objects(ref_var):
+            ref_var = xr.DataArray(ref_var)
+            data = getattr(ref_var.dt, var_name).data
+        else:
+            data = getattr(ref_var, var_name).data
+        virtual_var = Variable(ref_var.dims, data)
+
+    return ref_name, var_name, virtual_var
+
+
+def calculate_dimensions(variables: Mapping[Hashable, Variable]) -> Dict[Hashable, int]:
+    """Calculate the dimensions corresponding to a set of variables.
+
+    Returns dictionary mapping from dimension names to sizes. Raises ValueError
+    if any of the dimension sizes conflict.
+    """
+    dims: Dict[Hashable, int] = {}
+    last_used = {}
+    scalar_vars = {k for k, v in variables.items() if not v.dims}
+    for k, var in variables.items():
+        for dim, size in zip(var.dims, var.shape):
+            if dim in scalar_vars:
+                raise ValueError(
+                    "dimension %r already exists as a scalar " "variable" % dim
+                )
+            if dim not in dims:
+                dims[dim] = size
+                last_used[dim] = k
+            elif dims[dim] != size:
+                raise ValueError(
+                    "conflicting sizes for dimension %r: "
+                    "length %s on %r and length %s on %r"
+                    % (dim, size, k, dims[dim], last_used[dim])
+                )
+    return dims
+
+
+def merge_indexes(
+    indexes: Mapping[Hashable, Union[Hashable, Sequence[Hashable]]],
+    variables: Mapping[Hashable, Variable],
+    coord_names: Set[Hashable],
+    append: bool = False,
+) -> Tuple[Dict[Hashable, Variable], Set[Hashable]]:
+    """Merge variables into multi-indexes.
+
+    Not public API. Used in Dataset and DataArray set_index
+    methods.
+    """
+    vars_to_replace: Dict[Hashable, Variable] = {}
+    vars_to_remove: List[Hashable] = []
+    dims_to_replace: Dict[Hashable, Hashable] = {}
+    error_msg = "{} is not the name of an existing variable."
+
+    for dim, var_names in indexes.items():
+        if isinstance(var_names, str) or not isinstance(var_names, Sequence):
+            var_names = [var_names]
+
+        names: List[Hashable] = []
+        codes: List[List[int]] = []
+        levels: List[List[int]] = []
+        current_index_variable = variables.get(dim)
+
+        for n in var_names:
+            try:
+                var = variables[n]
+            except KeyError:
+                raise ValueError(error_msg.format(n))
+            if (
+                current_index_variable is not None
+                and var.dims != current_index_variable.dims
+            ):
+                raise ValueError(
+                    "dimension mismatch between %r %s and %r %s"
+                    % (dim, current_index_variable.dims, n, var.dims)
+                )
+
+        if current_index_variable is not None and append:
+            current_index = current_index_variable.to_index()
+            if isinstance(current_index, pd.MultiIndex):
+                names.extend(current_index.names)
+                codes.extend(current_index.codes)
+                levels.extend(current_index.levels)
+            else:
+                names.append("%s_level_0" % dim)
+                cat = pd.Categorical(current_index.values, ordered=True)
+                codes.append(cat.codes)
+                levels.append(cat.categories)
+
+        if not len(names) and len(var_names) == 1:
+            idx = pd.Index(variables[var_names[0]].values)
+
+        else:  # MultiIndex
+            for n in var_names:
+                try:
+                    var = variables[n]
+                except KeyError:
+                    raise ValueError(error_msg.format(n))
+                names.append(n)
+                cat = pd.Categorical(var.values, ordered=True)
+                codes.append(cat.codes)
+                levels.append(cat.categories)
+
+            idx = pd.MultiIndex(levels, codes, names=names)
+            for n in names:
+                dims_to_replace[n] = dim
+
+        vars_to_replace[dim] = IndexVariable(dim, idx)
+        vars_to_remove.extend(var_names)
+
+    new_variables = {k: v for k, v in variables.items() if k not in vars_to
+
+
+### File: xarray/core/dataarray.py
+import datetime
+import functools
+from numbers import Number
+from typing import (
+    TYPE_CHECKING,
+    Any,
+    Callable,
+    Dict,
+    Hashable,
+    Iterable,
+    List,
+    Mapping,
+    Optional,
+    Sequence,
+    Tuple,
+    TypeVar,
+    Union,
+    cast,
+)
+
+import numpy as np
+import pandas as pd
+
+from ..plot.plot import _PlotMethods
+from . import (
+    computation,
+    dtypes,
+    groupby,
+    indexing,
+    ops,
+    pdcompat,
+    resample,
+    rolling,
+    utils,
+    weighted,
+)
+from .accessor_dt import CombinedDatetimelikeAccessor
+from .accessor_str import StringAccessor
+from .alignment import (
+    _broadcast_helper,
+    _get_broadcast_dims_map_common_coords,
+    align,
+    reindex_like_indexers,
+)
+from .common import AbstractArray, DataWithCoords
+from .coordinates import (
+    DataArrayCoordinates,
+    LevelCoordinatesSource,
+    assert_coordinate_consistent,
+    remap_label_indexers,
+)
+from .dataset import Dataset, split_indexes
+from .formatting import format_item
+from .indexes import Indexes, default_indexes, propagate_indexes
+from .indexing import is_fancy_indexer
+from .merge import PANDAS_TYPES, MergeError, _extract_indexes_from_coords
+from .options import OPTIONS
+from .utils import Default, ReprObject, _check_inplace, _default, either_dict_or_kwargs
+from .variable import (
+    IndexVariable,
+    Variable,
+    as_compatible_data,
+    as_variable,
+    assert_unique_multiindex_level_names,
+)
+
+if TYPE_CHECKING:
+    T_DSorDA = TypeVar("T_DSorDA", "DataArray", Dataset)
+
+    try:
+        from dask.delayed import Delayed
+    except ImportError:
+        Delayed = None
+    try:
+        from cdms2 import Variable as cdms2_Variable
+    except ImportError:
+        cdms2_Variable = None
+    try:
+        from iris.cube import Cube as iris_Cube
+    except ImportError:
+        iris_Cube = None
+
+
+def _infer_coords_and_dims(
+    shape, coords, dims
+) -> "Tuple[Dict[Any, Variable], Tuple[Hashable, ...]]":
+    """All the logic for creating a new DataArray"""
+
+    if (
+        coords is not None
+        and not utils.is_dict_like(coords)
+        and len(coords) != len(shape)
+    ):
+        raise ValueError(
+            "coords is not dict-like, but it has %s items, "
+            "which does not match the %s dimensions of the "
+            "data" % (len(coords), len(shape))
+        )
+
+    if isinstance(dims, str):
+        dims = (dims,)
+
+    if dims is None:
+        dims = ["dim_%s" % n for n in range(len(shape))]
+        if coords is not None and len(coords) == len(shape):
+            # try to infer dimensions from coords
+            if utils.is_dict_like(coords):
+                # deprecated in GH993, removed in GH1539
+                raise ValueError(
+                    "inferring DataArray dimensions from "
+                    "dictionary like ``coords`` is no longer "
+                    "supported. Use an explicit list of "
+                    "``dims`` instead."
+                )
+            for n, (dim, coord) in enumerate(zip(dims, coords)):
+                coord = as_variable(coord, name=dims[n]).to_index_variable()
+                dims[n] = coord.name
+        dims = tuple(dims)
+    elif len(dims) != len(shape):
+        raise ValueError(
+            "different number of dimensions on data "
+            "and dims: %s vs %s" % (len(shape), len(dims))
+        )
+    else:
+        for d in dims:
+            if not isinstance(d, str):
+                raise TypeError("dimension %s is not a string" % d)
+
+    new_coords: Dict[Any, Variable] = {}
+
+    if utils.is_dict_like(coords):
+        for k, v in coords.items():
+            new_coords[k] = as_variable(v, name=k)
+    elif coords is not None:
+        for dim, coord in zip(dims, coords):
+            var = as_variable(coord, name=dim)
+            var.dims = (dim,)
+            new_coords[dim] = var.to_index_variable()
+
+    sizes = dict(zip(dims, shape))
+    for k, v in new_coords.items():
+        if any(d not in dims for d in v.dims):
+            raise ValueError(
+                "coordinate %s has dimensions %s, but these "
+                "are not a subset of the DataArray "
+                "dimensions %s" % (k, v.dims, dims)
+            )
+
+        for d, s in zip(v.dims, v.shape):
+            if s != sizes[d]:
+                raise ValueError(
+                    "conflicting sizes for dimension %r: "
+                    "length %s on the data but length %s on "
+                    "coordinate %r" % (d, sizes[d], s, k)
+                )
+
+        if k in sizes and v.shape != (sizes[k],):
+            raise ValueError(
+                "coordinate %r is a DataArray dimension, but "
+                "it has shape %r rather than expected shape %r "
+                "matching the dimension size" % (k, v.shape, (sizes[k],))
+            )
+
+    assert_unique_multiindex_level_names(new_coords)
+
+    return new_coords, dims
+
+
+def _check_data_shape(data, coords, dims):
+    if data is dtypes.NA:
+        data = np.nan
+    if coords is not None and utils.is_scalar(data, include_0d=False):
+        if utils.is_dict_like(coords):
+            if dims is None:
+                return data
+            else:
+                data_shape = tuple(
+                    as_variable(coords[k], k).size if k in coords.keys() else 1
+                    for k in dims
+                )
+        else:
+            data_shape = tuple(as_variable(coord, "foo").size for coord in coords)
+        data = np.full(data_shape, data)
+    return data
+
+
+class _LocIndexer:
+    __slots__ = ("data_array",)
+
+    def __init__(self, data_array: "DataArray"):
+        self.data_array = data_array
+
+    def __getitem__(self, key) -> "DataArray":
+        if not utils.is_dict_like(key):
+            # expand the indexer so we can handle Ellipsis
+            labels = indexing.expanded_indexer(key, self.data_array.ndim)
+            key = dict(zip(self.data_array.dims, labels))
+        return self.data_array.sel(**key)
+
+    def __setitem__(self, key, value) -> None:
+        if not utils.is_dict_like(key):
+            # expand the indexer so we can handle Ellipsis
+            labels = indexing.expanded_indexer(key, self.data_array.ndim)
+            key = dict(zip(self.data_array.dims, labels))
+
+        pos_indexers, _ = remap_label_indexers(self.data_array, key)
+        self.data_array[pos_indexers] = value
+
+
+# Used as the key corresponding to a DataArray's variable when converting
+# arbitrary DataArray objects to datasets
+_THIS_ARRAY = ReprObject("<this-array>")
+
+
+class DataArray(AbstractArray, DataWithCoords):
+    """N-dimensional array with labeled coordinates and dimensions.
+
+    DataArray provides a wrapper around numpy ndarrays that uses labeled
+    dimensions and coordinates to support metadata aware operations. The API is
+    similar to that for the pandas Series or DataFrame, but DataArray objects
+    can have any number of dimensions, and their contents have fixed data
+    types.
+
+    Additional features over raw numpy arrays:
+
+    - Apply operations over dimensions by name: ``x.sum('time')``.
+    - Select or assign values by integer location (like numpy): ``x[:10]``
+      or by label (like pandas): ``x.loc['2014-01-01']`` or
+      ``x.sel(time='2014-01-01')``.
+    - Mathematical operations (e.g., ``x - y``) vectorize across multiple
+      dimensions (known in numpy as "broadcasting") based on dimension names,
+      regardless of their original order.
+    - Keep track of arbitrary metadata in the form of a Python dictionary:
+      ``x.attrs``
+    - Convert to a pandas Series: ``x.to_series()``.
+
+    Getting items from or doing mathematical operations with a DataArray
+    always returns another DataArray.
+    """
+
+    _cache: Dict[str, Any]
+    _coords: Dict[Any, Variable]
+    _indexes: Optional[Dict[Hashable, pd.Index]]
+    _name: Optional[Hashable]
+    _variable: Variable
+
+    __slots__ = (
+        "_cache",
+        "_coords",
+        "_file_obj",
+        "_indexes",
+        "_name",
+        "_variable",
+        "__weakref__",
+    )
+
+    _groupby_cls = groupby.DataAr
+
+
+### File: xarray/core/variable.py
+import copy
+import functools
+import itertools
+import numbers
+import warnings
+from collections import defaultdict
+from datetime import timedelta
+from distutils.version import LooseVersion
+from typing import Any, Dict, Hashable, Mapping, Tuple, TypeVar, Union
+
+import numpy as np
+import pandas as pd
+
+import xarray as xr  # only for Dataset and DataArray
+
+from . import arithmetic, common, dtypes, duck_array_ops, indexing, nputils, ops, utils
+from .indexing import (
+    BasicIndexer,
+    OuterIndexer,
+    PandasIndexAdapter,
+    VectorizedIndexer,
+    as_indexable,
+)
+from .npcompat import IS_NEP18_ACTIVE
+from .options import _get_keep_attrs
+from .pycompat import dask_array_type, integer_types
+from .utils import (
+    OrderedSet,
+    _default,
+    decode_numpy_dict_values,
+    drop_dims_from_indexers,
+    either_dict_or_kwargs,
+    ensure_us_time_resolution,
+    infix_dims,
+)
+
+NON_NUMPY_SUPPORTED_ARRAY_TYPES = (
+    indexing.ExplicitlyIndexed,
+    pd.Index,
+) + dask_array_type
+# https://github.com/python/mypy/issues/224
+BASIC_INDEXING_TYPES = integer_types + (slice,)  # type: ignore
+
+VariableType = TypeVar("VariableType", bound="Variable")
+"""Type annotation to be used when methods of Variable return self or a copy of self.
+When called from an instance of a subclass, e.g. IndexVariable, mypy identifies the
+output as an instance of the subclass.
+
+Usage::
+
+   class Variable:
+       def f(self: VariableType, ...) -> VariableType:
+           ...
+"""
+
+
+class MissingDimensionsError(ValueError):
+    """Error class used when we can't safely guess a dimension name.
+    """
+
+    # inherits from ValueError for backward compatibility
+    # TODO: move this to an xarray.exceptions module?
+
+
+def as_variable(obj, name=None) -> "Union[Variable, IndexVariable]":
+    """Convert an object into a Variable.
+
+    Parameters
+    ----------
+    obj : object
+        Object to convert into a Variable.
+
+        - If the object is already a Variable, return a shallow copy.
+        - Otherwise, if the object has 'dims' and 'data' attributes, convert
+          it into a new Variable.
+        - If all else fails, attempt to convert the object into a Variable by
+          unpacking it into the arguments for creating a new Variable.
+    name : str, optional
+        If provided:
+
+        - `obj` can be a 1D array, which is assumed to label coordinate values
+          along a dimension of this given name.
+        - Variables with name matching one of their dimensions are converted
+          into `IndexVariable` objects.
+
+    Returns
+    -------
+    var : Variable
+        The newly created variable.
+
+    """
+    from .dataarray import DataArray
+
+    # TODO: consider extending this method to automatically handle Iris and
+    if isinstance(obj, DataArray):
+        # extract the primary Variable from DataArrays
+        obj = obj.variable
+
+    if isinstance(obj, Variable):
+        obj = obj.copy(deep=False)
+    elif isinstance(obj, tuple):
+        try:
+            obj = Variable(*obj)
+        except (TypeError, ValueError) as error:
+            # use .format() instead of % because it handles tuples consistently
+            raise error.__class__(
+                "Could not convert tuple of form "
+                "(dims, data[, attrs, encoding]): "
+                "{} to Variable.".format(obj)
+            )
+    elif utils.is_scalar(obj):
+        obj = Variable([], obj)
+    elif isinstance(obj, (pd.Index, IndexVariable)) and obj.name is not None:
+        obj = Variable(obj.name, obj)
+    elif isinstance(obj, (set, dict)):
+        raise TypeError("variable {!r} has invalid type {!r}".format(name, type(obj)))
+    elif name is not None:
+        data = as_compatible_data(obj)
+        if data.ndim != 1:
+            raise MissingDimensionsError(
+                "cannot set variable %r with %r-dimensional data "
+                "without explicit dimension names. Pass a tuple of "
+                "(dims, data) instead." % (name, data.ndim)
+            )
+        obj = Variable(name, data, fastpath=True)
+    else:
+        raise TypeError(
+            "unable to convert object into a variable without an "
+            "explicit list of dimensions: %r" % obj
+        )
+
+    if name is not None and name in obj.dims:
+        # convert the Variable into an Index
+        if obj.ndim != 1:
+            raise MissingDimensionsError(
+                "%r has more than 1-dimension and the same name as one of its "
+                "dimensions %r. xarray disallows such variables because they "
+                "conflict with the coordinates used to label "
+                "dimensions." % (name, obj.dims)
+            )
+        obj = obj.to_index_variable()
+
+    return obj
+
+
+def _maybe_wrap_data(data):
+    """
+    Put pandas.Index and numpy.ndarray arguments in adapter objects to ensure
+    they can be indexed properly.
+
+    NumpyArrayAdapter, PandasIndexAdapter and LazilyOuterIndexedArray should
+    all pass through unmodified.
+    """
+    if isinstance(data, pd.Index):
+        return PandasIndexAdapter(data)
+    return data
+
+
+def _possibly_convert_objects(values):
+    """Convert arrays of datetime.datetime and datetime.timedelta objects into
+    datetime64 and timedelta64, according to the pandas convention.
+    """
+    return np.asarray(pd.Series(values.ravel())).reshape(values.shape)
+
+
+def as_compatible_data(data, fastpath=False):
+    """Prepare and wrap data to put in a Variable.
+
+    - If data does not have the necessary attributes, convert it to ndarray.
+    - If data has dtype=datetime64, ensure that it has ns precision. If it's a
+      pandas.Timestamp, convert it to datetime64.
+    - If data is already a pandas or xarray object (other than an Index), just
+      use the values.
+
+    Finally, wrap it up with an adapter if necessary.
+    """
+    if fastpath and getattr(data, "ndim", 0) > 0:
+        # can't use fastpath (yet) for scalars
+        return _maybe_wrap_data(data)
+
+    if isinstance(data, Variable):
+        return data.data
+
+    if isinstance(data, NON_NUMPY_SUPPORTED_ARRAY_TYPES):
+        return _maybe_wrap_data(data)
+
+    if isinstance(data, tuple):
+        data = utils.to_0d_object_array(data)
+
+    if isinstance(data, pd.Timestamp):
+        # TODO: convert, handle datetime objects, too
+        data = np.datetime64(data.value, "ns")
+
+    if isinstance(data, timedelta):
+        data = np.timedelta64(getattr(data, "value", data), "ns")
+
+    # we don't want nested self-described arrays
+    data = getattr(data, "values", data)
+
+    if isinstance(data, np.ma.MaskedArray):
+        mask = np.ma.getmaskarray(data)
+        if mask.any():
+            dtype, fill_value = dtypes.maybe_promote(data.dtype)
+            data = np.asarray(data, dtype=dtype)
+            data[mask] = fill_value
+        else:
+            data = np.asarray(data)
+
+    if not isinstance(data, np.ndarray):
+        if hasattr(data, "__array_function__"):
+            if IS_NEP18_ACTIVE:
+                return data
+            else:
+                raise TypeError(
+                    "Got an NumPy-like array type providing the "
+                    "__array_function__ protocol but NEP18 is not enabled. "
+                    "Check that numpy >= v1.16 and that the environment "
+                    'variable "NUMPY_EXPERIMENTAL_ARRAY_FUNCTION" is set to '
+                    '"1"'
+                )
+
+    # validate whether the data is valid data types
+    data = np.asarray(data)
+
+    if isinstance(data, np.ndarray):
+        if data.dtype.kind == "O":
+            data = _possibly_convert_objects(data)
+        elif data.dtype.kind == "M":
+            data = np.asarray(data, "datetime64[ns]")
+        elif data.dtype.kind == "m":
+            data = np.asarray(data, "timedelta64[ns]")
+
+    return _maybe_wrap_data(data)
+
+
+def _as_array_or_item(data):
+    """Return the given values as a numpy array, or as an individual item if
+    it's a 0d datetime64 or timedelta64 array.
+
+    Importantly, this function does not copy data if it is already an ndarray -
+    ot
+
+
+### File: xarray/core/computation.py
+"""
+Functions for applying functions that act on arrays to xarray's labeled data.
+"""
+import functools
+import itertools
+import operator
+from collections import Counter
+from typing import (
+    TYPE_CHECKING,
+    AbstractSet,
+    Any,
+    Callable,
+    Dict,
+    Hashable,
+    Iterable,
+    List,
+    Mapping,
+    Optional,
+    Sequence,
+    Tuple,
+    Union,
+)
+
+import numpy as np
+
+from . import dtypes, duck_array_ops, utils
+from .alignment import align, deep_align
+from .merge import merge_coordinates_without_align
+from .options import OPTIONS
+from .pycompat import dask_array_type
+from .utils import is_dict_like
+from .variable import Variable
+
+if TYPE_CHECKING:
+    from .coordinates import Coordinates  # noqa
+    from .dataset import Dataset
+
+_NO_FILL_VALUE = utils.ReprObject("<no-fill-value>")
+_DEFAULT_NAME = utils.ReprObject("<default-name>")
+_JOINS_WITHOUT_FILL_VALUES = frozenset({"inner", "exact"})
+
+
+class _UFuncSignature:
+    """Core dimensions signature for a given function.
+
+    Based on the signature provided by generalized ufuncs in NumPy.
+
+    Attributes
+    ----------
+    input_core_dims : tuple[tuple]
+        Core dimension names on each input variable.
+    output_core_dims : tuple[tuple]
+        Core dimension names on each output variable.
+    """
+
+    __slots__ = (
+        "input_core_dims",
+        "output_core_dims",
+        "_all_input_core_dims",
+        "_all_output_core_dims",
+        "_all_core_dims",
+    )
+
+    def __init__(self, input_core_dims, output_core_dims=((),)):
+        self.input_core_dims = tuple(tuple(a) for a in input_core_dims)
+        self.output_core_dims = tuple(tuple(a) for a in output_core_dims)
+        self._all_input_core_dims = None
+        self._all_output_core_dims = None
+        self._all_core_dims = None
+
+    @property
+    def all_input_core_dims(self):
+        if self._all_input_core_dims is None:
+            self._all_input_core_dims = frozenset(
+                dim for dims in self.input_core_dims for dim in dims
+            )
+        return self._all_input_core_dims
+
+    @property
+    def all_output_core_dims(self):
+        if self._all_output_core_dims is None:
+            self._all_output_core_dims = frozenset(
+                dim for dims in self.output_core_dims for dim in dims
+            )
+        return self._all_output_core_dims
+
+    @property
+    def all_core_dims(self):
+        if self._all_core_dims is None:
+            self._all_core_dims = self.all_input_core_dims | self.all_output_core_dims
+        return self._all_core_dims
+
+    @property
+    def num_inputs(self):
+        return len(self.input_core_dims)
+
+    @property
+    def num_outputs(self):
+        return len(self.output_core_dims)
+
+    def __eq__(self, other):
+        try:
+            return (
+                self.input_core_dims == other.input_core_dims
+                and self.output_core_dims == other.output_core_dims
+            )
+        except AttributeError:
+            return False
+
+    def __ne__(self, other):
+        return not self == other
+
+    def __repr__(self):
+        return "{}({!r}, {!r})".format(
+            type(self).__name__, list(self.input_core_dims), list(self.output_core_dims)
+        )
+
+    def __str__(self):
+        lhs = ",".join("({})".format(",".join(dims)) for dims in self.input_core_dims)
+        rhs = ",".join("({})".format(",".join(dims)) for dims in self.output_core_dims)
+        return f"{lhs}->{rhs}"
+
+    def to_gufunc_string(self):
+        """Create an equivalent signature string for a NumPy gufunc.
+
+        Unlike __str__, handles dimensions that don't map to Python
+        identifiers.
+        """
+        all_dims = self.all_core_dims
+        dims_map = dict(zip(sorted(all_dims), range(len(all_dims))))
+        input_core_dims = [
+            ["dim%d" % dims_map[dim] for dim in core_dims]
+            for core_dims in self.input_core_dims
+        ]
+        output_core_dims = [
+            ["dim%d" % dims_map[dim] for dim in core_dims]
+            for core_dims in self.output_core_dims
+        ]
+        alt_signature = type(self)(input_core_dims, output_core_dims)
+        return str(alt_signature)
+
+
+def result_name(objects: list) -> Any:
+    # use the same naming heuristics as pandas:
+    # https://github.com/blaze/blaze/issues/458#issuecomment-51936356
+    names = {getattr(obj, "name", _DEFAULT_NAME) for obj in objects}
+    names.discard(_DEFAULT_NAME)
+    if len(names) == 1:
+        (name,) = names
+    else:
+        name = None
+    return name
+
+
+def _get_coords_list(args) -> List["Coordinates"]:
+    coords_list = []
+    for arg in args:
+        try:
+            coords = arg.coords
+        except AttributeError:
+            pass  # skip this argument
+        else:
+            coords_list.append(coords)
+    return coords_list
+
+
+def build_output_coords(
+    args: list, signature: _UFuncSignature, exclude_dims: AbstractSet = frozenset()
+) -> "List[Dict[Any, Variable]]":
+    """Build output coordinates for an operation.
+
+    Parameters
+    ----------
+    args : list
+        List of raw operation arguments. Any valid types for xarray operations
+        are OK, e.g., scalars, Variable, DataArray, Dataset.
+    signature : _UfuncSignature
+        Core dimensions signature for the operation.
+    exclude_dims : optional set
+        Dimensions excluded from the operation. Coordinates along these
+        dimensions are dropped.
+
+    Returns
+    -------
+    Dictionary of Variable objects with merged coordinates.
+    """
+    coords_list = _get_coords_list(args)
+
+    if len(coords_list) == 1 and not exclude_dims:
+        # we can skip the expensive merge
+        (unpacked_coords,) = coords_list
+        merged_vars = dict(unpacked_coords.variables)
+    else:
+        # TODO: save these merged indexes, instead of re-computing them later
+        merged_vars, unused_indexes = merge_coordinates_without_align(
+            coords_list, exclude_dims=exclude_dims
+        )
+
+    output_coords = []
+    for output_dims in signature.output_core_dims:
+        dropped_dims = signature.all_input_core_dims - set(output_dims)
+        if dropped_dims:
+            filtered = {
+                k: v for k, v in merged_vars.items() if dropped_dims.isdisjoint(v.dims)
+            }
+        else:
+            filtered = merged_vars
+        output_coords.append(filtered)
+
+    return output_coords
+
+
+def apply_dataarray_vfunc(
+    func, *args, signature, join="inner", exclude_dims=frozenset(), keep_attrs=False
+):
+    """Apply a variable level function over DataArray, Variable and/or ndarray
+    objects.
+    """
+    from .dataarray import DataArray
+
+    if len(args) > 1:
+        args = deep_align(
+            args, join=join, copy=False, exclude=exclude_dims, raise_on_invalid=False
+        )
+
+    if keep_attrs and hasattr(args[0], "name"):
+        name = args[0].name
+    else:
+        name = result_name(args)
+    result_coords = build_output_coords(args, signature, exclude_dims)
+
+    data_vars = [getattr(a, "variable", a) for a in args]
+    result_var = func(*data_vars)
+
+    if signature.num_outputs > 1:
+        out = tuple(
+            DataArray(variable, coords, name=name, fastpath=True)
+            for variable, coords in zip(result_var, result_coords)
+        )
+    else:
+        (coords,) = result_coords
+        out = DataArray(result_var, coords, name=name, fastpath=True)
+
+    return out
+
+
+def ordered_set_union(all_keys: List[Iterable]) -> Iterable:
+    return {key: None for keys in all_keys for key in keys}.keys()
+
+
+def ordered_set_intersection(all_keys: List[Iterable]) -> Iterable:
+    intersection = set(all_keys[0])
+    for keys in all_keys[1:]:
+        intersection.intersection_update(keys)
+    return [key for key in all_keys[0] if key in intersection]
+
+
+def assert_and_return_exact_match(all_keys):
+    first_keys = all_keys[0]
+    for keys in all_keys[1:]:
+        if keys != first_keys:
+            raise ValueError(
+                "exact match required for all data variable names, "
+                "but %r != %r" % (keys, firs
+
+
+### File: xarray/backends/api.py
+import os.path
+import warnings
+from glob import glob
+from io import BytesIO
+from numbers import Number
+from pathlib import Path
+from textwrap import dedent
+from typing import (
+    TYPE_CHECKING,
+    Callable,
+    Dict,
+    Hashable,
+    Iterable,
+    Mapping,
+    Tuple,
+    Union,
+)
+
+import numpy as np
+
+from .. import backends, coding, conventions
+from ..core import indexing
+from ..core.combine import (
+    _infer_concat_order_from_positions,
+    _nested_combine,
+    auto_combine,
+    combine_by_coords,
+)
+from ..core.dataarray import DataArray
+from ..core.dataset import Dataset
+from ..core.utils import close_on_error, is_grib_path, is_remote_uri
+from .common import AbstractDataStore, ArrayWriter
+from .locks import _get_scheduler
+
+if TYPE_CHECKING:
+    try:
+        from dask.delayed import Delayed
+    except ImportError:
+        Delayed = None
+
+
+DATAARRAY_NAME = "__xarray_dataarray_name__"
+DATAARRAY_VARIABLE = "__xarray_dataarray_variable__"
+
+
+def _get_default_engine_remote_uri():
+    try:
+        import netCDF4  # noqa: F401
+
+        engine = "netcdf4"
+    except ImportError:  # pragma: no cover
+        try:
+            import pydap  # noqa: F401
+
+            engine = "pydap"
+        except ImportError:
+            raise ValueError(
+                "netCDF4 or pydap is required for accessing "
+                "remote datasets via OPeNDAP"
+            )
+    return engine
+
+
+def _get_default_engine_grib():
+    msgs = []
+    try:
+        import Nio  # noqa: F401
+
+        msgs += ["set engine='pynio' to access GRIB files with PyNIO"]
+    except ImportError:  # pragma: no cover
+        pass
+    try:
+        import cfgrib  # noqa: F401
+
+        msgs += ["set engine='cfgrib' to access GRIB files with cfgrib"]
+    except ImportError:  # pragma: no cover
+        pass
+    if msgs:
+        raise ValueError(" or\n".join(msgs))
+    else:
+        raise ValueError("PyNIO or cfgrib is required for accessing " "GRIB files")
+
+
+def _get_default_engine_gz():
+    try:
+        import scipy  # noqa: F401
+
+        engine = "scipy"
+    except ImportError:  # pragma: no cover
+        raise ValueError("scipy is required for accessing .gz files")
+    return engine
+
+
+def _get_default_engine_netcdf():
+    try:
+        import netCDF4  # noqa: F401
+
+        engine = "netcdf4"
+    except ImportError:  # pragma: no cover
+        try:
+            import scipy.io.netcdf  # noqa: F401
+
+            engine = "scipy"
+        except ImportError:
+            raise ValueError(
+                "cannot read or write netCDF files without "
+                "netCDF4-python or scipy installed"
+            )
+    return engine
+
+
+def _get_engine_from_magic_number(filename_or_obj):
+    # check byte header to determine file type
+    if isinstance(filename_or_obj, bytes):
+        magic_number = filename_or_obj[:8]
+    else:
+        if filename_or_obj.tell() != 0:
+            raise ValueError(
+                "file-like object read/write pointer not at zero "
+                "please close and reopen, or use a context "
+                "manager"
+            )
+        magic_number = filename_or_obj.read(8)
+        filename_or_obj.seek(0)
+
+    if magic_number.startswith(b"CDF"):
+        engine = "scipy"
+    elif magic_number.startswith(b"\211HDF\r\n\032\n"):
+        engine = "h5netcdf"
+        if isinstance(filename_or_obj, bytes):
+            raise ValueError(
+                "can't open netCDF4/HDF5 as bytes "
+                "try passing a path or file-like object"
+            )
+    else:
+        if isinstance(filename_or_obj, bytes) and len(filename_or_obj) > 80:
+            filename_or_obj = filename_or_obj[:80] + b"..."
+        raise ValueError(
+            "{} is not a valid netCDF file "
+            "did you mean to pass a string for a path instead?".format(filename_or_obj)
+        )
+    return engine
+
+
+def _get_default_engine(path, allow_remote=False):
+    if allow_remote and is_remote_uri(path):
+        engine = _get_default_engine_remote_uri()
+    elif is_grib_path(path):
+        engine = _get_default_engine_grib()
+    elif path.endswith(".gz"):
+        engine = _get_default_engine_gz()
+    else:
+        engine = _get_default_engine_netcdf()
+    return engine
+
+
+def _normalize_path(path):
+    if is_remote_uri(path):
+        return path
+    else:
+        return os.path.abspath(os.path.expanduser(path))
+
+
+def _validate_dataset_names(dataset):
+    """DataArray.name and Dataset keys must be a string or None"""
+
+    def check_name(name):
+        if isinstance(name, str):
+            if not name:
+                raise ValueError(
+                    "Invalid name for DataArray or Dataset key: "
+                    "string must be length 1 or greater for "
+                    "serialization to netCDF files"
+                )
+        elif name is not None:
+            raise TypeError(
+                "DataArray.name or Dataset key must be either a "
+                "string or None for serialization to netCDF files"
+            )
+
+    for k in dataset.variables:
+        check_name(k)
+
+
+def _validate_attrs(dataset):
+    """`attrs` must have a string key and a value which is either: a number,
+    a string, an ndarray or a list/tuple of numbers/strings.
+    """
+
+    def check_attr(name, value):
+        if isinstance(name, str):
+            if not name:
+                raise ValueError(
+                    "Invalid name for attr: string must be "
+                    "length 1 or greater for serialization to "
+                    "netCDF files"
+                )
+        else:
+            raise TypeError(
+                "Invalid name for attr: {} must be a string for "
+                "serialization to netCDF files".format(name)
+            )
+
+        if not isinstance(value, (str, Number, np.ndarray, np.number, list, tuple)):
+            raise TypeError(
+                "Invalid value for attr: {} must be a number, "
+                "a string, an ndarray or a list/tuple of "
+                "numbers/strings for serialization to netCDF "
+                "files".format(value)
+            )
+
+    # Check attrs on the dataset itself
+    for k, v in dataset.attrs.items():
+        check_attr(k, v)
+
+    # Check attrs on each variable within the dataset
+    for variable in dataset.variables.values():
+        for k, v in variable.attrs.items():
+            check_attr(k, v)
+
+
+def _protect_dataset_variables_inplace(dataset, cache):
+    for name, variable in dataset.variables.items():
+        if name not in variable.dims:
+            # no need to protect IndexVariable objects
+            data = indexing.CopyOnWriteArray(variable._data)
+            if cache:
+                data = indexing.MemoryCachedArray(data)
+            variable.data = data
+
+
+def _finalize_store(write, store):
+    """ Finalize this store by explicitly syncing and closing"""
+    del write  # ensure writing is done first
+    store.close()
+
+
+def load_dataset(filename_or_obj, **kwargs):
+    """Open, load into memory, and close a Dataset from a file or file-like
+    object.
+
+    This is a thin wrapper around :py:meth:`~xarray.open_dataset`. It differs
+    from `open_dataset` in that it loads the Dataset into memory, closes the
+    file, and returns the Dataset. In contrast, `open_dataset` keeps the file
+    handle open and lazy loads its contents. All parameters are passed directly
+    to `open_dataset`. See that documentation for further details.
+
+    Returns
+    -------
+    dataset : Dataset
+        The newly created Dataset.
+
+    See Also
+    --------
+    open_dataset
+    """
+    if "cache" in kwargs:
+        raise TypeError("cache has no effect in this context")
+
+    with open_dataset(filename_or_obj, **kwargs) as ds:
+        return ds.load()
+
+
+def load_dataarray(filename_or_obj, **kwargs):
+    """Open, load into memory, and close a DataArray from a file or file-like
+    object containing a single data variable.
+
+    This is a thin wrapper around :py:meth:`~xarray.open_dataarray`. It differs
+    from `open_dataarray` in that it loads the Dataset into m
+
+
+### File: xarray/core/indexing.py
+import enum
+import functools
+import operator
+from collections import defaultdict
+from contextlib import suppress
+from datetime import timedelta
+from typing import Any, Callable, Iterable, Sequence, Tuple, Union
+
+import numpy as np
+import pandas as pd
+
+from . import duck_array_ops, nputils, utils
+from .npcompat import DTypeLike
+from .pycompat import dask_array_type, integer_types, sparse_array_type
+from .utils import is_dict_like, maybe_cast_to_coords_dtype
+
+
+def expanded_indexer(key, ndim):
+    """Given a key for indexing an ndarray, return an equivalent key which is a
+    tuple with length equal to the number of dimensions.
+
+    The expansion is done by replacing all `Ellipsis` items with the right
+    number of full slices and then padding the key with full slices so that it
+    reaches the appropriate dimensionality.
+    """
+    if not isinstance(key, tuple):
+        # numpy treats non-tuple keys equivalent to tuples of length 1
+        key = (key,)
+    new_key = []
+    # handling Ellipsis right is a little tricky, see:
+    # http://docs.scipy.org/doc/numpy/reference/arrays.indexing.html#advanced-indexing
+    found_ellipsis = False
+    for k in key:
+        if k is Ellipsis:
+            if not found_ellipsis:
+                new_key.extend((ndim + 1 - len(key)) * [slice(None)])
+                found_ellipsis = True
+            else:
+                new_key.append(slice(None))
+        else:
+            new_key.append(k)
+    if len(new_key) > ndim:
+        raise IndexError("too many indices")
+    new_key.extend((ndim - len(new_key)) * [slice(None)])
+    return tuple(new_key)
+
+
+def _expand_slice(slice_, size):
+    return np.arange(*slice_.indices(size))
+
+
+def _sanitize_slice_element(x):
+    from .variable import Variable
+    from .dataarray import DataArray
+
+    if isinstance(x, (Variable, DataArray)):
+        x = x.values
+
+    if isinstance(x, np.ndarray):
+        if x.ndim != 0:
+            raise ValueError(
+                f"cannot use non-scalar arrays in a slice for xarray indexing: {x}"
+            )
+        x = x[()]
+
+    if isinstance(x, np.timedelta64):
+        # pandas does not support indexing with np.timedelta64 yet:
+        # https://github.com/pandas-dev/pandas/issues/20393
+        x = pd.Timedelta(x)
+
+    return x
+
+
+def _asarray_tuplesafe(values):
+    """
+    Convert values into a numpy array of at most 1-dimension, while preserving
+    tuples.
+
+    Adapted from pandas.core.common._asarray_tuplesafe
+    """
+    if isinstance(values, tuple):
+        result = utils.to_0d_object_array(values)
+    else:
+        result = np.asarray(values)
+        if result.ndim == 2:
+            result = np.empty(len(values), dtype=object)
+            result[:] = values
+
+    return result
+
+
+def _is_nested_tuple(possible_tuple):
+    return isinstance(possible_tuple, tuple) and any(
+        isinstance(value, (tuple, list, slice)) for value in possible_tuple
+    )
+
+
+def get_indexer_nd(index, labels, method=None, tolerance=None):
+    """Wrapper around :meth:`pandas.Index.get_indexer` supporting n-dimensional
+    labels
+    """
+    flat_labels = np.ravel(labels)
+    flat_indexer = index.get_indexer(flat_labels, method=method, tolerance=tolerance)
+    indexer = flat_indexer.reshape(labels.shape)
+    return indexer
+
+
+def convert_label_indexer(index, label, index_name="", method=None, tolerance=None):
+    """Given a pandas.Index and labels (e.g., from __getitem__) for one
+    dimension, return an indexer suitable for indexing an ndarray along that
+    dimension. If `index` is a pandas.MultiIndex and depending on `label`,
+    return a new pandas.Index or pandas.MultiIndex (otherwise return None).
+    """
+    new_index = None
+
+    if isinstance(label, slice):
+        if method is not None or tolerance is not None:
+            raise NotImplementedError(
+                "cannot use ``method`` argument if any indexers are " "slice objects"
+            )
+        indexer = index.slice_indexer(
+            _sanitize_slice_element(label.start),
+            _sanitize_slice_element(label.stop),
+            _sanitize_slice_element(label.step),
+        )
+        if not isinstance(indexer, slice):
+            # unlike pandas, in xarray we never want to silently convert a
+            # slice indexer into an array indexer
+            raise KeyError(
+                "cannot represent labeled-based slice indexer for dimension "
+                f"{index_name!r} with a slice over integer positions; the index is "
+                "unsorted or non-unique"
+            )
+
+    elif is_dict_like(label):
+        is_nested_vals = _is_nested_tuple(tuple(label.values()))
+        if not isinstance(index, pd.MultiIndex):
+            raise ValueError(
+                "cannot use a dict-like object for selection on "
+                "a dimension that does not have a MultiIndex"
+            )
+        elif len(label) == index.nlevels and not is_nested_vals:
+            indexer = index.get_loc(tuple(label[k] for k in index.names))
+        else:
+            for k, v in label.items():
+                # index should be an item (i.e. Hashable) not an array-like
+                if isinstance(v, Sequence) and not isinstance(v, str):
+                    raise ValueError(
+                        "Vectorized selection is not "
+                        "available along level variable: " + k
+                    )
+            indexer, new_index = index.get_loc_level(
+                tuple(label.values()), level=tuple(label.keys())
+            )
+
+            # GH2619. Raise a KeyError if nothing is chosen
+            if indexer.dtype.kind == "b" and indexer.sum() == 0:
+                raise KeyError(f"{label} not found")
+
+    elif isinstance(label, tuple) and isinstance(index, pd.MultiIndex):
+        if _is_nested_tuple(label):
+            indexer = index.get_locs(label)
+        elif len(label) == index.nlevels:
+            indexer = index.get_loc(label)
+        else:
+            indexer, new_index = index.get_loc_level(
+                label, level=list(range(len(label)))
+            )
+    else:
+        label = (
+            label
+            if getattr(label, "ndim", 1) > 1  # vectorized-indexing
+            else _asarray_tuplesafe(label)
+        )
+        if label.ndim == 0:
+            if isinstance(index, pd.MultiIndex):
+                indexer, new_index = index.get_loc_level(label.item(), level=0)
+            elif isinstance(index, pd.CategoricalIndex):
+                if method is not None:
+                    raise ValueError(
+                        "'method' is not a valid kwarg when indexing using a CategoricalIndex."
+                    )
+                if tolerance is not None:
+                    raise ValueError(
+                        "'tolerance' is not a valid kwarg when indexing using a CategoricalIndex."
+                    )
+                indexer = index.get_loc(label.item())
+            else:
+                indexer = index.get_loc(
+                    label.item(), method=method, tolerance=tolerance
+                )
+        elif label.dtype.kind == "b":
+            indexer = label
+        else:
+            if isinstance(index, pd.MultiIndex) and label.ndim > 1:
+                raise ValueError(
+                    "Vectorized selection is not available along "
+                    "MultiIndex variable: " + index_name
+                )
+            indexer = get_indexer_nd(index, label, method, tolerance)
+            if np.any(indexer < 0):
+                raise KeyError(f"not all values found in index {index_name!r}")
+    return indexer, new_index
+
+
+def get_dim_indexers(data_obj, indexers):
+    """Given a xarray data object and label based indexers, return a mapping
+    of label indexers with only dimension names as keys.
+
+    It groups multiple level indexers given on a multi-index dimension
+    into a single, dictionary indexer for that dimension (Raise a ValueError
+    if it is not possible).
+    """
+    invalid = [
+        k
+        for k in indexers
+        if k not in data_obj.di
+
+
+### File: xarray/core/common.py
+import warnings
+from contextlib import suppress
+from html import escape
+from textwrap import dedent
+from typing import (
+    Any,
+    Callable,
+    Dict,
+    Hashable,
+    Iterable,
+    Iterator,
+    List,
+    Mapping,
+    Tuple,
+    TypeVar,
+    Union,
+)
+
+import numpy as np
+import pandas as pd
+
+from . import dtypes, duck_array_ops, formatting, formatting_html, ops
+from .arithmetic import SupportsArithmetic
+from .npcompat import DTypeLike
+from .options import OPTIONS, _get_keep_attrs
+from .pycompat import dask_array_type
+from .rolling_exp import RollingExp
+from .utils import Frozen, either_dict_or_kwargs, is_scalar
+
+# Used as a sentinel value to indicate a all dimensions
+ALL_DIMS = ...
+
+
+C = TypeVar("C")
+T = TypeVar("T")
+
+
+class ImplementsArrayReduce:
+    __slots__ = ()
+
+    @classmethod
+    def _reduce_method(cls, func: Callable, include_skipna: bool, numeric_only: bool):
+        if include_skipna:
+
+            def wrapped_func(self, dim=None, axis=None, skipna=None, **kwargs):
+                return self.reduce(func, dim, axis, skipna=skipna, **kwargs)
+
+        else:
+
+            def wrapped_func(self, dim=None, axis=None, **kwargs):  # type: ignore
+                return self.reduce(func, dim, axis, **kwargs)
+
+        return wrapped_func
+
+    _reduce_extra_args_docstring = dedent(
+        """\
+        dim : str or sequence of str, optional
+            Dimension(s) over which to apply `{name}`.
+        axis : int or sequence of int, optional
+            Axis(es) over which to apply `{name}`. Only one of the 'dim'
+            and 'axis' arguments can be supplied. If neither are supplied, then
+            `{name}` is calculated over axes."""
+    )
+
+    _cum_extra_args_docstring = dedent(
+        """\
+        dim : str or sequence of str, optional
+            Dimension over which to apply `{name}`.
+        axis : int or sequence of int, optional
+            Axis over which to apply `{name}`. Only one of the 'dim'
+            and 'axis' arguments can be supplied."""
+    )
+
+
+class ImplementsDatasetReduce:
+    __slots__ = ()
+
+    @classmethod
+    def _reduce_method(cls, func: Callable, include_skipna: bool, numeric_only: bool):
+        if include_skipna:
+
+            def wrapped_func(self, dim=None, skipna=None, **kwargs):
+                return self.reduce(
+                    func, dim, skipna=skipna, numeric_only=numeric_only, **kwargs
+                )
+
+        else:
+
+            def wrapped_func(self, dim=None, **kwargs):  # type: ignore
+                return self.reduce(func, dim, numeric_only=numeric_only, **kwargs)
+
+        return wrapped_func
+
+    _reduce_extra_args_docstring = dedent(
+        """
+        dim : str or sequence of str, optional
+            Dimension(s) over which to apply `{name}`.  By default `{name}` is
+            applied over all dimensions.
+        """
+    ).strip()
+
+    _cum_extra_args_docstring = dedent(
+        """
+        dim : str or sequence of str, optional
+            Dimension over which to apply `{name}`.
+        axis : int or sequence of int, optional
+            Axis over which to apply `{name}`. Only one of the 'dim'
+            and 'axis' arguments can be supplied.
+        """
+    ).strip()
+
+
+class AbstractArray(ImplementsArrayReduce):
+    """Shared base class for DataArray and Variable.
+    """
+
+    __slots__ = ()
+
+    def __bool__(self: Any) -> bool:
+        return bool(self.values)
+
+    def __float__(self: Any) -> float:
+        return float(self.values)
+
+    def __int__(self: Any) -> int:
+        return int(self.values)
+
+    def __complex__(self: Any) -> complex:
+        return complex(self.values)
+
+    def __array__(self: Any, dtype: DTypeLike = None) -> np.ndarray:
+        return np.asarray(self.values, dtype=dtype)
+
+    def __repr__(self) -> str:
+        return formatting.array_repr(self)
+
+    def _repr_html_(self):
+        if OPTIONS["display_style"] == "text":
+            return f"<pre>{escape(repr(self))}</pre>"
+        return formatting_html.array_repr(self)
+
+    def _iter(self: Any) -> Iterator[Any]:
+        for n in range(len(self)):
+            yield self[n]
+
+    def __iter__(self: Any) -> Iterator[Any]:
+        if self.ndim == 0:
+            raise TypeError("iteration over a 0-d array")
+        return self._iter()
+
+    def get_axis_num(
+        self, dim: Union[Hashable, Iterable[Hashable]]
+    ) -> Union[int, Tuple[int, ...]]:
+        """Return axis number(s) corresponding to dimension(s) in this array.
+
+        Parameters
+        ----------
+        dim : str or iterable of str
+            Dimension name(s) for which to lookup axes.
+
+        Returns
+        -------
+        int or tuple of int
+            Axis number or numbers corresponding to the given dimensions.
+        """
+        if isinstance(dim, Iterable) and not isinstance(dim, str):
+            return tuple(self._get_axis_num(d) for d in dim)
+        else:
+            return self._get_axis_num(dim)
+
+    def _get_axis_num(self: Any, dim: Hashable) -> int:
+        try:
+            return self.dims.index(dim)
+        except ValueError:
+            raise ValueError(f"{dim!r} not found in array dimensions {self.dims!r}")
+
+    @property
+    def sizes(self: Any) -> Mapping[Hashable, int]:
+        """Ordered mapping from dimension names to lengths.
+
+        Immutable.
+
+        See also
+        --------
+        Dataset.sizes
+        """
+        return Frozen(dict(zip(self.dims, self.shape)))
+
+
+class AttrAccessMixin:
+    """Mixin class that allows getting keys with attribute access
+    """
+
+    __slots__ = ()
+
+    def __init_subclass__(cls):
+        """Verify that all subclasses explicitly define ``__slots__``. If they don't,
+        raise error in the core xarray module and a FutureWarning in third-party
+        extensions.
+        """
+        if not hasattr(object.__new__(cls), "__dict__"):
+            pass
+        elif cls.__module__.startswith("xarray."):
+            raise AttributeError("%s must explicitly define __slots__" % cls.__name__)
+        else:
+            cls.__setattr__ = cls._setattr_dict
+            warnings.warn(
+                "xarray subclass %s should explicitly define __slots__" % cls.__name__,
+                FutureWarning,
+                stacklevel=2,
+            )
+
+    @property
+    def _attr_sources(self) -> List[Mapping[Hashable, Any]]:
+        """List of places to look-up items for attribute-style access
+        """
+        return []
+
+    @property
+    def _item_sources(self) -> List[Mapping[Hashable, Any]]:
+        """List of places to look-up items for key-autocompletion
+        """
+        return []
+
+    def __getattr__(self, name: str) -> Any:
+        if name not in {"__dict__", "__setstate__"}:
+            # this avoids an infinite loop when pickle looks for the
+            # __setstate__ attribute before the xarray object is initialized
+            for source in self._attr_sources:
+                with suppress(KeyError):
+                    return source[name]
+        raise AttributeError(
+            "{!r} object has no attribute {!r}".format(type(self).__name__, name)
+        )
+
+    # This complicated two-method design boosts overall performance of simple operations
+    # - particularly DataArray methods that perform a _to_temp_dataset() round-trip - by
+    # a whopping 8% compared to a single method that checks hasattr(self, "__dict__") at
+    # runtime before every single assignment. All of this is just temporary until the
+    # FutureWarning can be changed into a hard crash.
+    def _setattr_dict(self, name: str, value: Any) -> None:
+        """Deprecated third party subclass (see ``__init_subclass__`` above)
+        """
+        object.__setattr__(self, name, value)
+        if name in self.__dict__:
+            # Custom, non-slotted attr, or improperly assigned variable?
+            warnings.warn(
+                "Setting attribute %r on a %r object. Explicitly define __slots__ "
+                "to suppress this warning for legitimate custom attributes and "
+                "raise an error when atte
+
+
+### File: xarray/core/groupby.py
+import datetime
+import functools
+import warnings
+
+import numpy as np
+import pandas as pd
+
+from . import dtypes, duck_array_ops, nputils, ops
+from .arithmetic import SupportsArithmetic
+from .common import ImplementsArrayReduce, ImplementsDatasetReduce
+from .concat import concat
+from .formatting import format_array_flat
+from .indexes import propagate_indexes
+from .options import _get_keep_attrs
+from .pycompat import integer_types
+from .utils import (
+    either_dict_or_kwargs,
+    hashable,
+    is_scalar,
+    maybe_wrap_array,
+    peek_at,
+    safe_cast_to_index,
+)
+from .variable import IndexVariable, Variable, as_variable
+
+
+def check_reduce_dims(reduce_dims, dimensions):
+
+    if reduce_dims is not ...:
+        if is_scalar(reduce_dims):
+            reduce_dims = [reduce_dims]
+        if any(dim not in dimensions for dim in reduce_dims):
+            raise ValueError(
+                "cannot reduce over dimensions %r. expected either '...' to reduce over all dimensions or one or more of %r."
+                % (reduce_dims, dimensions)
+            )
+
+
+def unique_value_groups(ar, sort=True):
+    """Group an array by its unique values.
+
+    Parameters
+    ----------
+    ar : array-like
+        Input array. This will be flattened if it is not already 1-D.
+    sort : boolean, optional
+        Whether or not to sort unique values.
+
+    Returns
+    -------
+    values : np.ndarray
+        Sorted, unique values as returned by `np.unique`.
+    indices : list of lists of int
+        Each element provides the integer indices in `ar` with values given by
+        the corresponding value in `unique_values`.
+    """
+    inverse, values = pd.factorize(ar, sort=sort)
+    groups = [[] for _ in range(len(values))]
+    for n, g in enumerate(inverse):
+        if g >= 0:
+            # pandas uses -1 to mark NaN, but doesn't include them in values
+            groups[g].append(n)
+    return values, groups
+
+
+def _dummy_copy(xarray_obj):
+    from .dataset import Dataset
+    from .dataarray import DataArray
+
+    if isinstance(xarray_obj, Dataset):
+        res = Dataset(
+            {
+                k: dtypes.get_fill_value(v.dtype)
+                for k, v in xarray_obj.data_vars.items()
+            },
+            {
+                k: dtypes.get_fill_value(v.dtype)
+                for k, v in xarray_obj.coords.items()
+                if k not in xarray_obj.dims
+            },
+            xarray_obj.attrs,
+        )
+    elif isinstance(xarray_obj, DataArray):
+        res = DataArray(
+            dtypes.get_fill_value(xarray_obj.dtype),
+            {
+                k: dtypes.get_fill_value(v.dtype)
+                for k, v in xarray_obj.coords.items()
+                if k not in xarray_obj.dims
+            },
+            dims=[],
+            name=xarray_obj.name,
+            attrs=xarray_obj.attrs,
+        )
+    else:  # pragma: no cover
+        raise AssertionError
+    return res
+
+
+def _is_one_or_none(obj):
+    return obj == 1 or obj is None
+
+
+def _consolidate_slices(slices):
+    """Consolidate adjacent slices in a list of slices.
+    """
+    result = []
+    last_slice = slice(None)
+    for slice_ in slices:
+        if not isinstance(slice_, slice):
+            raise ValueError("list element is not a slice: %r" % slice_)
+        if (
+            result
+            and last_slice.stop == slice_.start
+            and _is_one_or_none(last_slice.step)
+            and _is_one_or_none(slice_.step)
+        ):
+            last_slice = slice(last_slice.start, slice_.stop, slice_.step)
+            result[-1] = last_slice
+        else:
+            result.append(slice_)
+            last_slice = slice_
+    return result
+
+
+def _inverse_permutation_indices(positions):
+    """Like inverse_permutation, but also handles slices.
+
+    Parameters
+    ----------
+    positions : list of np.ndarray or slice objects.
+        If slice objects, all are assumed to be slices.
+
+    Returns
+    -------
+    np.ndarray of indices or None, if no permutation is necessary.
+    """
+    if not positions:
+        return None
+
+    if isinstance(positions[0], slice):
+        positions = _consolidate_slices(positions)
+        if positions == slice(None):
+            return None
+        positions = [np.arange(sl.start, sl.stop, sl.step) for sl in positions]
+
+    indices = nputils.inverse_permutation(np.concatenate(positions))
+    return indices
+
+
+class _DummyGroup:
+    """Class for keeping track of grouped dimensions without coordinates.
+
+    Should not be user visible.
+    """
+
+    __slots__ = ("name", "coords", "size")
+
+    def __init__(self, obj, name, coords):
+        self.name = name
+        self.coords = coords
+        self.size = obj.sizes[name]
+
+    @property
+    def dims(self):
+        return (self.name,)
+
+    @property
+    def ndim(self):
+        return 1
+
+    @property
+    def values(self):
+        return range(self.size)
+
+    @property
+    def shape(self):
+        return (self.size,)
+
+    def __getitem__(self, key):
+        if isinstance(key, tuple):
+            key = key[0]
+        return self.values[key]
+
+
+def _ensure_1d(group, obj):
+    if group.ndim != 1:
+        # try to stack the dims of the group into a single dim
+        orig_dims = group.dims
+        stacked_dim = "stacked_" + "_".join(orig_dims)
+        # these dimensions get created by the stack operation
+        inserted_dims = [dim for dim in group.dims if dim not in group.coords]
+        # the copy is necessary here, otherwise read only array raises error
+        # in pandas: https://github.com/pydata/pandas/issues/12813
+        group = group.stack(**{stacked_dim: orig_dims}).copy()
+        obj = obj.stack(**{stacked_dim: orig_dims})
+    else:
+        stacked_dim = None
+        inserted_dims = []
+    return group, obj, stacked_dim, inserted_dims
+
+
+def _unique_and_monotonic(group):
+    if isinstance(group, _DummyGroup):
+        return True
+    else:
+        index = safe_cast_to_index(group)
+        return index.is_unique and index.is_monotonic
+
+
+def _apply_loffset(grouper, result):
+    """
+    (copied from pandas)
+    if loffset is set, offset the result index
+
+    This is NOT an idempotent routine, it will be applied
+    exactly once to the result.
+
+    Parameters
+    ----------
+    result : Series or DataFrame
+        the result of resample
+    """
+
+    needs_offset = (
+        isinstance(grouper.loffset, (pd.DateOffset, datetime.timedelta))
+        and isinstance(result.index, pd.DatetimeIndex)
+        and len(result.index) > 0
+    )
+
+    if needs_offset:
+        result.index = result.index + grouper.loffset
+
+    grouper.loffset = None
+
+
+class GroupBy(SupportsArithmetic):
+    """A object that implements the split-apply-combine pattern.
+
+    Modeled after `pandas.GroupBy`. The `GroupBy` object can be iterated over
+    (unique_value, grouped_array) pairs, but the main way to interact with a
+    groupby object are with the `apply` or `reduce` methods. You can also
+    directly call numpy methods like `mean` or `std`.
+
+    You should create a GroupBy object by using the `DataArray.groupby` or
+    `Dataset.groupby` methods.
+
+    See Also
+    --------
+    Dataset.groupby
+    DataArray.groupby
+    """
+
+    __slots__ = (
+        "_full_index",
+        "_inserted_dims",
+        "_group",
+        "_group_dim",
+        "_group_indices",
+        "_groups",
+        "_obj",
+        "_restore_coord_dims",
+        "_stacked_dim",
+        "_unique_coord",
+        "_dims",
+    )
+
+    def __init__(
+        self,
+        obj,
+        group,
+        squeeze=False,
+        grouper=None,
+        bins=None,
+        restore_coord_dims=True,
+        cut_kwargs=None,
+    ):
+        """Create a GroupBy object
+
+        Parameters
+        ----------
+        obj : Dataset or DataArray
+            Object to group.
+        group : DataArray
+            Array with the group values.
+        squeeze : boolean, optional
+            If "group" is a coordinate of object, `squeeze` controls whether
+            the subarrays have a dimension of length 1 along that coordinate or
+    
+
+
+### File: xarray/core/merge.py
+from typing import (
+    TYPE_CHECKING,
+    AbstractSet,
+    Any,
+    Dict,
+    Hashable,
+    Iterable,
+    List,
+    Mapping,
+    NamedTuple,
+    Optional,
+    Sequence,
+    Set,
+    Tuple,
+    Union,
+)
+
+import pandas as pd
+
+from . import dtypes, pdcompat
+from .alignment import deep_align
+from .duck_array_ops import lazy_array_equiv
+from .utils import Frozen, compat_dict_union, dict_equiv
+from .variable import Variable, as_variable, assert_unique_multiindex_level_names
+
+if TYPE_CHECKING:
+    from .coordinates import Coordinates
+    from .dataarray import DataArray
+    from .dataset import Dataset
+
+    DimsLike = Union[Hashable, Sequence[Hashable]]
+    ArrayLike = Any
+    VariableLike = Union[
+        ArrayLike,
+        Tuple[DimsLike, ArrayLike],
+        Tuple[DimsLike, ArrayLike, Mapping],
+        Tuple[DimsLike, ArrayLike, Mapping, Mapping],
+    ]
+    XarrayValue = Union[DataArray, Variable, VariableLike]
+    DatasetLike = Union[Dataset, Mapping[Hashable, XarrayValue]]
+    CoercibleValue = Union[XarrayValue, pd.Series, pd.DataFrame]
+    CoercibleMapping = Union[Dataset, Mapping[Hashable, CoercibleValue]]
+
+
+PANDAS_TYPES = (pd.Series, pd.DataFrame, pdcompat.Panel)
+
+_VALID_COMPAT = Frozen(
+    {
+        "identical": 0,
+        "equals": 1,
+        "broadcast_equals": 2,
+        "minimal": 3,
+        "no_conflicts": 4,
+        "override": 5,
+    }
+)
+
+
+def broadcast_dimension_size(variables: List[Variable],) -> Dict[Hashable, int]:
+    """Extract dimension sizes from a dictionary of variables.
+
+    Raises ValueError if any dimensions have different sizes.
+    """
+    dims: Dict[Hashable, int] = {}
+    for var in variables:
+        for dim, size in zip(var.dims, var.shape):
+            if dim in dims and size != dims[dim]:
+                raise ValueError("index %r not aligned" % dim)
+            dims[dim] = size
+    return dims
+
+
+class MergeError(ValueError):
+    """Error class for merge failures due to incompatible arguments.
+    """
+
+    # inherits from ValueError for backward compatibility
+    # TODO: move this to an xarray.exceptions module?
+
+
+def unique_variable(
+    name: Hashable,
+    variables: List[Variable],
+    compat: str = "broadcast_equals",
+    equals: bool = None,
+) -> Variable:
+    """Return the unique variable from a list of variables or raise MergeError.
+
+    Parameters
+    ----------
+    name : hashable
+        Name for this variable.
+    variables : list of xarray.Variable
+        List of Variable objects, all of which go by the same name in different
+        inputs.
+    compat : {'identical', 'equals', 'broadcast_equals', 'no_conflicts', 'override'}, optional
+        Type of equality check to use.
+    equals: None or bool,
+        corresponding to result of compat test
+
+    Returns
+    -------
+    Variable to use in the result.
+
+    Raises
+    ------
+    MergeError: if any of the variables are not equal.
+    """
+    out = variables[0]
+
+    if len(variables) == 1 or compat == "override":
+        return out
+
+    combine_method = None
+
+    if compat == "minimal":
+        compat = "broadcast_equals"
+
+    if compat == "broadcast_equals":
+        dim_lengths = broadcast_dimension_size(variables)
+        out = out.set_dims(dim_lengths)
+
+    if compat == "no_conflicts":
+        combine_method = "fillna"
+
+    if equals is None:
+        # first check without comparing values i.e. no computes
+        for var in variables[1:]:
+            equals = getattr(out, compat)(var, equiv=lazy_array_equiv)
+            if equals is not True:
+                break
+
+        if equals is None:
+            # now compare values with minimum number of computes
+            out = out.compute()
+            for var in variables[1:]:
+                equals = getattr(out, compat)(var)
+                if not equals:
+                    break
+
+    if not equals:
+        raise MergeError(
+            f"conflicting values for variable {name!r} on objects to be combined. "
+            "You can skip this check by specifying compat='override'."
+        )
+
+    if combine_method:
+        for var in variables[1:]:
+            out = getattr(out, combine_method)(var)
+
+    return out
+
+
+def _assert_compat_valid(compat):
+    if compat not in _VALID_COMPAT:
+        raise ValueError(
+            "compat={!r} invalid: must be {}".format(compat, set(_VALID_COMPAT))
+        )
+
+
+MergeElement = Tuple[Variable, Optional[pd.Index]]
+
+
+def merge_collected(
+    grouped: Dict[Hashable, List[MergeElement]],
+    prioritized: Mapping[Hashable, MergeElement] = None,
+    compat: str = "minimal",
+) -> Tuple[Dict[Hashable, Variable], Dict[Hashable, pd.Index]]:
+    """Merge dicts of variables, while resolving conflicts appropriately.
+
+    Parameters
+    ----------
+
+        Type of equality check to use when checking for conflicts.
+
+    Returns
+    -------
+    Dict with keys taken by the union of keys on list_of_mappings,
+    and Variable values corresponding to those that should be found on the
+    merged result.
+    """
+    if prioritized is None:
+        prioritized = {}
+
+    _assert_compat_valid(compat)
+
+    merged_vars: Dict[Hashable, Variable] = {}
+    merged_indexes: Dict[Hashable, pd.Index] = {}
+
+    for name, elements_list in grouped.items():
+        if name in prioritized:
+            variable, index = prioritized[name]
+            merged_vars[name] = variable
+            if index is not None:
+                merged_indexes[name] = index
+        else:
+            indexed_elements = [
+                (variable, index)
+                for variable, index in elements_list
+                if index is not None
+            ]
+
+            if indexed_elements:
+                # TODO(shoyer): consider adjusting this logic. Are we really
+                # OK throwing away variable without an index in favor of
+                # indexed variables, without even checking if values match?
+                variable, index = indexed_elements[0]
+                for _, other_index in indexed_elements[1:]:
+                    if not index.equals(other_index):
+                        raise MergeError(
+                            "conflicting values for index %r on objects to be "
+                            "combined:\nfirst value: %r\nsecond value: %r"
+                            % (name, index, other_index)
+                        )
+                if compat == "identical":
+                    for other_variable, _ in indexed_elements[1:]:
+                        if not dict_equiv(variable.attrs, other_variable.attrs):
+                            raise MergeError(
+                                "conflicting attribute values on combined "
+                                "variable %r:\nfirst value: %r\nsecond value: %r"
+                                % (name, variable.attrs, other_variable.attrs)
+                            )
+                merged_vars[name] = variable
+                merged_indexes[name] = index
+            else:
+                variables = [variable for variable, _ in elements_list]
+                try:
+                    merged_vars[name] = unique_variable(name, variables, compat)
+                except MergeError:
+                    if compat != "minimal":
+                        # we need more than "minimal" compatibility (for which
+                        # we drop conflicting coordinates)
+                        raise
+
+    return merged_vars, merged_indexes
+
+
+def collect_variables_and_indexes(
+    list_of_mappings: "List[DatasetLike]",
+) -> Dict[Hashable, List[MergeElement]]:
+    """Collect variables and indexes from list of mappings of xarray objects.
+
+    Mappings must either be Dataset objects, or have values of one of the
+    following types:
+    - an xarray.Variable
+    - a tuple `(dims, data[, attrs[, encoding]])` that can be converted in
+      an xarray.Variable
+    - or an xarray.DataArray
+    """
+    from .dataarray import DataArray
+    from .dataset import Dataset
+
+    grouped: Dict[Hashable, List[Tuple[Variable, pd.Index]]] = {}
+
+    def append(name, variable, index):
+   
+
+
+### File: xarray/core/accessor_str.py
+# The StringAccessor class defined below is an adaptation of the
+# pandas string methods source code (see pd.core.strings)
+
+# For reference, here is a copy of the pandas copyright notice:
+
+# (c) 2011-2012, Lambda Foundry, Inc. and PyData Development Team
+# All rights reserved.
+
+# Copyright (c) 2008-2011 AQR Capital Management, LLC
+# All rights reserved.
+
+# Redistribution and use in source and binary forms, with or without
+# modification, are permitted provided that the following conditions are
+# met:
+
+#     * Redistributions of source code must retain the above copyright
+#        notice, this list of conditions and the following disclaimer.
+
+#     * Redistributions in binary form must reproduce the above
+#        copyright notice, this list of conditions and the following
+#        disclaimer in the documentation and/or other materials provided
+#        with the distribution.
+
+#     * Neither the name of the copyright holder nor the names of any
+#        contributors may be used to endorse or promote products derived
+#        from this software without specific prior written permission.
+
+# THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDER AND CONTRIBUTORS
+# "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+# LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+# A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+# OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+# SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+# LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+# DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+# THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+# (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+# OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+import codecs
+import re
+import textwrap
+
+import numpy as np
+
+from .computation import apply_ufunc
+
+_cpython_optimized_encoders = (
+    "utf-8",
+    "utf8",
+    "latin-1",
+    "latin1",
+    "iso-8859-1",
+    "mbcs",
+    "ascii",
+)
+_cpython_optimized_decoders = _cpython_optimized_encoders + ("utf-16", "utf-32")
+
+
+def _is_str_like(x):
+    return isinstance(x, str) or isinstance(x, bytes)
+
+
+class StringAccessor:
+    """Vectorized string functions for string-like arrays.
+
+    Similar to pandas, fields can be accessed through the `.str` attribute
+    for applicable DataArrays.
+
+        >>> da = xr.DataArray(["some", "text", "in", "an", "array"])
+        >>> ds.str.len()
+        <xarray.DataArray (dim_0: 5)>
+        array([4, 4, 2, 2, 5])
+        Dimensions without coordinates: dim_0
+
+    """
+
+    __slots__ = ("_obj",)
+
+    def __init__(self, obj):
+        self._obj = obj
+
+    def _apply(self, f, dtype=None):
+        # TODO handling of na values ?
+        if dtype is None:
+            dtype = self._obj.dtype
+
+        g = np.vectorize(f, otypes=[dtype])
+        return apply_ufunc(g, self._obj, dask="parallelized", output_dtypes=[dtype])
+
+    def len(self):
+        """
+        Compute the length of each element in the array.
+
+        Returns
+        -------
+        lengths array : array of int
+        """
+        return self._apply(len, dtype=int)
+
+    def __getitem__(self, key):
+        if isinstance(key, slice):
+            return self.slice(start=key.start, stop=key.stop, step=key.step)
+        else:
+            return self.get(key)
+
+    def get(self, i):
+        """
+        Extract element from indexable in each element in the array.
+
+        Parameters
+        ----------
+        i : int
+            Position of element to extract.
+        default : optional
+            Value for out-of-range index. If not specified (None) defaults to
+            an empty string.
+
+        Returns
+        -------
+        items : array of objects
+        """
+        obj = slice(-1, None) if i == -1 else slice(i, i + 1)
+        return self._apply(lambda x: x[obj])
+
+    def slice(self, start=None, stop=None, step=None):
+        """
+        Slice substrings from each element in the array.
+
+        Parameters
+        ----------
+        start : int, optional
+            Start position for slice operation.
+        stop : int, optional
+            Stop position for slice operation.
+        step : int, optional
+            Step size for slice operation.
+
+        Returns
+        -------
+        sliced strings : same type as values
+        """
+        s = slice(start, stop, step)
+        f = lambda x: x[s]
+        return self._apply(f)
+
+    def slice_replace(self, start=None, stop=None, repl=""):
+        """
+        Replace a positional slice of a string with another value.
+
+        Parameters
+        ----------
+        start : int, optional
+            Left index position to use for the slice. If not specified (None),
+            the slice is unbounded on the left, i.e. slice from the start
+            of the string.
+        stop : int, optional
+            Right index position to use for the slice. If not specified (None),
+            the slice is unbounded on the right, i.e. slice until the
+            end of the string.
+        repl : str, optional
+            String for replacement. If not specified, the sliced region
+            is replaced with an empty string.
+
+        Returns
+        -------
+        replaced : same type as values
+        """
+        repl = self._obj.dtype.type(repl)
+
+        def f(x):
+            if len(x[start:stop]) == 0:
+                local_stop = start
+            else:
+                local_stop = stop
+            y = self._obj.dtype.type("")
+            if start is not None:
+                y += x[:start]
+            y += repl
+            if stop is not None:
+                y += x[local_stop:]
+            return y
+
+        return self._apply(f)
+
+    def capitalize(self):
+        """
+        Convert strings in the array to be capitalized.
+
+        Returns
+        -------
+        capitalized : same type as values
+        """
+        return self._apply(lambda x: x.capitalize())
+
+    def lower(self):
+        """
+        Convert strings in the array to lowercase.
+
+        Returns
+        -------
+        lowerd : same type as values
+        """
+        return self._apply(lambda x: x.lower())
+
+    def swapcase(self):
+        """
+        Convert strings in the array to be swapcased.
+
+        Returns
+        -------
+        swapcased : same type as values
+        """
+        return self._apply(lambda x: x.swapcase())
+
+    def title(self):
+        """
+        Convert strings in the array to titlecase.
+
+        Returns
+        -------
+        titled : same type as values
+        """
+        return self._apply(lambda x: x.title())
+
+    def upper(self):
+        """
+        Convert strings in the array to uppercase.
+
+        Returns
+        -------
+        uppered : same type as values
+        """
+        return self._apply(lambda x: x.upper())
+
+    def isalnum(self):
+        """
+        Check whether all characters in each string are alphanumeric.
+
+        Returns
+        -------
+        isalnum : array of bool
+            Array of boolean values with the same shape as the original array.
+        """
+        return self._apply(lambda x: x.isalnum(), dtype=bool)
+
+    def isalpha(self):
+        """
+        Check whether all characters in each string are alphabetic.
+
+        Returns
+        -------
+        isalpha : array of bool
+            Array of boolean values with the same shape as the original array.
+        """
+        return self._apply(lambda x: x.isalpha(), dtype=bool)
+
+    def isdecimal(self):
+        """
+        Check whether all characters in each string are decimal.
+
+        Returns
+        -------
+        isdecimal : array of bool
+            Array of boolean values with the same shape as the original array.
+        """
+        return self._apply(lambda x: x.isdecimal(), dtype=bool)
+
+    def isdigit(self):
+        """
+        Check whether all characters in each string are digits.
+
+        Returns
+      
+
+
+### File: xarray/core/utils.py
+"""Internal utilties; not for external use
+"""
+import contextlib
+import functools
+import itertools
+import os.path
+import re
+import warnings
+from enum import Enum
+from typing import (
+    AbstractSet,
+    Any,
+    Callable,
+    Collection,
+    Container,
+    Dict,
+    Hashable,
+    Iterable,
+    Iterator,
+    Mapping,
+    MutableMapping,
+    MutableSet,
+    Optional,
+    Sequence,
+    Tuple,
+    TypeVar,
+    Union,
+    cast,
+)
+
+import numpy as np
+import pandas as pd
+
+K = TypeVar("K")
+V = TypeVar("V")
+T = TypeVar("T")
+
+
+def _check_inplace(inplace: Optional[bool]) -> None:
+    if inplace is not None:
+        raise TypeError(
+            "The `inplace` argument has been removed from xarray. "
+            "You can achieve an identical effect with python's standard assignment."
+        )
+
+
+def alias_message(old_name: str, new_name: str) -> str:
+    return f"{old_name} has been deprecated. Use {new_name} instead."
+
+
+def alias_warning(old_name: str, new_name: str, stacklevel: int = 3) -> None:
+    warnings.warn(
+        alias_message(old_name, new_name), FutureWarning, stacklevel=stacklevel
+    )
+
+
+def alias(obj: Callable[..., T], old_name: str) -> Callable[..., T]:
+    assert isinstance(old_name, str)
+
+    @functools.wraps(obj)
+    def wrapper(*args, **kwargs):
+        alias_warning(old_name, obj.__name__)
+        return obj(*args, **kwargs)
+
+    wrapper.__doc__ = alias_message(old_name, obj.__name__)
+    return wrapper
+
+
+def _maybe_cast_to_cftimeindex(index: pd.Index) -> pd.Index:
+    from ..coding.cftimeindex import CFTimeIndex
+
+    if len(index) > 0 and index.dtype == "O":
+        try:
+            return CFTimeIndex(index)
+        except (ImportError, TypeError):
+            return index
+    else:
+        return index
+
+
+def maybe_cast_to_coords_dtype(label, coords_dtype):
+    if coords_dtype.kind == "f" and not isinstance(label, slice):
+        label = np.asarray(label, dtype=coords_dtype)
+    return label
+
+
+def safe_cast_to_index(array: Any) -> pd.Index:
+    """Given an array, safely cast it to a pandas.Index.
+
+    If it is already a pandas.Index, return it unchanged.
+
+    Unlike pandas.Index, if the array has dtype=object or dtype=timedelta64,
+    this function will not attempt to do automatic type conversion but will
+    always return an index with dtype=object.
+    """
+    if isinstance(array, pd.Index):
+        index = array
+    elif hasattr(array, "to_index"):
+        index = array.to_index()
+    else:
+        kwargs = {}
+        if hasattr(array, "dtype") and array.dtype.kind == "O":
+            kwargs["dtype"] = object
+        index = pd.Index(np.asarray(array), **kwargs)
+    return _maybe_cast_to_cftimeindex(index)
+
+
+def multiindex_from_product_levels(
+    levels: Sequence[pd.Index], names: Sequence[str] = None
+) -> pd.MultiIndex:
+    """Creating a MultiIndex from a product without refactorizing levels.
+
+    Keeping levels the same gives back the original labels when we unstack.
+
+    Parameters
+    ----------
+    levels : sequence of pd.Index
+        Values for each MultiIndex level.
+    names : optional sequence of objects
+        Names for each level.
+
+    Returns
+    -------
+    pandas.MultiIndex
+    """
+    if any(not isinstance(lev, pd.Index) for lev in levels):
+        raise TypeError("levels must be a list of pd.Index objects")
+
+    split_labels, levels = zip(*[lev.factorize() for lev in levels])
+    labels_mesh = np.meshgrid(*split_labels, indexing="ij")
+    labels = [x.ravel() for x in labels_mesh]
+    return pd.MultiIndex(levels, labels, sortorder=0, names=names)
+
+
+def maybe_wrap_array(original, new_array):
+    """Wrap a transformed array with __array_wrap__ is it can be done safely.
+
+    This lets us treat arbitrary functions that take and return ndarray objects
+    like ufuncs, as long as they return an array with the same shape.
+    """
+    # in case func lost array's metadata
+    if isinstance(new_array, np.ndarray) and new_array.shape == original.shape:
+        return original.__array_wrap__(new_array)
+    else:
+        return new_array
+
+
+def equivalent(first: T, second: T) -> bool:
+    """Compare two objects for equivalence (identity or equality), using
+    array_equiv if either object is an ndarray. If both objects are lists,
+    equivalent is sequentially called on all the elements.
+    """
+    # TODO: refactor to avoid circular import
+    from . import duck_array_ops
+
+    if isinstance(first, np.ndarray) or isinstance(second, np.ndarray):
+        return duck_array_ops.array_equiv(first, second)
+    elif isinstance(first, list) or isinstance(second, list):
+        return list_equiv(first, second)
+    else:
+        return (
+            (first is second)
+            or (first == second)
+            or (pd.isnull(first) and pd.isnull(second))
+        )
+
+
+def list_equiv(first, second):
+    equiv = True
+    if len(first) != len(second):
+        return False
+    else:
+        for f, s in zip(first, second):
+            equiv = equiv and equivalent(f, s)
+    return equiv
+
+
+def peek_at(iterable: Iterable[T]) -> Tuple[T, Iterator[T]]:
+    """Returns the first value from iterable, as well as a new iterator with
+    the same content as the original iterable
+    """
+    gen = iter(iterable)
+    peek = next(gen)
+    return peek, itertools.chain([peek], gen)
+
+
+def update_safety_check(
+    first_dict: Mapping[K, V],
+    second_dict: Mapping[K, V],
+    compat: Callable[[V, V], bool] = equivalent,
+) -> None:
+    """Check the safety of updating one dictionary with another.
+
+    Raises ValueError if dictionaries have non-compatible values for any key,
+    where compatibility is determined by identity (they are the same item) or
+    the `compat` function.
+
+    Parameters
+    ----------
+    first_dict, second_dict : dict-like
+        All items in the second dictionary are checked against for conflicts
+        against items in the first dictionary.
+    compat : function, optional
+        Binary operator to determine if two values are compatible. By default,
+        checks for equivalence.
+    """
+    for k, v in second_dict.items():
+        if k in first_dict and not compat(v, first_dict[k]):
+            raise ValueError(
+                "unsafe to merge dictionaries without "
+                "overriding values; conflicting key %r" % k
+            )
+
+
+def remove_incompatible_items(
+    first_dict: MutableMapping[K, V],
+    second_dict: Mapping[K, V],
+    compat: Callable[[V, V], bool] = equivalent,
+) -> None:
+    """Remove incompatible items from the first dictionary in-place.
+
+    Items are retained if their keys are found in both dictionaries and the
+    values are compatible.
+
+    Parameters
+    ----------
+    first_dict, second_dict : dict-like
+        Mappings to merge.
+    compat : function, optional
+        Binary operator to determine if two values are compatible. By default,
+        checks for equivalence.
+    """
+    for k in list(first_dict):
+        if k not in second_dict or not compat(first_dict[k], second_dict[k]):
+            del first_dict[k]
+
+
+def is_dict_like(value: Any) -> bool:
+    return hasattr(value, "keys") and hasattr(value, "__getitem__")
+
+
+def is_full_slice(value: Any) -> bool:
+    return isinstance(value, slice) and value == slice(None)
+
+
+def is_list_like(value: Any) -> bool:
+    return isinstance(value, list) or isinstance(value, tuple)
+
+
+def either_dict_or_kwargs(
+    pos_kwargs: Optional[Mapping[Hashable, T]],
+    kw_kwargs: Mapping[str, T],
+    func_name: str,
+) -> Mapping[Hashable, T]:
+    if pos_kwargs is not None:
+        if not is_dict_like(pos_kwargs):
+            raise ValueError(
+                "the first argument to .%s must be a dictionary" % func_name
+            )
+        if kw_kwargs:
+            raise ValueError(
+                "cannot specify both keyword and positional "
+                "arguments to .%s" % func_name
+            )
+        return pos_kwargs
+    else:
+        # Need an explicit cast to appease mypy due to invariance; see
+        # https://github.com/python/mypy/issues/6228
+        re
+
+
+### File: xarray/conventions.py
+import warnings
+from collections import defaultdict
+
+import numpy as np
+import pandas as pd
+
+from .coding import strings, times, variables
+from .coding.variables import SerializationWarning, pop_to
+from .core import duck_array_ops, indexing
+from .core.common import contains_cftime_datetimes
+from .core.pycompat import dask_array_type
+from .core.variable import IndexVariable, Variable, as_variable
+
+
+class NativeEndiannessArray(indexing.ExplicitlyIndexedNDArrayMixin):
+    """Decode arrays on the fly from non-native to native endianness
+
+    This is useful for decoding arrays from netCDF3 files (which are all
+    big endian) into native endianness, so they can be used with Cython
+    functions, such as those found in bottleneck and pandas.
+
+    >>> x = np.arange(5, dtype=">i2")
+
+    >>> x.dtype
+    dtype('>i2')
+
+    >>> NativeEndianArray(x).dtype
+    dtype('int16')
+
+    >>> NativeEndianArray(x)[:].dtype
+    dtype('int16')
+    """
+
+    __slots__ = ("array",)
+
+    def __init__(self, array):
+        self.array = indexing.as_indexable(array)
+
+    @property
+    def dtype(self):
+        return np.dtype(self.array.dtype.kind + str(self.array.dtype.itemsize))
+
+    def __getitem__(self, key):
+        return np.asarray(self.array[key], dtype=self.dtype)
+
+
+class BoolTypeArray(indexing.ExplicitlyIndexedNDArrayMixin):
+    """Decode arrays on the fly from integer to boolean datatype
+
+    This is useful for decoding boolean arrays from integer typed netCDF
+    variables.
+
+    >>> x = np.array([1, 0, 1, 1, 0], dtype="i1")
+
+    >>> x.dtype
+    dtype('>i2')
+
+    >>> BoolTypeArray(x).dtype
+    dtype('bool')
+
+    >>> BoolTypeArray(x)[:].dtype
+    dtype('bool')
+    """
+
+    __slots__ = ("array",)
+
+    def __init__(self, array):
+        self.array = indexing.as_indexable(array)
+
+    @property
+    def dtype(self):
+        return np.dtype("bool")
+
+    def __getitem__(self, key):
+        return np.asarray(self.array[key], dtype=self.dtype)
+
+
+def _var_as_tuple(var):
+    return var.dims, var.data, var.attrs.copy(), var.encoding.copy()
+
+
+def maybe_encode_nonstring_dtype(var, name=None):
+    if "dtype" in var.encoding and var.encoding["dtype"] not in ("S1", str):
+        dims, data, attrs, encoding = _var_as_tuple(var)
+        dtype = np.dtype(encoding.pop("dtype"))
+        if dtype != var.dtype:
+            if np.issubdtype(dtype, np.integer):
+                if (
+                    np.issubdtype(var.dtype, np.floating)
+                    and "_FillValue" not in var.attrs
+                    and "missing_value" not in var.attrs
+                ):
+                    warnings.warn(
+                        "saving variable %s with floating "
+                        "point data as an integer dtype without "
+                        "any _FillValue to use for NaNs" % name,
+                        SerializationWarning,
+                        stacklevel=10,
+                    )
+                data = duck_array_ops.around(data)[...]
+            data = data.astype(dtype=dtype)
+        var = Variable(dims, data, attrs, encoding)
+    return var
+
+
+def maybe_default_fill_value(var):
+    # make NaN the fill value for float types:
+    if (
+        "_FillValue" not in var.attrs
+        and "_FillValue" not in var.encoding
+        and np.issubdtype(var.dtype, np.floating)
+    ):
+        var.attrs["_FillValue"] = var.dtype.type(np.nan)
+    return var
+
+
+def maybe_encode_bools(var):
+    if (
+        (var.dtype == bool)
+        and ("dtype" not in var.encoding)
+        and ("dtype" not in var.attrs)
+    ):
+        dims, data, attrs, encoding = _var_as_tuple(var)
+        attrs["dtype"] = "bool"
+        data = data.astype(dtype="i1", copy=True)
+        var = Variable(dims, data, attrs, encoding)
+    return var
+
+
+def _infer_dtype(array, name=None):
+    """Given an object array with no missing values, infer its dtype from its
+    first element
+    """
+    if array.dtype.kind != "O":
+        raise TypeError("infer_type must be called on a dtype=object array")
+
+    if array.size == 0:
+        return np.dtype(float)
+
+    element = array[(0,) * array.ndim]
+    if isinstance(element, (bytes, str)):
+        return strings.create_vlen_dtype(type(element))
+
+    dtype = np.array(element).dtype
+    if dtype.kind != "O":
+        return dtype
+
+    raise ValueError(
+        "unable to infer dtype on variable {!r}; xarray "
+        "cannot serialize arbitrary Python objects".format(name)
+    )
+
+
+def ensure_not_multiindex(var, name=None):
+    if isinstance(var, IndexVariable) and isinstance(var.to_index(), pd.MultiIndex):
+        raise NotImplementedError(
+            "variable {!r} is a MultiIndex, which cannot yet be "
+            "serialized to netCDF files "
+            "(https://github.com/pydata/xarray/issues/1077). Use "
+            "reset_index() to convert MultiIndex levels into coordinate "
+            "variables instead.".format(name)
+        )
+
+
+def _copy_with_dtype(data, dtype):
+    """Create a copy of an array with the given dtype.
+
+    We use this instead of np.array() to ensure that custom object dtypes end
+    up on the resulting array.
+    """
+    result = np.empty(data.shape, dtype)
+    result[...] = data
+    return result
+
+
+def ensure_dtype_not_object(var, name=None):
+    # TODO: move this from conventions to backends? (it's not CF related)
+    if var.dtype.kind == "O":
+        dims, data, attrs, encoding = _var_as_tuple(var)
+
+        if isinstance(data, dask_array_type):
+            warnings.warn(
+                "variable {} has data in the form of a dask array with "
+                "dtype=object, which means it is being loaded into memory "
+                "to determine a data type that can be safely stored on disk. "
+                "To avoid this, coerce this variable to a fixed-size dtype "
+                "with astype() before saving it.".format(name),
+                SerializationWarning,
+            )
+            data = data.compute()
+
+        missing = pd.isnull(data)
+        if missing.any():
+            # nb. this will fail for dask.array data
+            non_missing_values = data[~missing]
+            inferred_dtype = _infer_dtype(non_missing_values, name)
+
+            # There is no safe bit-pattern for NA in typical binary string
+            # formats, we so can't set a fill_value. Unfortunately, this means
+            # we can't distinguish between missing values and empty strings.
+            if strings.is_bytes_dtype(inferred_dtype):
+                fill_value = b""
+            elif strings.is_unicode_dtype(inferred_dtype):
+                fill_value = ""
+            else:
+                # insist on using float for numeric values
+                if not np.issubdtype(inferred_dtype, np.floating):
+                    inferred_dtype = np.dtype(float)
+                fill_value = inferred_dtype.type(np.nan)
+
+            data = _copy_with_dtype(data, dtype=inferred_dtype)
+            data[missing] = fill_value
+        else:
+            data = _copy_with_dtype(data, dtype=_infer_dtype(data, name))
+
+        assert data.dtype.kind != "O" or data.dtype.metadata
+        var = Variable(dims, data, attrs, encoding)
+    return var
+
+
+def encode_cf_variable(var, needs_copy=True, name=None):
+    """
+    Converts an Variable into an Variable which follows some
+    of the CF conventions:
+
+        - Nans are masked using _FillValue (or the deprecated missing_value)
+        - Rescaling via: scale_factor and add_offset
+        - datetimes are converted to the CF 'units since time' format
+        - dtype encodings are enforced.
+
+    Parameters
+    ----------
+    var : xarray.Variable
+        A variable holding un-encoded data.
+
+    Returns
+    -------
+    out : xarray.Variable
+        A variable which has been encoded as described above.
+    """
+    ensure_not_multiindex(var, name=name)
+
+    for coder in [
+        times.CFDatetimeCoder(),
+        times.CFTimedeltaCoder(),
+        variables.CFScaleOffsetCoder(),
+        variables.CFMaskCoder(),
+        variables.UnsignedIntegerCoder(),
+    ]:
+     
+
+
+### File: xarray/coding/cftimeindex.py
+"""DatetimeIndex analog for cftime.datetime objects"""
+# The pandas.Index subclass defined here was copied and adapted for
+# use with cftime.datetime objects based on the source code defining
+# pandas.DatetimeIndex.
+
+# For reference, here is a copy of the pandas copyright notice:
+
+# (c) 2011-2012, Lambda Foundry, Inc. and PyData Development Team
+# All rights reserved.
+
+# Copyright (c) 2008-2011 AQR Capital Management, LLC
+# All rights reserved.
+
+# Redistribution and use in source and binary forms, with or without
+# modification, are permitted provided that the following conditions are
+# met:
+
+#     * Redistributions of source code must retain the above copyright
+#        notice, this list of conditions and the following disclaimer.
+
+#     * Redistributions in binary form must reproduce the above
+#        copyright notice, this list of conditions and the following
+#        disclaimer in the documentation and/or other materials provided
+#        with the distribution.
+
+#     * Neither the name of the copyright holder nor the names of any
+#        contributors may be used to endorse or promote products derived
+#        from this software without specific prior written permission.
+
+# THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDER AND CONTRIBUTORS
+# "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+# LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+# A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+# OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+# SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+# LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+# DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+# THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+# (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+# OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+import re
+import warnings
+from datetime import timedelta
+from distutils.version import LooseVersion
+
+import numpy as np
+import pandas as pd
+
+from xarray.core.utils import is_scalar
+
+from ..core.common import _contains_cftime_datetimes
+from .times import _STANDARD_CALENDARS, cftime_to_nptime, infer_calendar_name
+
+
+def named(name, pattern):
+    return "(?P<" + name + ">" + pattern + ")"
+
+
+def optional(x):
+    return "(?:" + x + ")?"
+
+
+def trailing_optional(xs):
+    if not xs:
+        return ""
+    return xs[0] + optional(trailing_optional(xs[1:]))
+
+
+def build_pattern(date_sep=r"\-", datetime_sep=r"T", time_sep=r"\:"):
+    pieces = [
+        (None, "year", r"\d{4}"),
+        (date_sep, "month", r"\d{2}"),
+        (date_sep, "day", r"\d{2}"),
+        (datetime_sep, "hour", r"\d{2}"),
+        (time_sep, "minute", r"\d{2}"),
+        (time_sep, "second", r"\d{2}"),
+    ]
+    pattern_list = []
+    for sep, name, sub_pattern in pieces:
+        pattern_list.append((sep if sep else "") + named(name, sub_pattern))
+        # TODO: allow timezone offsets?
+    return "^" + trailing_optional(pattern_list) + "$"
+
+
+_BASIC_PATTERN = build_pattern(date_sep="", time_sep="")
+_EXTENDED_PATTERN = build_pattern()
+_PATTERNS = [_BASIC_PATTERN, _EXTENDED_PATTERN]
+
+
+def parse_iso8601(datetime_string):
+    for pattern in _PATTERNS:
+        match = re.match(pattern, datetime_string)
+        if match:
+            return match.groupdict()
+    raise ValueError("no ISO-8601 match for string: %s" % datetime_string)
+
+
+def _parse_iso8601_with_reso(date_type, timestr):
+    import cftime
+
+    default = date_type(1, 1, 1)
+    result = parse_iso8601(timestr)
+    replace = {}
+
+    for attr in ["year", "month", "day", "hour", "minute", "second"]:
+        value = result.get(attr, None)
+        if value is not None:
+            # Note ISO8601 conventions allow for fractional seconds.
+            # TODO: Consider adding support for sub-second resolution?
+            replace[attr] = int(value)
+            resolution = attr
+    if LooseVersion(cftime.__version__) < LooseVersion("1.0.4"):
+        # dayofwk=-1 is required to update the dayofwk and dayofyr attributes of
+        # the returned date object in versions of cftime between 1.0.2 and
+        # 1.0.3.4.  It can be removed for versions of cftime greater than
+        # 1.0.3.4.
+        replace["dayofwk"] = -1
+    return default.replace(**replace), resolution
+
+
+def _parsed_string_to_bounds(date_type, resolution, parsed):
+    """Generalization of
+    pandas.tseries.index.DatetimeIndex._parsed_string_to_bounds
+    for use with non-standard calendars and cftime.datetime
+    objects.
+    """
+    if resolution == "year":
+        return (
+            date_type(parsed.year, 1, 1),
+            date_type(parsed.year + 1, 1, 1) - timedelta(microseconds=1),
+        )
+    elif resolution == "month":
+        if parsed.month == 12:
+            end = date_type(parsed.year + 1, 1, 1) - timedelta(microseconds=1)
+        else:
+            end = date_type(parsed.year, parsed.month + 1, 1) - timedelta(
+                microseconds=1
+            )
+        return date_type(parsed.year, parsed.month, 1), end
+    elif resolution == "day":
+        start = date_type(parsed.year, parsed.month, parsed.day)
+        return start, start + timedelta(days=1, microseconds=-1)
+    elif resolution == "hour":
+        start = date_type(parsed.year, parsed.month, parsed.day, parsed.hour)
+        return start, start + timedelta(hours=1, microseconds=-1)
+    elif resolution == "minute":
+        start = date_type(
+            parsed.year, parsed.month, parsed.day, parsed.hour, parsed.minute
+        )
+        return start, start + timedelta(minutes=1, microseconds=-1)
+    elif resolution == "second":
+        start = date_type(
+            parsed.year,
+            parsed.month,
+            parsed.day,
+            parsed.hour,
+            parsed.minute,
+            parsed.second,
+        )
+        return start, start + timedelta(seconds=1, microseconds=-1)
+    else:
+        raise KeyError
+
+
+def get_date_field(datetimes, field):
+    """Adapted from pandas.tslib.get_date_field"""
+    return np.array([getattr(date, field) for date in datetimes])
+
+
+def _field_accessor(name, docstring=None, min_cftime_version="0.0"):
+    """Adapted from pandas.tseries.index._field_accessor"""
+
+    def f(self, min_cftime_version=min_cftime_version):
+        import cftime
+
+        version = cftime.__version__
+
+        if LooseVersion(version) >= LooseVersion(min_cftime_version):
+            return get_date_field(self._data, name)
+        else:
+            raise ImportError(
+                "The {!r} accessor requires a minimum "
+                "version of cftime of {}. Found an "
+                "installed version of {}.".format(name, min_cftime_version, version)
+            )
+
+    f.__name__ = name
+    f.__doc__ = docstring
+    return property(f)
+
+
+def get_date_type(self):
+    if self._data.size:
+        return type(self._data[0])
+    else:
+        return None
+
+
+def assert_all_valid_date_type(data):
+    import cftime
+
+    if len(data) > 0:
+        sample = data[0]
+        date_type = type(sample)
+        if not isinstance(sample, cftime.datetime):
+            raise TypeError(
+                "CFTimeIndex requires cftime.datetime "
+                "objects. Got object of {}.".format(date_type)
+            )
+        if not all(isinstance(value, date_type) for value in data):
+            raise TypeError(
+                "CFTimeIndex requires using datetime "
+                "objects of all the same type.  Got\n{}.".format(data)
+            )
+
+
+class CFTimeIndex(pd.Index):
+    """Custom Index for working with CF calendars and dates
+
+    All elements of a CFTimeIndex must be cftime.datetime objects.
+
+    Parameters
+    ----------
+    data : array or CFTimeIndex
+        Sequence of cftime.datetime objects to use in index
+    name : str, default None
+        Name of the resulting index
+
+    See Also
+    --------
+    cftime_range
+    """
+
+    year = _field_accessor("year", "The yea
+
+
+### File: xarray/core/combine.py
+import itertools
+import warnings
+from collections import Counter
+from textwrap import dedent
+
+import pandas as pd
+
+from . import dtypes
+from .concat import concat
+from .dataarray import DataArray
+from .dataset import Dataset
+from .merge import merge
+
+
+def _infer_concat_order_from_positions(datasets):
+    combined_ids = dict(_infer_tile_ids_from_nested_list(datasets, ()))
+    return combined_ids
+
+
+def _infer_tile_ids_from_nested_list(entry, current_pos):
+    """
+    Given a list of lists (of lists...) of objects, returns a iterator
+    which returns a tuple containing the index of each object in the nested
+    list structure as the key, and the object. This can then be called by the
+    dict constructor to create a dictionary of the objects organised by their
+    position in the original nested list.
+
+    Recursively traverses the given structure, while keeping track of the
+    current position. Should work for any type of object which isn't a list.
+
+    Parameters
+    ----------
+    entry : list[list[obj, obj, ...], ...]
+        List of lists of arbitrary depth, containing objects in the order
+        they are to be concatenated.
+
+    Returns
+    -------
+    combined_tile_ids : dict[tuple(int, ...), obj]
+    """
+
+    if isinstance(entry, list):
+        for i, item in enumerate(entry):
+            yield from _infer_tile_ids_from_nested_list(item, current_pos + (i,))
+    else:
+        yield current_pos, entry
+
+
+def _infer_concat_order_from_coords(datasets):
+
+    concat_dims = []
+    tile_ids = [() for ds in datasets]
+
+    # All datasets have same variables because they've been grouped as such
+    ds0 = datasets[0]
+    for dim in ds0.dims:
+
+        # Check if dim is a coordinate dimension
+        if dim in ds0:
+
+            # Need to read coordinate values to do ordering
+            indexes = [ds.indexes.get(dim) for ds in datasets]
+            if any(index is None for index in indexes):
+                raise ValueError(
+                    "Every dimension needs a coordinate for "
+                    "inferring concatenation order"
+                )
+
+            # If dimension coordinate values are same on every dataset then
+            # should be leaving this dimension alone (it's just a "bystander")
+            if not all(index.equals(indexes[0]) for index in indexes[1:]):
+
+                # Infer order datasets should be arranged in along this dim
+                concat_dims.append(dim)
+
+                if all(index.is_monotonic_increasing for index in indexes):
+                    ascending = True
+                elif all(index.is_monotonic_decreasing for index in indexes):
+                    ascending = False
+                else:
+                    raise ValueError(
+                        "Coordinate variable {} is neither "
+                        "monotonically increasing nor "
+                        "monotonically decreasing on all datasets".format(dim)
+                    )
+
+                # Assume that any two datasets whose coord along dim starts
+                # with the same value have the same coord values throughout.
+                if any(index.size == 0 for index in indexes):
+                    raise ValueError("Cannot handle size zero dimensions")
+                first_items = pd.Index([index[0] for index in indexes])
+
+                # Sort datasets along dim
+                # We want rank but with identical elements given identical
+                # position indices - they should be concatenated along another
+                # dimension, not along this one
+                series = first_items.to_series()
+                rank = series.rank(method="dense", ascending=ascending)
+                order = rank.astype(int).values - 1
+
+                # Append positions along extra dimension to structure which
+                # encodes the multi-dimensional concatentation order
+                tile_ids = [
+                    tile_id + (position,) for tile_id, position in zip(tile_ids, order)
+                ]
+
+    if len(datasets) > 1 and not concat_dims:
+        raise ValueError(
+            "Could not find any dimension coordinates to use to "
+            "order the datasets for concatenation"
+        )
+
+    combined_ids = dict(zip(tile_ids, datasets))
+
+    return combined_ids, concat_dims
+
+
+def _check_dimension_depth_tile_ids(combined_tile_ids):
+    """
+    Check all tuples are the same length, i.e. check that all lists are
+    nested to the same depth.
+    """
+    tile_ids = combined_tile_ids.keys()
+    nesting_depths = [len(tile_id) for tile_id in tile_ids]
+    if not nesting_depths:
+        nesting_depths = [0]
+    if not set(nesting_depths) == {nesting_depths[0]}:
+        raise ValueError(
+            "The supplied objects do not form a hypercube because"
+            " sub-lists do not have consistent depths"
+        )
+    # return these just to be reused in _check_shape_tile_ids
+    return tile_ids, nesting_depths
+
+
+def _check_shape_tile_ids(combined_tile_ids):
+    """Check all lists along one dimension are same length."""
+    tile_ids, nesting_depths = _check_dimension_depth_tile_ids(combined_tile_ids)
+    for dim in range(nesting_depths[0]):
+        indices_along_dim = [tile_id[dim] for tile_id in tile_ids]
+        occurrences = Counter(indices_along_dim)
+        if len(set(occurrences.values())) != 1:
+            raise ValueError(
+                "The supplied objects do not form a hypercube "
+                "because sub-lists do not have consistent "
+                "lengths along dimension" + str(dim)
+            )
+
+
+def _combine_nd(
+    combined_ids,
+    concat_dims,
+    data_vars="all",
+    coords="different",
+    compat="no_conflicts",
+    fill_value=dtypes.NA,
+    join="outer",
+    combine_attrs="drop",
+):
+    """
+    Combines an N-dimensional structure of datasets into one by applying a
+    series of either concat and merge operations along each dimension.
+
+    No checks are performed on the consistency of the datasets, concat_dims or
+    tile_IDs, because it is assumed that this has already been done.
+
+    Parameters
+    ----------
+    combined_ids : Dict[Tuple[int, ...]], xarray.Dataset]
+        Structure containing all datasets to be concatenated with "tile_IDs" as
+        keys, which specify position within the desired final combined result.
+    concat_dims : sequence of str
+        The dimensions along which the datasets should be concatenated. Must be
+        in order, and the length must match the length of the tuples used as
+        keys in combined_ids. If the string is a dimension name then concat
+        along that dimension, if it is None then merge.
+
+    Returns
+    -------
+    combined_ds : xarray.Dataset
+    """
+
+    example_tile_id = next(iter(combined_ids.keys()))
+
+    n_dims = len(example_tile_id)
+    if len(concat_dims) != n_dims:
+        raise ValueError(
+            "concat_dims has length {} but the datasets "
+            "passed are nested in a {}-dimensional structure".format(
+                len(concat_dims), n_dims
+            )
+        )
+
+    # Each iteration of this loop reduces the length of the tile_ids tuples
+    # by one. It always combines along the first dimension, removing the first
+    # element of the tuple
+    for concat_dim in concat_dims:
+        combined_ids = _combine_all_along_first_dim(
+            combined_ids,
+            dim=concat_dim,
+            data_vars=data_vars,
+            coords=coords,
+            compat=compat,
+            fill_value=fill_value,
+            join=join,
+            combine_attrs=combine_attrs,
+        )
+    (combined_ds,) = combined_ids.values()
+    return combined_ds
+
+
+def _combine_all_along_first_dim(
+    combined_ids,
+    dim,
+    data_vars,
+    coords,
+    compat,
+    fill_value=dtypes.NA,
+    join="outer",
+    combine_attrs="drop",
+):
+
+    # Group into lines of datasets which must be combined along dim
+    # need to sort by _new_tile_id first for groupby to work
+    # TODO: is the sorted need?
+    combined_ids = dict(sorted(combined_i
+
+
+### File: xarray/backends/zarr.py
+import warnings
+
+import numpy as np
+
+from .. import coding, conventions
+from ..core import indexing
+from ..core.pycompat import integer_types
+from ..core.utils import FrozenDict, HiddenKeyDict
+from ..core.variable import Variable
+from .common import AbstractWritableDataStore, BackendArray, _encode_variable_name
+
+# need some special secret attributes to tell us the dimensions
+DIMENSION_KEY = "_ARRAY_DIMENSIONS"
+
+
+def encode_zarr_attr_value(value):
+    """
+    Encode a attribute value as something that can be serialized as json
+
+    Many xarray datasets / variables have numpy arrays and values. This
+    function handles encoding / decoding of such items.
+
+    ndarray -> list
+    scalar array -> scalar
+    other -> other (no change)
+    """
+    if isinstance(value, np.ndarray):
+        encoded = value.tolist()
+    # this checks if it's a scalar number
+    elif isinstance(value, np.generic):
+        encoded = value.item()
+    else:
+        encoded = value
+    return encoded
+
+
+class ZarrArrayWrapper(BackendArray):
+    __slots__ = ("datastore", "dtype", "shape", "variable_name")
+
+    def __init__(self, variable_name, datastore):
+        self.datastore = datastore
+        self.variable_name = variable_name
+
+        array = self.get_array()
+        self.shape = array.shape
+
+        dtype = array.dtype
+        self.dtype = dtype
+
+    def get_array(self):
+        return self.datastore.ds[self.variable_name]
+
+    def __getitem__(self, key):
+        array = self.get_array()
+        if isinstance(key, indexing.BasicIndexer):
+            return array[key.tuple]
+        elif isinstance(key, indexing.VectorizedIndexer):
+            return array.vindex[
+                indexing._arrayize_vectorized_indexer(key, self.shape).tuple
+            ]
+        else:
+            assert isinstance(key, indexing.OuterIndexer)
+            return array.oindex[key.tuple]
+        # if self.ndim == 0:
+        # could possibly have a work-around for 0d data here
+
+
+def _determine_zarr_chunks(enc_chunks, var_chunks, ndim, name):
+    """
+    Given encoding chunks (possibly None) and variable chunks (possibly None)
+    """
+
+    # zarr chunk spec:
+    # chunks : int or tuple of ints, optional
+    #   Chunk shape. If not provided, will be guessed from shape and dtype.
+
+    # if there are no chunks in encoding and the variable data is a numpy
+    # array, then we let zarr use its own heuristics to pick the chunks
+    if var_chunks is None and enc_chunks is None:
+        return None
+
+    # if there are no chunks in encoding but there are dask chunks, we try to
+    # use the same chunks in zarr
+    # However, zarr chunks needs to be uniform for each array
+    # http://zarr.readthedocs.io/en/latest/spec/v1.html#chunks
+    # while dask chunks can be variable sized
+    # http://dask.pydata.org/en/latest/array-design.html#chunks
+    if var_chunks and enc_chunks is None:
+        if any(len(set(chunks[:-1])) > 1 for chunks in var_chunks):
+            raise ValueError(
+                "Zarr requires uniform chunk sizes except for final chunk. "
+                f"Variable named {name!r} has incompatible dask chunks: {var_chunks!r}. "
+                "Consider rechunking using `chunk()`."
+            )
+        if any((chunks[0] < chunks[-1]) for chunks in var_chunks):
+            raise ValueError(
+                "Final chunk of Zarr array must be the same size or smaller "
+                f"than the first. Variable named {name!r} has incompatible Dask chunks {var_chunks!r}."
+                "Consider either rechunking using `chunk()` or instead deleting "
+                "or modifying `encoding['chunks']`."
+            )
+        # return the first chunk for each dimension
+        return tuple(chunk[0] for chunk in var_chunks)
+
+    # from here on, we are dealing with user-specified chunks in encoding
+    # zarr allows chunks to be an integer, in which case it uses the same chunk
+    # size on each dimension.
+    # Here we re-implement this expansion ourselves. That makes the logic of
+    # checking chunk compatibility easier
+
+    if isinstance(enc_chunks, integer_types):
+        enc_chunks_tuple = ndim * (enc_chunks,)
+    else:
+        enc_chunks_tuple = tuple(enc_chunks)
+
+    if len(enc_chunks_tuple) != ndim:
+        # throw away encoding chunks, start over
+        return _determine_zarr_chunks(None, var_chunks, ndim, name)
+
+    for x in enc_chunks_tuple:
+        if not isinstance(x, int):
+            raise TypeError(
+                "zarr chunk sizes specified in `encoding['chunks']` "
+                "must be an int or a tuple of ints. "
+                f"Instead found encoding['chunks']={enc_chunks_tuple!r} "
+                f"for variable named {name!r}."
+            )
+
+    # if there are chunks in encoding and the variable data is a numpy array,
+    # we use the specified chunks
+    if var_chunks is None:
+        return enc_chunks_tuple
+
+    # the hard case
+    # DESIGN CHOICE: do not allow multiple dask chunks on a single zarr chunk
+    # this avoids the need to get involved in zarr synchronization / locking
+    # From zarr docs:
+    #  "If each worker in a parallel computation is writing to a separate
+    #   region of the array, and if region boundaries are perfectly aligned
+    #   with chunk boundaries, then no synchronization is required."
+    # TODO: incorporate synchronizer to allow writes from multiple dask
+    # threads
+    if var_chunks and enc_chunks_tuple:
+        for zchunk, dchunks in zip(enc_chunks_tuple, var_chunks):
+            for dchunk in dchunks[:-1]:
+                if dchunk % zchunk:
+                    raise NotImplementedError(
+                        f"Specified zarr chunks encoding['chunks']={enc_chunks_tuple!r} for "
+                        f"variable named {name!r} would overlap multiple dask chunks {var_chunks!r}. "
+                        "This is not implemented in xarray yet. "
+                        "Consider either rechunking using `chunk()` or instead deleting "
+                        "or modifying `encoding['chunks']`."
+                    )
+            if dchunks[-1] > zchunk:
+                raise ValueError(
+                    "Final chunk of Zarr array must be the same size or "
+                    "smaller than the first. "
+                    f"Specified Zarr chunk encoding['chunks']={enc_chunks_tuple}, "
+                    f"for variable named {name!r} "
+                    f"but {dchunks} in the variable's Dask chunks {var_chunks} is "
+                    "incompatible with this encoding. "
+                    "Consider either rechunking using `chunk()` or instead deleting "
+                    "or modifying `encoding['chunks']`."
+                )
+        return enc_chunks_tuple
+
+    raise AssertionError("We should never get here. Function logic must be wrong.")
+
+
+def _get_zarr_dims_and_attrs(zarr_obj, dimension_key):
+    # Zarr arrays do not have dimenions. To get around this problem, we add
+    # an attribute that specifies the dimension. We have to hide this attribute
+    # when we send the attributes to the user.
+    # zarr_obj can be either a zarr group or zarr array
+    try:
+        dimensions = zarr_obj.attrs[dimension_key]
+    except KeyError:
+        raise KeyError(
+            "Zarr object is missing the attribute `%s`, which is "
+            "required for xarray to determine variable dimensions." % (dimension_key)
+        )
+    attributes = HiddenKeyDict(zarr_obj.attrs, [dimension_key])
+    return dimensions, attributes
+
+
+def extract_zarr_variable_encoding(variable, raise_on_invalid=False, name=None):
+    """
+    Extract zarr encoding dictionary from xarray Variable
+
+    Parameters
+    ----------
+    variable : xarray.Variable
+    raise_on_invalid : bool, optional
+
+    Returns
+    -------
+    encoding : dict
+        Zarr encoding for `variable`
+    """
+    encoding = variable.encoding.copy()
+
+    valid_encodings = {"chunks", "compressor", "filters", "cache_metadata"}
+
+    if raise_on_invalid:
+        invalid = [k for k in encoding if
