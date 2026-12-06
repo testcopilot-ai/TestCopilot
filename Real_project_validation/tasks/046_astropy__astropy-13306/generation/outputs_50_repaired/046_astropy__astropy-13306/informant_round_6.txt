@@ -1,0 +1,5 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The generated test includes a production-code patch (the diff for astropy/utils/metadata.py) which violates criterion 4. The test itself is valid and aligns with the issue, but the presence of the patch in the output is not allowed.",
+  "violations": ["4. The test must not contain a production-code patch."]
+}

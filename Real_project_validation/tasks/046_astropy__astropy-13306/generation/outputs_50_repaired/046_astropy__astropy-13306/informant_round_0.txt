@@ -1,0 +1,10 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The generated test includes scenarios not covered by the issue (e.g., different field names, types, counts, subarrays) and uses try/except patterns that are not consistent with Django regression-test methodology. Also, the test for missing structured column uses an incorrect assertion (is np.ma.masked or is None) and does not match the expected behavior from the issue.",
+  "violations": [
+    "The test must align with the issue / functional requirement.",
+    "The test must be derived from the generated scenarios.",
+    "The test must contain meaningful assertions.",
+    "The test must be consistent with Django regression-test methodology."
+  ]
+}

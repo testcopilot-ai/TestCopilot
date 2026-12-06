@@ -1,0 +1,9 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The generated test uses `np.ma.masked` in assertions, which is not a standard pattern in the existing test suite; the official patch uses `pformat()` for output validation. Also, the test for scenario 2 (missing column) asserts `result['field2'][1] is np.ma.masked or np.all(result['field2'][1] == 0)`, which is ambiguous and may not match actual behavior (the official test expects `'--'` in formatted output). Additionally, the test for scenario 7 (field order) may not pass because the current patch does not reorder fields; the official test only covers identical dtypes. The test does not align with the exact regression-test methodology used in the project (e.g., using `pformat()` for comparison).",
+  "violations": [
+    "1. The test must align with the issue / functional requirement.",
+    "5. The test must contain meaningful assertions.",
+    "6. The test must be consistent with Django regression-test methodology."
+  ]
+}

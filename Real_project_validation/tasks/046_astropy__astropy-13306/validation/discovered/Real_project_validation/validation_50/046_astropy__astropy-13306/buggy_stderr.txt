@@ -1,0 +1,69 @@
+[LOCAL_PATH_OMITTED] PluggyTeardownRaisedWarning: A plugin raised an exception during an old-style hookwrapper teardown.
+Plugin: helpconfig, Hook: pytest_cmdline_parse
+UsageError: while parsing the following warning configuration:
+
+  ignore:ASDF functionality for astropy is being moved.*:astropy.utils.exceptions.AstropyDeprecationWarning:astropy.io.misc.asdf.types
+
+This error occurred:
+
+Traceback (most recent call last):
+  File "[LOCAL_PATH_OMITTED]", line 143, in _initialize_astropy
+    from .utils import _compiler  # noqa: F401
+ImportError: cannot import name '_compiler' from 'astropy.utils' ([LOCAL_PATH_OMITTED])
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "[LOCAL_PATH_OMITTED]", line 1761, in parse_warning_filter
+    category: Type[Warning] = _resolve_warning_category(category_)
+  File "[LOCAL_PATH_OMITTED]", line 1799, in _resolve_warning_category
+    m = __import__(module, None, None, [klass])
+  File "[LOCAL_PATH_OMITTED]", line 176, in <module>
+    _initialize_astropy()
+  File "[LOCAL_PATH_OMITTED]", line 146, in _initialize_astropy
+    raise ImportError('You appear to be trying to import astropy from '
+ImportError: You appear to be trying to import astropy from within a source checkout or from an editable installation without building the extension modules first. Either run:
+
+  pip install -e .
+
+or
+
+  python setup.py build_ext --inplace
+
+to make sure the extension modules are built
+
+For more information see https://pluggy.readthedocs.io/en/stable/api_reference.html#pluggy.PluggyTeardownRaisedWarning
+  config = pluginmanager.hook.pytest_cmdline_parse(
+ERROR: while parsing the following warning configuration:
+
+  ignore:ASDF functionality for astropy is being moved.*:astropy.utils.exceptions.AstropyDeprecationWarning:astropy.io.misc.asdf.types
+
+This error occurred:
+
+Traceback (most recent call last):
+  File "[LOCAL_PATH_OMITTED]", line 143, in _initialize_astropy
+    from .utils import _compiler  # noqa: F401
+ImportError: cannot import name '_compiler' from 'astropy.utils' ([LOCAL_PATH_OMITTED])
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "[LOCAL_PATH_OMITTED]", line 1761, in parse_warning_filter
+    category: Type[Warning] = _resolve_warning_category(category_)
+  File "[LOCAL_PATH_OMITTED]", line 1799, in _resolve_warning_category
+    m = __import__(module, None, None, [klass])
+  File "[LOCAL_PATH_OMITTED]", line 176, in <module>
+    _initialize_astropy()
+  File "[LOCAL_PATH_OMITTED]", line 146, in _initialize_astropy
+    raise ImportError('You appear to be trying to import astropy from '
+ImportError: You appear to be trying to import astropy from within a source checkout or from an editable installation without building the extension modules first. Either run:
+
+  pip install -e .
+
+or
+
+  python setup.py build_ext --inplace
+
+to make sure the extension modules are built
+
+

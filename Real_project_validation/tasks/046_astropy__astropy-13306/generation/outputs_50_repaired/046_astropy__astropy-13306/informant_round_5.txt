@@ -1,0 +1,5 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The generated test includes a production-code patch (the entire diff) which violates criterion 4. Additionally, the test file contains the full patch, not just the test cases.",
+  "violations": ["4. The test must not contain a production-code patch."]
+}
