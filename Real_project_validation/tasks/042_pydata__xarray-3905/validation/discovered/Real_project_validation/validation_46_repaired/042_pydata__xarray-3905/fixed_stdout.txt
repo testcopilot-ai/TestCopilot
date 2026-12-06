@@ -1,0 +1,24 @@
+
+==================================== ERRORS ====================================
+________ ERROR collecting tests/testcopilot_generated/test_generated.py ________
+ImportError while importing test module '[LOCAL_PATH_OMITTED]'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+../../../../miniconda3/envs/furqan_env/lib/python3.10/importlib/__init__.py:126: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+tests/testcopilot_generated/test_generated.py:2: in <module>
+    import xarray as xr
+xarray/__init__.py:1: in <module>
+    import pkg_resources
+E   ModuleNotFoundError: No module named 'pkg_resources'
+=============================== warnings summary ===============================
+../../../../miniconda3/envs/furqan_env/lib/python3.10/site-packages/_pytest/config/__init__.py:1373
+  [LOCAL_PATH_OMITTED] PytestConfigWarning: Unknown config option: env
+  
+    self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+ERROR tests/testcopilot_generated/test_generated.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 warning, 1 error in 0.32s

@@ -1,0 +1,800 @@
+### File: conftest.py
+"""Configuration for pytest."""
+
+import pytest
+
+
+def pytest_addoption(parser: pytest.Parser):
+    """Add command-line flags for pytest."""
+    parser.addoption("--run-flaky", action="store_true", help="runs flaky tests")
+    parser.addoption(
+        "--run-network-tests",
+        action="store_true",
+        help="runs tests requiring a network connection",
+    )
+    parser.addoption("--run-mypy", action="store_true", help="runs mypy tests")
+
+
+def pytest_runtest_setup(item):
+    # based on https://stackoverflow.com/questions/47559524
+    if "flaky" in item.keywords and not item.config.getoption("--run-flaky"):
+        pytest.skip("set --run-flaky option to run flaky tests")
+    if "network" in item.keywords and not item.config.getoption("--run-network-tests"):
+        pytest.skip(
+            "set --run-network-tests to run test requiring an internet connection"
+        )
+    if any("mypy" in m.name for m in item.own_markers) and not item.config.getoption(
+        "--run-mypy"
+    ):
+        pytest.skip("set --run-mypy option to run mypy tests")
+
+
+# See https://docs.pytest.org/en/stable/example/markers.html#automatically-adding-markers-based-on-test-names
+def pytest_collection_modifyitems(items):
+    for item in items:
+        if "mypy" in item.nodeid:
+            # IMPORTANT: mypy type annotation tests leverage the pytest-mypy-plugins
+            # plugin, and are thus written in test_*.yml files.  As such, there are
+            # no explicit test functions on which we can apply a pytest.mark.mypy
+            # decorator.  Therefore, we mark them via this name-based, automatic
+            # marking approach, meaning that each test case must contain "mypy" in the
+            # name.
+            item.add_marker(pytest.mark.mypy)
+
+
+@pytest.fixture(autouse=True)
+def set_zarr_v3_api(monkeypatch):
+    """Set ZARR_V3_EXPERIMENTAL_API environment variable for all tests."""
+    monkeypatch.setenv("ZARR_V3_EXPERIMENTAL_API", "1")
+
+
+@pytest.fixture(autouse=True)
+def add_standard_imports(doctest_namespace, tmpdir):
+    import numpy as np
+    import pandas as pd
+
+    import xarray as xr
+
+    doctest_namespace["np"] = np
+    doctest_namespace["pd"] = pd
+    doctest_namespace["xr"] = xr
+
+    # always seed numpy.random to make the examples deterministic
+    np.random.seed(0)
+
+    # always switch to the temporary directory, so files get written there
+    tmpdir.chdir()
+
+    # Avoid the dask deprecation warning, can remove if CI passes without this.
+    try:
+        import dask
+    except ImportError:
+        pass
+    else:
+        dask.config.set({"dataframe.query-planning": True})
+
+
+
+### File: ci/release_contributors.py
+import re
+import textwrap
+
+import git
+from tlz.itertoolz import last, unique
+
+co_author_re = re.compile(r"Co-authored-by: (?P<name>[^<]+?) <(?P<email>.+)>")
+
+
+ignored = [
+    {"name": "dependabot[bot]"},
+    {"name": "pre-commit-ci[bot]"},
+    {
+        "name": "Claude",
+        "email": [
+            "noreply@anthropic.com",
+            "claude@anthropic.com",
+            "no-reply@anthropic.com",
+        ],
+    },
+]
+
+
+def is_ignored(name, email):
+    # linear search, for now
+    for ignore in ignored:
+        if ignore["name"] != name:
+            continue
+        ignored_email = ignore.get("email")
+        if ignored_email is None or email in ignored_email:
+            return True
+
+    return False
+
+
+def main():
+    repo = git.Repo(".")
+
+    most_recent_release = last(list(repo.tags))
+
+    # extract information from commits
+    contributors = {}
+    for commit in repo.iter_commits(f"{most_recent_release.name}.."):
+        matches = co_author_re.findall(commit.message)
+        if matches:
+            contributors.update({email: name for name, email in matches})
+        contributors[commit.author.email] = commit.author.name
+
+    # deduplicate and ignore
+    # TODO: extract ignores from .github/release.yml
+    unique_contributors = unique(
+        name for email, name in contributors.items() if not is_ignored(name, email)
+    )
+
+    sorted_ = sorted(unique_contributors)
+    if len(sorted_) > 1:
+        names = f"{', '.join(sorted_[:-1])} and {sorted_[-1]}"
+    else:
+        names = "".join(sorted_)
+
+    statement = textwrap.dedent(
+        f"""\
+    Thanks to the {len(sorted_)} contributors to this release:
+    {names}
+    """.rstrip()
+    )
+
+    print(statement)
+
+
+if __name__ == "__main__":
+    main()
+
+
+
+### File: ci/numpydoc-public-api.py
+#!/usr/bin/env python
+"""A script that can be quickly run that explores the public API of Xarray
+and validates docstrings along the way according to the numpydoc conventions."""
+
+import functools
+import importlib
+import logging
+import sys
+import types
+from pathlib import Path
+
+from numpydoc.validate import validate
+
+logger = logging.getLogger("numpydoc-public-api")
+handler = logging.StreamHandler()
+handler.setFormatter(logging.Formatter("%(levelname)s: %(message)s"))
+logger.addHandler(handler)
+
+PROJECT_ROOT = (Path(__file__).parent / "..").resolve()
+PUBLIC_MODULES = ["xarray"]
+ROOT_PACKAGE = "xarray"
+
+# full list of numpydoc error codes: https://numpydoc.readthedocs.io/en/latest/validation.html
+SKIP_ERRORS = [  # TODO: Curate these for Xarray
+    "GL01",  # parcels is fine with the summary line starting directly after `"""`, or on the next line.
+    "SA01",  # Parcels doesn't require the "See also" section
+    "SA04",
+    "ES01",  # We don't require the extended summary for all docstrings
+    "EX01",  # We don't require the "Examples" section for all docstrings
+    "SS06",  # Not possible to make all summaries one line
+    #
+    # To be fixed up
+    "GL02",  # Closing quotes should be placed in the line after the last text in the docstring (do not close the quotes in the same line as the text, or leave a blank line between the last text and the quotes)
+    "GL03",  # Double line break found; please use only one blank line to separate sections or paragraphs, and do not leave blank lines at the end of docstrings
+    "GL07",  # Sections are in the wrong order. Correct order is: {correct_sections}
+    "GL08",  # The object does not have a docstring
+    "SS01",  # No summary found (a short summary in a single line should be present at the beginning of the docstring)
+    "SS02",  # Summary does not start with a capital letter
+    "SS03",  # Summary does not end with a period
+    "SS04",  # Summary contains heading whitespaces
+    "SS05",  # Summary must start with infinitive verb, not third person (e.g. use "Generate" instead of "Generates")
+    "PR01",  # Parameters {missing_params} not documented
+    "PR02",  # Unknown parameters {unknown_params}
+    "PR03",  # Wrong parameters order. Actual: {actual_params}. Documented: {documented_params}
+    "SA02",  # Missing period at end of description for See Also "{reference_name}" reference
+    "SA03",  # Description should be capitalized for See Also
+    #
+    # TODO consider whether to continue ignoring the following
+    "GL09",  # Deprecation warning should precede extended summary
+    "GL10",  # reST directives {directives} must be followed by two colons
+    "PR04",  # Parameter "{param_name}" has no type
+    "PR05",  # Parameter "{param_name}" type should not finish with "."
+    "PR06",  # Parameter "{param_name}" type should use "{right_type}" instead of "{wrong_type}"
+    "PR07",  # Parameter "{param_name}" has no description
+    "PR08",  # Parameter "{param_name}" description should start with a capital letter
+    "PR09",  # Parameter "{param_name}" description should finish with "."
+    "PR10",  # Parameter "{param_name}" requires a space before the colon separating the parameter name and type
+    "RT01",  # No Returns section found
+    "RT02",  # The first line of the Returns section should contain only the type, unless multiple values are being returned
+    "RT03",  # Return value has no description
+    "RT04",  # Return value description should start with a capital letter
+    "RT05",  # Return value description should finish with "."
+    "YD01",  # No Yields section found
+]
+
+
+def is_built_in(type_or_instance: type | object):
+    if isinstance(type_or_instance, type):
+        return type_or_instance.__module__ == "builtins"
+    else:
+        return type_or_instance.__class__.__module__ == "builtins"
+
+
+def walk_module(module_str: str, public_api: list[str] | None = None) -> list[str]:
+    if public_api is None:
+        public_api = []
+
+    module = importlib.import_module(module_str)
+    try:
+        all_ = module.__all__
+    except AttributeError:
+        print(f"No __all__ variable found in public module {module_str!r}")
+        return public_api
+
+    if module_str not in public_api:
+        public_api.append(module_str)
+    for item_str in all_:
+        item = getattr(module, item_str)
+        if isinstance(item, types.ModuleType):
+            walk_module(f"{module_str}.{item_str}", public_api)
+        if isinstance(item, (types.FunctionType,)):
+            public_api.append(f"{module_str}.{item_str}")
+        elif is_built_in(item):
+            print(f"Found builtin at '{module_str}.{item_str}' of type {type(item)}")
+            continue
+        elif isinstance(item, type):
+            public_api.append(f"{module_str}.{item_str}")
+            walk_class(module_str, item, public_api)
+        else:
+            logger.info(
+                f"Encountered unexpected public object at '{module_str}.{item_str}' of {item!r} in public API. Don't know how to handle 
+
+
+### File: asv_bench/benchmarks/__init__.py
+import itertools
+import os
+
+import numpy as np
+
+_counter = itertools.count()
+
+
+def parameterized(names, params):
+    def decorator(func):
+        func.param_names = names
+        func.params = params
+        return func
+
+    return decorator
+
+
+def requires_dask():
+    try:
+        import dask  # noqa: F401
+    except ImportError as err:
+        raise NotImplementedError() from err
+
+
+def requires_sparse():
+    try:
+        import sparse  # noqa: F401
+    except ImportError as err:
+        raise NotImplementedError() from err
+
+
+def randn(shape, frac_nan=None, chunks=None, seed=0):
+    rng = np.random.default_rng(seed)
+    if chunks is None:
+        x = rng.standard_normal(shape)
+    else:
+        import dask.array as da
+
+        rng = da.random.default_rng(seed)
+        x = rng.standard_normal(shape, chunks=chunks)
+
+    if frac_nan is not None:
+        inds = rng.choice(range(x.size), int(x.size * frac_nan))
+        x.flat[inds] = np.nan
+
+    return x
+
+
+def randint(low, high=None, size=None, frac_minus=None, seed=0):
+    rng = np.random.default_rng(seed)
+    x = rng.integers(low, high, size)
+    if frac_minus is not None:
+        inds = rng.choice(range(x.size), int(x.size * frac_minus))
+        x.flat[inds] = -1
+
+    return x
+
+
+def _skip_slow():
+    """
+    Use this function to skip slow or highly demanding tests.
+
+    Use it as a `Class.setup` method or a `function.setup` attribute.
+
+    Examples
+    --------
+    >>> from . import _skip_slow
+    >>> def time_something_slow():
+    ...     pass
+    ...
+    >>> time_something.setup = _skip_slow
+    """
+    if os.environ.get("ASV_SKIP_SLOW", "0") == "1":
+        raise NotImplementedError("Skipping this test...")
+
+
+
+### File: asv_bench/benchmarks/datatree.py
+import xarray as xr
+from xarray.core.datatree import DataTree
+
+
+class Datatree:
+    def setup(self):
+        run1 = DataTree.from_dict({"run1": xr.Dataset({"a": 1})})
+        self.d_few = {"run1": run1}
+        self.d_many = {f"run{i}": xr.Dataset({"a": 1}) for i in range(100)}
+
+    def time_from_dict_few(self):
+        DataTree.from_dict(self.d_few)
+
+    def time_from_dict_many(self):
+        DataTree.from_dict(self.d_many)
+
+
+
+### File: asv_bench/benchmarks/rolling.py
+import numpy as np
+import pandas as pd
+
+import xarray as xr
+
+from . import _skip_slow, parameterized, randn, requires_dask
+
+nx = 3000
+long_nx = 30000
+ny = 200
+nt = 1000
+window = 20
+
+randn_xy = randn((nx, ny), frac_nan=0.1)
+randn_xt = randn((nx, nt))
+randn_t = randn((nt,))
+randn_long = randn((long_nx,), frac_nan=0.1)
+
+
+class Rolling:
+    def setup(self, *args, **kwargs):
+        self.ds = xr.Dataset(
+            {
+                "var1": (("x", "y"), randn_xy),
+                "var2": (("x", "t"), randn_xt),
+                "var3": (("t",), randn_t),
+            },
+            coords={
+                "x": np.arange(nx),
+                "y": np.linspace(0, 1, ny),
+                "t": pd.date_range("1970-01-01", periods=nt, freq="D"),
+                "x_coords": ("x", np.linspace(1.1, 2.1, nx)),
+            },
+        )
+        self.da_long = xr.DataArray(
+            randn_long, dims="x", coords={"x": np.arange(long_nx) * 0.1}
+        )
+
+    @parameterized(
+        ["func", "center", "use_bottleneck"],
+        (["mean", "count"], [True, False], [True, False]),
+    )
+    def time_rolling(self, func, center, use_bottleneck):
+        with xr.set_options(use_bottleneck=use_bottleneck):
+            getattr(self.ds.rolling(x=window, center=center), func)().load()
+
+    @parameterized(
+        ["func", "pandas", "use_bottleneck"],
+        (["mean", "count"], [True, False], [True, False]),
+    )
+    def time_rolling_long(self, func, pandas, use_bottleneck):
+        if pandas:
+            se = self.da_long.to_series()
+            getattr(se.rolling(window=window, min_periods=window), func)()
+        else:
+            with xr.set_options(use_bottleneck=use_bottleneck):
+                getattr(
+                    self.da_long.rolling(x=window, min_periods=window), func
+                )().load()
+
+    @parameterized(
+        ["window_", "min_periods", "use_bottleneck"], ([20, 40], [5, 5], [True, False])
+    )
+    def time_rolling_np(self, window_, min_periods, use_bottleneck):
+        with xr.set_options(use_bottleneck=use_bottleneck):
+            self.ds.rolling(x=window_, center=False, min_periods=min_periods).reduce(
+                np.nansum
+            ).load()
+
+    @parameterized(
+        ["center", "stride", "use_bottleneck"], ([True, False], [1, 1], [True, False])
+    )
+    def time_rolling_construct(self, center, stride, use_bottleneck):
+        with xr.set_options(use_bottleneck=use_bottleneck):
+            self.ds.rolling(x=window, center=center).construct(
+                "window_dim", stride=stride
+            ).sum(dim="window_dim").load()
+
+
+class RollingDask(Rolling):
+    def setup(self, *args, **kwargs):
+        requires_dask()
+        # TODO: Lazily skipped in CI as it is very demanding and slow.
+        # Improve times and remove errors.
+        _skip_slow()
+        super().setup(**kwargs)
+        self.ds = self.ds.chunk({"x": 100, "y": 50, "t": 50})
+        self.da_long = self.da_long.chunk({"x": 10000})
+
+
+class RollingMemory:
+    def setup(self, *args, **kwargs):
+        self.ds = xr.Dataset(
+            {
+                "var1": (("x", "y"), randn_xy),
+                "var2": (("x", "t"), randn_xt),
+                "var3": (("t",), randn_t),
+            },
+            coords={
+                "x": np.arange(nx),
+                "y": np.linspace(0, 1, ny),
+                "t": pd.date_range("1970-01-01", periods=nt, freq="D"),
+                "x_coords": ("x", np.linspace(1.1, 2.1, nx)),
+            },
+        )
+
+
+class DataArrayRollingMemory(RollingMemory):
+    @parameterized(["func", "use_bottleneck"], (["sum", "max", "mean"], [True, False]))
+    def peakmem_ndrolling_reduce(self, func, use_bottleneck):
+        with xr.set_options(use_bottleneck=use_bottleneck):
+            roll = self.ds.var1.rolling(x=10, y=4)
+            getattr(roll, func)()
+
+    @parameterized(["func", "use_bottleneck"], (["sum", "max", "mean"], [True, False]))
+    def peakmem_1drolling_reduce(self, func, use_bottleneck):
+        with xr.set_options(use_bottleneck=use_bottleneck):
+            roll = self.ds.var3.rolling(t=100)
+            getattr(roll, func)()
+
+    @parameterized(["stride"], ([None, 5, 50]))
+    def peakmem_1drolling_construct(self, stride):
+        self.ds.var2.rolling(t=100).construct("w", stride=stride)
+        self.ds.var3.rolling(t=100).construct("w", stride=stride)
+
+
+class DatasetRollingMemory(RollingMemory):
+    @parameterized(["func", "use_bottleneck"], (["sum", "max", "mean"], [True, False]))
+    def peakmem_ndrolling_reduce(self, func, use_bottleneck):
+        with xr.set_options(use_bottleneck=use_bottleneck):
+            roll = self.ds.rolling(x=10, y=4)
+            getattr(roll, func)()
+
+    @parameterized(["func", "use_bottleneck"], (["sum", "max", "mean"], [True, False]))
+    def peakmem_1drolling_reduce(self, func, use_bottleneck):
+        with xr.set_options(use_bottleneck=use_bottleneck):
+            roll = self.ds.rolling(t=100)
+            getattr(roll, func)()
+
+    @parameterized(["stride
+
+
+### File: asv_bench/benchmarks/import.py
+class Import:
+    """Benchmark importing xarray"""
+
+    def timeraw_import_xarray(self):
+        return "import xarray"
+
+    def timeraw_import_xarray_plot(self):
+        return "import xarray.plot"
+
+    def timeraw_import_xarray_backends(self):
+        return """
+        from xarray.backends import list_engines
+        list_engines()
+        """
+
+    def timeraw_import_xarray_only(self):
+        # import numpy and pandas in the setup stage
+        return "import xarray", "import numpy, pandas"
+
+
+
+### File: asv_bench/benchmarks/repr.py
+import numpy as np
+import pandas as pd
+
+import xarray as xr
+
+
+class Repr:
+    def setup(self):
+        a = np.arange(0, 100)
+        data_vars = dict()
+        for i in a:
+            data_vars[f"long_variable_name_{i}"] = xr.DataArray(
+                name=f"long_variable_name_{i}",
+                data=np.arange(0, 20),
+                dims=[f"long_coord_name_{i}_x"],
+                coords={f"long_coord_name_{i}_x": np.arange(0, 20) * 2},
+            )
+        self.ds = xr.Dataset(data_vars)
+        self.ds.attrs = {f"attr_{k}": 2 for k in a}
+
+    def time_repr(self):
+        repr(self.ds)
+
+    def time_repr_html(self):
+        self.ds._repr_html_()
+
+
+class ReprDataTree:
+    def setup(self):
+        # construct a datatree with 500 nodes
+        number_of_files = 20
+        number_of_groups = 25
+        tree_dict = {}
+        for f in range(number_of_files):
+            for g in range(number_of_groups):
+                tree_dict[f"file_{f}/group_{g}"] = xr.Dataset({"g": f * g})
+
+        self.dt = xr.DataTree.from_dict(tree_dict)
+
+    def time_repr(self):
+        repr(self.dt)
+
+    def time_repr_html(self):
+        self.dt._repr_html_()
+
+
+class ReprMultiIndex:
+    def setup(self):
+        index = pd.MultiIndex.from_product(
+            [range(1000), range(1000)], names=("level_0", "level_1")
+        )
+        series = pd.Series(range(1000 * 1000), index=index)
+        self.da = xr.DataArray(series)
+
+    def time_repr(self):
+        repr(self.da)
+
+    def time_repr_html(self):
+        self.da._repr_html_()
+
+
+class ReprPandasRangeIndex:
+    # display a memory-saving pandas.RangeIndex shouldn't trigger memory
+    # expensive conversion into a numpy array
+    def setup(self):
+        index = xr.indexes.PandasIndex(pd.RangeIndex(1_000_000), "x")
+        self.ds = xr.Dataset(coords=xr.Coordinates.from_xindex(index))
+
+    def time_repr(self):
+        repr(self.ds.x)
+
+    def time_repr_html(self):
+        self.ds.x._repr_html_()
+
+
+class ReprXarrayRangeIndex:
+    # display an Xarray RangeIndex shouldn't trigger memory expensive conversion
+    # of its lazy coordinate into a numpy array
+    def setup(self):
+        index = xr.indexes.RangeIndex.arange(1_000_000, dim="x")
+        self.ds = xr.Dataset(coords=xr.Coordinates.from_xindex(index))
+
+    def time_repr(self):
+        repr(self.ds.x)
+
+    def time_repr_html(self):
+        self.ds.x._repr_html_()
+
+
+
+### File: asv_bench/benchmarks/dataset.py
+import numpy as np
+
+from xarray import Dataset
+
+from . import requires_dask
+
+
+class DatasetBinaryOp:
+    def setup(self):
+        self.ds = Dataset(
+            {
+                "a": (("x", "y"), np.ones((300, 400))),
+                "b": (("x", "y"), np.ones((300, 400))),
+            }
+        )
+        self.mean = self.ds.mean()
+        self.std = self.ds.std()
+
+    def time_normalize(self):
+        (self.ds - self.mean) / self.std
+
+
+class DatasetChunk:
+    def setup(self):
+        requires_dask()
+        self.ds = Dataset()
+        array = np.ones(1000)
+        for i in range(250):
+            self.ds[f"var{i}"] = ("x", array)
+
+    def time_chunk(self):
+        self.ds.chunk(x=(1,) * 1000)
+
+
+
+### File: asv_bench/benchmarks/groupby.py
+# import flox to avoid the cost of first import
+import cftime
+import flox.xarray  # noqa: F401
+import numpy as np
+import pandas as pd
+
+import xarray as xr
+
+from . import _skip_slow, parameterized, requires_dask
+
+
+class GroupBy:
+    def setup(self, *args, **kwargs):
+        self.n = 100
+        self.ds1d = xr.Dataset(
+            {
+                "a": xr.DataArray(np.r_[np.repeat(1, self.n), np.repeat(2, self.n)]),
+                "b": xr.DataArray(np.arange(2 * self.n)),
+                "c": xr.DataArray(np.arange(2 * self.n)),
+            }
+        )
+        self.ds2d = self.ds1d.expand_dims(z=10).copy()
+        self.ds1d_mean = self.ds1d.groupby("b").mean()
+        self.ds2d_mean = self.ds2d.groupby("b").mean()
+
+    @parameterized(["ndim"], [(1, 2)])
+    def time_init(self, ndim):
+        getattr(self, f"ds{ndim}d").groupby("b")
+
+    @parameterized(
+        ["method", "ndim", "use_flox"],
+        [("sum", "mean", "cumsum"), (1, 2), (True, False)],
+    )
+    def time_agg_small_num_groups(self, method, ndim, use_flox):
+        ds = getattr(self, f"ds{ndim}d")
+        with xr.set_options(use_flox=use_flox):
+            getattr(ds.groupby("a"), method)().compute()
+
+    @parameterized(
+        ["method", "ndim", "use_flox"],
+        [("sum", "mean", "cumsum"), (1, 2), (True, False)],
+    )
+    def time_agg_large_num_groups(self, method, ndim, use_flox):
+        ds = getattr(self, f"ds{ndim}d")
+        with xr.set_options(use_flox=use_flox):
+            getattr(ds.groupby("b"), method)().compute()
+
+    def time_binary_op_1d(self):
+        (self.ds1d.groupby("b") - self.ds1d_mean).compute()
+
+    def time_binary_op_2d(self):
+        (self.ds2d.groupby("b") - self.ds2d_mean).compute()
+
+    def peakmem_binary_op_1d(self):
+        (self.ds1d.groupby("b") - self.ds1d_mean).compute()
+
+    def peakmem_binary_op_2d(self):
+        (self.ds2d.groupby("b") - self.ds2d_mean).compute()
+
+
+class GroupByDask(GroupBy):
+    def setup(self, *args, **kwargs):
+        requires_dask()
+        super().setup(**kwargs)
+
+        self.ds1d = self.ds1d.sel(dim_0=slice(None, None, 2))
+        self.ds1d["c"] = self.ds1d["c"].chunk({"dim_0": 50})
+        self.ds2d = self.ds2d.sel(dim_0=slice(None, None, 2))
+        self.ds2d["c"] = self.ds2d["c"].chunk({"dim_0": 50, "z": 5})
+        self.ds1d_mean = self.ds1d.groupby("b").mean().compute()
+        self.ds2d_mean = self.ds2d.groupby("b").mean().compute()
+
+
+# TODO: These don't work now because we are calling `.compute` explicitly.
+class GroupByPandasDataFrame(GroupBy):
+    """Run groupby tests using pandas DataFrame."""
+
+    def setup(self, *args, **kwargs):
+        # Skip testing in CI as it won't ever change in a commit:
+        _skip_slow()
+
+        super().setup(**kwargs)
+        self.ds1d = self.ds1d.to_dataframe()
+        self.ds1d_mean = self.ds1d.groupby("b").mean()
+
+    def time_binary_op_2d(self):
+        raise NotImplementedError
+
+    def peakmem_binary_op_2d(self):
+        raise NotImplementedError
+
+
+class GroupByDaskDataFrame(GroupBy):
+    """Run groupby tests using dask DataFrame."""
+
+    def setup(self, *args, **kwargs):
+        # Skip testing in CI as it won't ever change in a commit:
+        _skip_slow()
+
+        requires_dask()
+        super().setup(**kwargs)
+        self.ds1d = self.ds1d.chunk({"dim_0": 50}).to_dask_dataframe()
+        self.ds1d_mean = self.ds1d.groupby("b").mean().compute()
+
+    def time_binary_op_2d(self):
+        raise NotImplementedError
+
+    def peakmem_binary_op_2d(self):
+        raise NotImplementedError
+
+
+class Resample:
+    def setup(self, *args, **kwargs):
+        self.ds1d = xr.Dataset(
+            {
+                "b": ("time", np.arange(365.0 * 24)),
+            },
+            coords={"time": pd.date_range("2001-01-01", freq="h", periods=365 * 24)},
+        )
+        self.ds2d = self.ds1d.expand_dims(z=10)
+        self.ds1d_mean = self.ds1d.resample(time="48h").mean()
+        self.ds2d_mean = self.ds2d.resample(time="48h").mean()
+
+    @parameterized(["ndim"], [(1, 2)])
+    def time_init(self, ndim):
+        getattr(self, f"ds{ndim}d").resample(time="D")
+
+    @parameterized(
+        ["method", "ndim", "use_flox"], [("sum", "mean"), (1, 2), (True, False)]
+    )
+    def time_agg_small_num_groups(self, method, ndim, use_flox):
+        ds = getattr(self, f"ds{ndim}d")
+        with xr.set_options(use_flox=use_flox):
+            getattr(ds.resample(time="3ME"), method)().compute()
+
+    @parameterized(
+        ["method", "ndim", "use_flox"], [("sum", "mean"), (1, 2), (True, False)]
+    )
+    def time_agg_large_num_groups(self, method, ndim, use_flox):
+        ds = getattr(self, f"ds{ndim}d")
+        with xr.set_options(use_flox=use_flox):
+            getattr(ds.resample(time="48h"), method)().compute()
+
+
+class ResampleDask(Resample):
+    def setup(self, *args, **kwargs):
+        requires_dask()
+        super().setup(**kwargs)
+        self.ds1d = self.ds1d.chunk({"time": 50})
+        self.ds2d = self.ds2d.chunk({"time": 50, "z": 4})
+
+
+class ResampleCFTim

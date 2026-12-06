@@ -1,0 +1,5 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The test fails to execute due to an import error (ModuleNotFoundError: No module named 'pkg_resources') in both buggy and fixed checkouts, so it cannot validate the issue. The test itself is syntactically correct and aligns with the issue, but the environment issue prevents execution.",
+  "violations": ["The test must be executable Python syntax (criterion 7) – the import error is an environment issue, not a syntax error, but the test cannot run as intended."]
+}
