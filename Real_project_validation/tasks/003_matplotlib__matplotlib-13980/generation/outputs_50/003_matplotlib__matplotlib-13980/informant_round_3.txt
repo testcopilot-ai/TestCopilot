@@ -1,0 +1,5 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The generated test contains a production-code patch (the import statement 'from tools.cache_zenodo_svg import download_or_cache, _get_xdg_cache_dir' is not part of the original codebase and appears to be a modification).",
+  "violations": ["4. The test must not contain a production-code patch."]
+}

@@ -1,0 +1,131 @@
+{
+  "python_syntax_ok": true,
+  "syntax_error": "",
+  "style_ok": true,
+  "style_error": "",
+  "suggested_location": "`lib/matplotlib/tests/test_axes.py`",
+  "informant_final_feedback": {
+    "verdict": "FAIL",
+    "feedback": "The test passes on both buggy and fixed versions, so it does not expose the regression. The assertion is too weak; the buggy version already yields ylim[0] == 0 for this data.",
+    "violations": [
+      "The test must be specific enough to fail on the buggy checkout and pass on the fixed checkout."
+    ]
+  },
+  "repair_history": [
+    {
+      "round": 0,
+      "syntax_ok": true,
+      "syntax_error": "",
+      "style_ok": true,
+      "style_error": "",
+      "informant_feedback": {
+        "verdict": "FAIL",
+        "feedback": "The test passes on both buggy and fixed versions, so it does not expose the regression. The test must fail on the buggy version and pass on the fixed version.",
+        "violations": [
+          "The test must be specific enough to fail on the buggy checkout and pass on the fixed checkout."
+        ]
+      }
+    },
+    {
+      "round": 1,
+      "syntax_ok": true,
+      "syntax_error": "",
+      "style_ok": true,
+      "style_error": "",
+      "informant_feedback": {
+        "verdict": "FAIL",
+        "feedback": "The test passes on both buggy and fixed versions, so it does not expose the regression. It also calls ax.autoscale_view() unnecessarily, which may alter behavior.",
+        "violations": [
+          "The test must be specific enough to fail on the buggy checkout and pass on the fixed checkout.",
+          "The test must align with the issue / functional requirement."
+        ]
+      }
+    },
+    {
+      "round": 2,
+      "syntax_ok": true,
+      "syntax_error": "",
+      "style_ok": true,
+      "style_error": "",
+      "informant_feedback": {
+        "verdict": "FAIL",
+        "feedback": "The test passes on both buggy and fixed versions, so it does not expose the regression. The assertion is too weak; the buggy version also yields ylim[0] == 0 for this data.",
+        "violations": [
+          "The test must be specific enough to fail on the buggy checkout and pass on the fixed checkout."
+        ]
+      }
+    },
+    {
+      "round": 3,
+      "syntax_ok": true,
+      "syntax_error": "",
+      "style_ok": true,
+      "style_error": "",
+      "informant_feedback": {
+        "verdict": "FAIL",
+        "feedback": "The test passes on both buggy and fixed versions, so it does not expose the regression. The assertion is too weak or the test setup does not trigger the bug.",
+        "violations": [
+          "The test must be specific enough to fail on the buggy checkout and pass on the fixed checkout."
+        ]
+      }
+    },
+    {
+      "round": 4,
+      "syntax_ok": true,
+      "syntax_error": "",
+      "style_ok": true,
+      "style_error": "",
+      "informant_feedback": {
+        "verdict": "FAIL",
+        "feedback": "The test passes on both buggy and fixed versions, so it does not expose the regression. The assertion is too weak; the buggy version also yields 0 for this data.",
+        "violations": [
+          "The test must be specific enough to fail on the buggy checkout and pass on the fixed checkout."
+        ]
+      }
+    },
+    {
+      "round": 5,
+      "syntax_ok": true,
+      "syntax_error": "",
+      "style_ok": true,
+      "style_error": "",
+      "informant_feedback": {
+        "verdict": "FAIL",
+        "feedback": "The test passes on both buggy and fixed versions, so it does not differentiate between them. The assertion is too weak; the buggy version also yields ylim[0] == 0 for this data.",
+        "violations": [
+          "The test must be specific enough to fail on the buggy checkout and pass on the fixed checkout."
+        ]
+      }
+    },
+    {
+      "round": 6,
+      "syntax_ok": true,
+      "syntax_error": "",
+      "style_ok": true,
+      "style_error": "",
+      "informant_feedback": {
+        "verdict": "FAIL",
+        "feedback": "The test passes on both buggy and fixed versions, so it does not expose the regression. The assertion is too weak; the buggy version already yields ylim[0] == 0 for this data.",
+        "violations": [
+          "The test must be specific enough to fail on the buggy checkout and pass on the fixed checkout."
+        ]
+      }
+    },
+    {
+      "round": 7,
+      "syntax_ok": true,
+      "syntax_error": "",
+      "style_ok": true,
+      "style_error": "",
+      "informant_feedback": {
+        "verdict": "FAIL",
+        "feedback": "The test passes on both buggy and fixed versions, so it does not expose the regression. The assertion is too weak; the buggy version already yields ylim[0] == 0 for this data.",
+        "violations": [
+          "The test must be specific enough to fail on the buggy checkout and pass on the fixed checkout."
+        ]
+      }
+    }
+  ],
+  "output_test": "[LOCAL_PATH_OMITTED]",
+  "output_scenarios": "[LOCAL_PATH_OMITTED]"
+}
