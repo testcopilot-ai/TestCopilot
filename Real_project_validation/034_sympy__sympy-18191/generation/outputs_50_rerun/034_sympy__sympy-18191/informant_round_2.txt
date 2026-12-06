@@ -1,5 +1,0 @@
-{
-  "verdict": "PASS",
-  "feedback": "The test aligns with the issue, uses valid Python syntax, contains a meaningful assertion, and follows Django regression-test methodology.",
-  "violations": []
-}
