@@ -1,0 +1,15 @@
+Scenarios:
+
+1. Condition: Compute sqrt(1 / tan(1 + I)) where the argument inside tan is a complex number (1+I). Expected behavior: The expression should be simplified to 1 / sqrt(tan(1 + I)) without raising a RecursionError. Why it exposes the issue: The buggy code in _eval_power for Pow with exponent 1/2 and a base that is not extended real (like tan(1+I)) enters an infinite recursion when trying to rewrite the power as Pow(b.conjugate()/Abs(b)**2, other), because the new Pow again triggers the same _eval_power path.
+
+2. Condition: Compute sqrt(1 / tan(1 - I)) where the argument inside tan is a complex number (1-I). Expected behavior: The expression should be simplified to 1 / sqrt(tan(1 - I)) without recursion error. Why it exposes the issue: Similar to scenario 1, the base of the outer Pow (1/tan(1-I)) is not extended real, causing the same infinite recursion in the buggy _eval_power.
+
+3. Condition: Compute sqrt(1 / tan(I)) where the argument inside tan is purely imaginary (I). Expected behavior: The expression should be simplified to 1 / sqrt(tan(I)) without recursion error. Why it exposes the issue: The base 1/tan(I) is not extended real, so the buggy code attempts to rewrite it as Pow(b.conjugate()/Abs(b)**2, other), leading to recursion.
+
+4. Condition: Compute sqrt(1 / tan(2 + 3*I)) where the argument inside tan is a complex number with non-zero real and imaginary parts. Expected behavior: The expression should be simplified to 1 / sqrt(tan(2 + 3*I)) without recursion error. Why it exposes the issue: The base 1/tan(2+3I) is not extended real, triggering the same infinite recursion in the buggy _eval_power.
+
+5. Condition: Compute sqrt(1 / tan(0.5 + 0.5*I)) where the argument inside tan is a complex float. Expected behavior: The expression should be simplified to 1 / sqrt(tan(0.5 + 0.5*I)) without recursion error. Why it exposes the issue: The base 1/tan(0.5+0.5I) is not extended real, causing the buggy code to enter infinite recursion.
+
+6. Condition: Compute sqrt(1 / tan(symbol('z', complex=True))) where the argument inside tan is a symbolic complex variable. Expected behavior: The expression should be simplified to 1 / sqrt(tan(z)) without recursion error. Why it exposes the issue: The base 1/tan(z) is not extended real (since z is complex), so the buggy _eval_power attempts the recursive transformation.
+
+7. Condition: Compute sqrt(1 / tan(1 + I)) and then evaluate it numerically (e.g., .evalf()). Expected behavior: The expression should first simplify to 1 / sqrt(tan(1 + I)) without recursion, and then numerical evaluation should succeed. Why it exposes the issue: The recursion error occurs during the simplification step, preventing any further numerical evaluation.
