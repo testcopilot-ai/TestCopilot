@@ -1,0 +1,8 @@
+{
+  "task_id": "django_32347",
+  "repo_path": "[LOCAL_PATH_OMITTED]s/django_32347",
+  "env_name": "setup_django_32347",
+  "final_status": "FAIL_ON_BUGGY",
+  "final_test": "[LOCAL_PATH_OMITTED]stcopilot_real_project_output/django_32347_validation/fixed_test_final.py",
+  "history": "[LOCAL_PATH_OMITTED]stcopilot_real_project_output/django_32347_validation/validation_history.json"
+}
