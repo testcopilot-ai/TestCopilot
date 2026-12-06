@@ -1,0 +1,51 @@
+﻿instance_id,repo,task_status,generated_test_suites,generated_test_methods,buggy_status,fixed_status,valid_regression,source_run,notes
+astropy__astropy-14702,astropy/astropy,VALID_REGRESSION,1,0,FAIL_ON_BUGGY,PASS_ON_FIXED,TRUE,astropy_pilot,
+django__django-13824,django/django,NOT_VALID_REGRESSION,1,0,ENV_OR_COLLECTION_ERROR,ENV_OR_COLLECTION_ERROR,FALSE,django_py38,
+matplotlib__matplotlib-13980,matplotlib/matplotlib,NOT_VALID_REGRESSION,1,0,FAIL_ON_BUGGY,FAIL_ON_FIXED,FALSE,matplotlib_pilot,
+mwaskom__seaborn-2576,mwaskom/seaborn,VALID_REGRESSION,1,0,FAIL_ON_BUGGY,PASS_ON_FIXED,TRUE,seaborn,
+pallets__flask-5063,pallets/flask,VALID_REGRESSION,1,0,FAIL_ON_BUGGY,PASS_ON_FIXED,TRUE,flask,
+psf__requests-3718,psf/requests,VALID_REGRESSION,1,0,FAIL_ON_BUGGY,PASS_ON_FIXED,TRUE,requests_initial,
+pvlib__pvlib-python-1072,pvlib/pvlib-python,NO_GENERATED_TEST,0,0,NOT_RUN,NOT_RUN,FALSE,,No generated test artifact found; validation was not run.
+pydata__xarray-3631,pydata/xarray,NOT_VALID_REGRESSION,1,0,FAIL_ON_BUGGY,FAIL_ON_FIXED,FALSE,xarray,
+pydicom__pydicom-1139,pydicom/pydicom,GENERATED_NOT_EXECUTED,1,7,NOT_RUN,NOT_RUN,FALSE,outputs_50_repaired,MISSING_BASE_COMMIT_OR_PATCH
+pyvista__pyvista-4315,pyvista/pyvista,GENERATED_NOT_EXECUTED,1,8,NOT_RUN,NOT_RUN,FALSE,outputs_50_repaired,MISSING_BASE_COMMIT_OR_PATCH
+sqlfluff__sqlfluff-1517,sqlfluff/sqlfluff,GENERATED_NOT_EXECUTED,1,8,NOT_RUN,NOT_RUN,FALSE,outputs_50_repaired,MISSING_BASE_COMMIT_OR_PATCH
+sympy__sympy-21379,sympy/sympy,VALID_REGRESSION,1,0,FAIL_ON_BUGGY,PASS_ON_FIXED,TRUE,sympy,
+django_32332,django/django,VALID_REGRESSION,1,6,FAIL_ON_BUGGY,PASS_ON_FIXED,TRUE,django_three_task_validation,Django historical ticket replacement; paired buggy/fixed logs preserved; fixed commit 7cba92ec55a5d05450261f375830619870ca84fa
+django__django-15744,django/django,NOT_VALID_REGRESSION,1,0,FAIL_ON_BUGGY,FAIL_ON_FIXED,FALSE,django_py310,
+matplotlib__matplotlib-25334,matplotlib/matplotlib,NOT_VALID_REGRESSION,1,0,FAIL_ON_BUGGY,FAIL_ON_FIXED,FALSE,matplotlib_remaining,
+mwaskom__seaborn-2853,mwaskom/seaborn,VALID_REGRESSION,1,0,FAIL_ON_BUGGY,PASS_ON_FIXED,TRUE,seaborn,
+pallets__flask-4575,pallets/flask,VALID_REGRESSION,1,0,FAIL_ON_BUGGY,PASS_ON_FIXED,TRUE,flask,
+psf__requests-1724,psf/requests,NOT_VALID_REGRESSION,1,0,FAIL_ON_BUGGY,FAIL_ON_FIXED,FALSE,requests_initial,
+pvlib__pvlib-python-1854,pvlib/pvlib-python,NO_GENERATED_TEST,0,0,NOT_RUN,NOT_RUN,FALSE,,No generated test artifact found; validation was not run.
+pydata__xarray-3406,pydata/xarray,VALID_REGRESSION,1,0,FAIL_ON_BUGGY,PASS_ON_FIXED,TRUE,xarray,
+pydicom__pydicom-1413,pydicom/pydicom,GENERATED_NOT_EXECUTED,1,8,NOT_RUN,NOT_RUN,FALSE,outputs_50_repaired,MISSING_BASE_COMMIT_OR_PATCH
+sqlfluff__sqlfluff-1625,sqlfluff/sqlfluff,GENERATED_NOT_EXECUTED,1,8,NOT_RUN,NOT_RUN,FALSE,outputs_50_repaired,MISSING_BASE_COMMIT_OR_PATCH
+sympy__sympy-17103,sympy/sympy,NOT_VALID_REGRESSION,1,0,FAIL_ON_BUGGY,FAIL_ON_FIXED,FALSE,sympy,
+django_32347,django/django,VALID_REGRESSION,1,6,FAIL_ON_BUGGY,PASS_ON_FIXED,TRUE,django_three_task_validation,Django historical ticket replacement; paired buggy/fixed logs preserved; fixed commit 1adc09064f88b69b3b565b57502f2a0a32b5f3a8
+django__django-12796,django/django,VALID_REGRESSION,1,0,FAIL_ON_BUGGY,PASS_ON_FIXED,TRUE,django12796_reclassified,
+matplotlib__matplotlib-22734,matplotlib/matplotlib,NOT_VALID_REGRESSION,1,0,PASS_ON_BUGGY,PASS_ON_FIXED,FALSE,matplotlib_pilot,
+mwaskom__seaborn-2389,mwaskom/seaborn,NOT_VALID_REGRESSION,1,0,PASS_ON_BUGGY,PASS_ON_FIXED,FALSE,seaborn,
+pallets__flask-4992,pallets/flask,VALID_REGRESSION,1,0,FAIL_ON_BUGGY,PASS_ON_FIXED,TRUE,flask,
+psf__requests-5087,psf/requests,NOT_VALID_REGRESSION,1,0,FAIL_ON_BUGGY,FAIL_ON_FIXED,FALSE,requests_certifi,
+pvlib__pvlib-python-1154,pvlib/pvlib-python,NO_GENERATED_TEST,0,0,NOT_RUN,NOT_RUN,FALSE,,No generated test artifact found; validation was not run.
+pydata__xarray-7347,pydata/xarray,VALID_REGRESSION,1,0,FAIL_ON_BUGGY,PASS_ON_FIXED,TRUE,xarray,
+pydicom__pydicom-901,pydicom/pydicom,GENERATED_NOT_EXECUTED,1,8,NOT_RUN,NOT_RUN,FALSE,outputs_50_repaired,MISSING_BASE_COMMIT_OR_PATCH
+sqlfluff__sqlfluff-1733,sqlfluff/sqlfluff,GENERATED_NOT_EXECUTED,1,7,NOT_RUN,NOT_RUN,FALSE,outputs_50_repaired,MISSING_BASE_COMMIT_OR_PATCH
+sympy__sympy-18191,sympy/sympy,NOT_VALID_REGRESSION,1,0,FAIL_ON_BUGGY,FAIL_ON_FIXED,FALSE,sympy,
+django__django-11133,django/django,VALID_REGRESSION,1,5,FAIL_ON_BUGGY,PASS_ON_FIXED,TRUE,django_three_task_validation,SWE-bench replacement; paired buggy/fixed logs preserved; fixed commit 9aa56cb0d5dede7fc176a46c745dfd3dacdad773
+django__django-10853,django/django,NOT_VALID_REGRESSION,1,0,ENV_OR_COLLECTION_ERROR,ENV_OR_COLLECTION_ERROR,FALSE,django_py38,
+matplotlib__matplotlib-23198,matplotlib/matplotlib,VALID_REGRESSION,1,0,FAIL_ON_BUGGY,PASS_ON_FIXED,TRUE,matplotlib_remaining,
+mwaskom__seaborn-2848,mwaskom/seaborn,NOT_VALID_REGRESSION,1,0,FAIL_ON_BUGGY,FAIL_ON_FIXED,FALSE,seaborn,
+pallets__flask-5014,pallets/flask,NOT_VALID_REGRESSION,1,0,PASS_ON_BUGGY,PASS_ON_FIXED,FALSE,flask,
+psf__requests-4106,psf/requests,VALID_REGRESSION,1,0,FAIL_ON_BUGGY,PASS_ON_FIXED,TRUE,requests_certifi,
+pvlib__pvlib-python-1707,pvlib/pvlib-python,NO_GENERATED_TEST,0,0,NOT_RUN,NOT_RUN,FALSE,,No generated test artifact found; validation was not run.
+pydata__xarray-3905,pydata/xarray,VALID_REGRESSION,1,0,FAIL_ON_BUGGY,PASS_ON_FIXED,TRUE,xarray,
+pydicom__pydicom-1256,pydicom/pydicom,GENERATED_NOT_EXECUTED,1,9,NOT_RUN,NOT_RUN,FALSE,outputs_50_repaired,MISSING_BASE_COMMIT_OR_PATCH
+sqlfluff__sqlfluff-1763,sqlfluff/sqlfluff,GENERATED_NOT_EXECUTED,1,10,NOT_RUN,NOT_RUN,FALSE,outputs_50_repaired,MISSING_BASE_COMMIT_OR_PATCH
+sympy__sympy-17630,sympy/sympy,NOT_VALID_REGRESSION,1,0,FAIL_ON_BUGGY,FAIL_ON_FIXED,FALSE,sympy,
+astropy__astropy-13306,astropy/astropy,VALID_REGRESSION,1,0,FAIL_ON_BUGGY,PASS_ON_FIXED,TRUE,astropy_remaining,
+django__django-16693,django/django,VALID_REGRESSION,1,0,FAIL_ON_BUGGY,PASS_ON_FIXED,TRUE,django_py310,
+matplotlib__matplotlib-13908,matplotlib/matplotlib,NOT_VALID_REGRESSION,1,0,FAIL_ON_BUGGY,FAIL_ON_FIXED,FALSE,matplotlib_remaining,
+mwaskom__seaborn-3407,mwaskom/seaborn,VALID_REGRESSION,1,0,FAIL_ON_BUGGY,PASS_ON_FIXED,TRUE,seaborn,
+pallets__flask-4074,pallets/flask,NOT_VALID_REGRESSION,1,0,FAIL_ON_BUGGY,FAIL_ON_FIXED,FALSE,flask,

@@ -1,0 +1,39 @@
+{
+  "cohort_size": 50,
+  "validated_task_suites": 37,
+  "generated_test_suites": 46,
+  "strict_valid_regression_suites": 20,
+  "strict_valid_percent_of_cohort": 40.0,
+  "strict_valid_percent_of_generated_suites": 43.48,
+  "evaluated_nonvalid_regression_suites": 17,
+  "generated_but_not_executed_suites": 9,
+  "tasks_without_generated_test_artifacts": 4,
+  "tasks_not_validated": 13,
+  "retained_consolidated_json_tasks": 34,
+  "django_replacement_tasks": 3,
+  "removed_astropy_tasks": [
+    "astropy__astropy-13033",
+    "astropy__astropy-13438",
+    "astropy__astropy-14379"
+  ],
+  "excluded_noncohort_api_401_tasks": [
+    "django__django-11239",
+    "mwaskom__seaborn-3276",
+    "psf__requests-2678",
+    "sympy__sympy-12472"
+  ],
+  "not_run_reason_for_nine_generated_suites": "MISSING_BASE_COMMIT_OR_PATCH",
+  "no_generated_test_tasks": [
+    "pvlib__pvlib-python-1072",
+    "pvlib__pvlib-python-1154",
+    "pvlib__pvlib-python-1707",
+    "pvlib__pvlib-python-1854"
+  ],
+  "source_files": {
+    "cohort_csv": "/home/furqan/ScenarioGenerated/Real_project_validation/SWEbench_50_replication_v2/selection/swebench_balanced_50_LOCAL.csv",
+    "consolidated_validation_json": "/home/furqan/ScenarioGenerated/Real_project_validation/TestCopilot_v4_final_consolidated_37_01/final_validation_summary.json",
+    "repaired_validation_csv": "/home/furqan/ScenarioGenerated/Real_project_validation/SWEbench_50_replication_v2/selection/validation_results_46_repaired.csv"
+  },
+  "historical_validation_evidence_preserved": true,
+  "experiments_rerun": false
+}
