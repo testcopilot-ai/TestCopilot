@@ -1,0 +1,8 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The test file contains a patch or production-code change, violating criterion 4. Additionally, the test uses 'from pyvista._deprecate_positional_args import ...' which may not be the correct module path, and the test for scenario 1 may not match the expected behavior exactly.",
+  "violations": [
+    "The test must not contain a production-code patch.",
+    "The test must be consistent with Django regression-test methodology."
+  ]
+}

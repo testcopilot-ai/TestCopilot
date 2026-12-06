@@ -1,0 +1,8 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The generated test contains a production-code patch (modifying version_info) which violates criterion 4. Additionally, the test uses unittest.mock.patch to modify internal module state, which is not consistent with Django regression-test methodology (criterion 6).",
+  "violations": [
+    "4. The test must not contain a production-code patch.",
+    "6. The test must be consistent with Django regression-test methodology."
+  ]
+}

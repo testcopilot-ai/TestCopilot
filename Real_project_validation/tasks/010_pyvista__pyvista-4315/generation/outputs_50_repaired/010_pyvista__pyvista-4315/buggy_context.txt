@@ -1,0 +1,2196 @@
+### File: setup.py
+"""See pyproject.toml for project metadata."""
+
+from __future__ import annotations
+
+from setuptools import setup
+
+setup()
+
+
+
+### File: toxfile.py
+from __future__ import annotations  # noqa: D100
+
+import os
+import re
+from typing import TYPE_CHECKING
+
+from packaging.version import Version
+from tox.plugin import impl
+
+if TYPE_CHECKING:
+    from tox.config.sets import EnvConfigSet
+    from tox.session.state import State
+
+
+@impl
+def tox_add_env_config(env_conf: EnvConfigSet, state: State) -> None:  # noqa: ARG001, D103
+    if os.environ.get('CI', 'false').lower() != 'true':
+        return
+
+    if env_conf.env_name in ['docs-build', 'doctest-modules']:
+        env_conf['set_env'].update({'VTK_DEFAULT_OPENGL_WINDOW': 'vtkEGLRenderWindow'})
+        return
+
+    # For plotting tests on Linux with vtk < 9.4, some segfaults have been spotted
+    # See https://github.com/pyvista/pyvista/pull/7885#issuecomment-3263323390
+    # Therefore, the "PARALLEL" env variable is updated
+    if ('plotting' in env_conf.name) and os.environ['RUNNER_OS'] == 'Linux':
+        # Test the vtk version from TOX_FACTOR env variable
+        reg = re.compile('.*-vtk_(.*)$')
+        if not (factor := os.environ.get('TOX_FACTOR')):
+            return
+
+        if not (m := re.match(reg, factor)):
+            msg = 'The `TOX_FACTOR` env variable is malformed. Could not get the vtk version.'
+            raise ValueError(msg)
+
+        vtk_version = m.group(1)
+        val = '-n4' if vtk_version == 'latest' or Version(vtk_version) >= Version('9.4.0') else ''
+
+        updated = {'PARALLEL': val}
+        env_conf['set_env'].update(updated)
+
+
+
+### File: examples_trame/validation/many_actors.py
+from __future__ import annotations
+
+from trame.app import get_server
+from trame.ui.vuetify3 import SinglePageLayout
+from trame.widgets import vuetify3
+
+import pyvista as pv
+from pyvista.trame.ui import plotter_ui
+
+pv.OFF_SCREEN = True
+
+server = get_server(client_type='vue3')
+state, ctrl = server.state, server.controller
+
+state.trame__title = 'PyVista Many Actors'
+
+# -----------------------------------------------------------------------------
+
+pl = pv.Plotter()
+
+for i in range(25):
+    for j in range(25):
+        actor = pl.add_mesh(pv.Sphere(center=(i, j, 0)))
+
+
+# -----------------------------------------------------------------------------
+# GUI
+# -----------------------------------------------------------------------------
+
+with SinglePageLayout(server) as layout:
+    layout.icon.click = ctrl.view_reset_camera
+    layout.title.set_text(state.trame__title)
+
+    with layout.toolbar:
+        vuetify3.VSpacer()
+
+    with layout.content:
+        # Use PyVista UI template for Plotters
+        view = plotter_ui(pl)
+        ctrl.view_update = view.update
+
+    # hide footer
+    layout.footer.hide()
+
+server.start()
+
+
+
+### File: examples_trame/advanced/contour.py
+from __future__ import annotations
+
+from trame.app import get_server
+from trame.ui.vuetify3 import SinglePageLayout
+from trame.widgets import vuetify3
+from vtkmodules.vtkFiltersCore import vtkContourFilter
+
+import pyvista as pv
+from pyvista import examples
+from pyvista.trame.ui import plotter_ui
+
+# -----------------------------------------------------------------------------
+# Trame initialization
+# -----------------------------------------------------------------------------
+
+
+pv.OFF_SCREEN = True
+
+server = get_server(client_type='vue3')
+state, ctrl = server.state, server.controller
+
+state.trame__title = 'Contour'
+ctrl.on_server_ready.add(ctrl.view_update)
+
+
+# -----------------------------------------------------------------------------
+# Pipeline
+# -----------------------------------------------------------------------------
+
+
+volume = examples.download_head_2()
+
+contour = vtkContourFilter()
+contour.SetInputDataObject(volume)
+# contour.SetComputeNormals(True)
+# contour.SetComputeScalars(False)
+
+# Extract data range => Update store/state
+data_range = tuple(volume.get_data_range())
+contour_value = 0.5 * (data_range[0] + data_range[1])
+state.contour_value = contour_value
+state.data_range = (float(data_range[0]), float(data_range[1]))
+
+# Configure contour with valid values
+contour.SetNumberOfContours(1)
+contour.SetValue(0, contour_value)
+
+
+# -----------------------------------------------------------------------------
+# Plotting
+# -----------------------------------------------------------------------------
+
+
+pl = pv.Plotter()
+actor = pl.add_mesh(contour, cmap='viridis', clim=data_range)
+
+
+# -----------------------------------------------------------------------------
+# Callbacks
+# -----------------------------------------------------------------------------
+
+
+@state.change('contour_value')
+def update_contour(contour_value, **kwargs):  # noqa: ARG001
+    contour.SetValue(0, contour_value)
+    ctrl.view_update_image()
+
+
+# -----------------------------------------------------------------------------
+# GUI
+# -----------------------------------------------------------------------------
+
+
+with SinglePageLayout(server) as layout:
+    layout.title.set_text('Contour')
+
+    with layout.toolbar:
+        vuetify3.VSpacer()
+        vuetify3.VSlider(
+            v_model='contour_value',
+            min=('data_range[0]',),
+            max=('data_range[1]',),
+            hide_details=True,
+            density='compact',
+            style='max-width: 300px',
+            start="trigger('demoAnimateStart')",
+            end="trigger('demoAnimateStop')",
+            change=ctrl.view_update,
+        )
+
+        vuetify3.VProgressLinear(
+            indeterminate=True,
+            absolute=True,
+            bottom=True,
+            active=('trame__busy',),
+        )
+
+    with layout.content:
+        with vuetify3.VContainer(
+            fluid=True,
+            classes='pa-0 fill-height',
+        ):
+            # Use PyVista UI template for Plotters
+            view = plotter_ui(pl, namespace='demo')
+            ctrl.view_update = view.update
+            ctrl.view_update_image = view.update_image
+
+server.start()
+
+
+
+### File: examples_trame/advanced/custom_ui.py
+"""How to use PyVista UI template.
+
+This example demonstrates how to use ``plotter_ui`` to add a PyVista
+``Plotter`` to a UI with scene controls and standard UI features.
+"""
+
+from __future__ import annotations
+
+import matplotlib.pyplot as plt
+from trame.app import get_server
+from trame.ui.vuetify3 import SinglePageLayout
+from trame.widgets import vuetify3
+
+import pyvista as pv
+from pyvista import examples
+from pyvista.trame.ui import get_viewer
+
+pv.OFF_SCREEN = True
+
+server = get_server(client_type='vue3')
+state, ctrl = server.state, server.controller
+
+state.trame__title = 'PyVista UI Template'
+
+# -----------------------------------------------------------------------------
+
+mesh = examples.load_random_hills()
+
+pl = pv.Plotter()
+actor = pl.add_mesh(mesh, cmap='viridis')
+
+
+@state.change('cmap')
+def update_cmap(cmap='viridis', **kwargs):  # noqa: ARG001
+    actor.mapper.lookup_table.cmap = cmap
+    ctrl.view_update()
+
+
+# -----------------------------------------------------------------------------
+# GUI
+# -----------------------------------------------------------------------------
+
+viewer = get_viewer(pl)
+
+with SinglePageLayout(server) as layout:
+    layout.icon.click = ctrl.view_reset_camera
+    layout.title.set_text('PyVista Colormaps')
+
+    with layout.toolbar:
+        # Make sure `mode` matches
+        viewer.ui_controls(mode='trame')
+
+        vuetify3.VSpacer()
+
+        vuetify3.VSelect(
+            label='Color map',
+            v_model=('cmap', 'viridis'),
+            items=('array_list', plt.colormaps()),
+            hide_details=True,
+            density='compact',
+            outlined=True,
+            classes='pt-1 ml-2',
+            style='max-width: 250px',
+        )
+
+    with layout.content:
+        # Use PyVista UI template for Plotters
+        view = viewer.ui(add_menu=False, mode='trame')
+        ctrl.view_update = view.update
+
+    # hide footer
+    layout.footer.hide()
+
+server.start()
+
+
+
+### File: examples_trame/basic/actor_color.py
+from __future__ import annotations
+
+from trame.app import get_server
+from trame.ui.vuetify3 import SinglePageLayout
+from trame.widgets import vuetify3
+
+import pyvista as pv
+from pyvista.plotting.colors import hexcolors
+from pyvista.trame.ui import plotter_ui
+
+# -----------------------------------------------------------------------------
+# Trame initialization
+# -----------------------------------------------------------------------------
+
+pv.OFF_SCREEN = True
+
+server = get_server(client_type='vue3')
+state, ctrl = server.state, server.controller
+
+state.trame__title = 'Actor Color'
+ctrl.on_server_ready.add(ctrl.view_update)
+
+
+# -----------------------------------------------------------------------------
+# Plotting
+# -----------------------------------------------------------------------------
+
+mesh = pv.Cone()
+
+pl = pv.Plotter()
+actor = pl.add_mesh(mesh, color='seagreen')
+
+
+# -----------------------------------------------------------------------------
+# Callbacks
+# -----------------------------------------------------------------------------
+
+
+@state.change('color')
+def color(color='seagreen', **kwargs):  # noqa: ARG001
+    actor.prop.color = color
+    ctrl.view_update()
+
+
+# -----------------------------------------------------------------------------
+# GUI
+# -----------------------------------------------------------------------------
+
+
+with SinglePageLayout(server) as layout:
+    layout.title.set_text('Actor Color')
+    layout.icon.click = ctrl.view_reset_camera
+
+    with layout.toolbar:
+        vuetify3.VSpacer()
+        vuetify3.VSelect(
+            label='Color',
+            v_model=('color', 'seagreen'),
+            items=('array_list', list(hexcolors.keys())),
+            hide_details=True,
+            density='compact',
+            outlined=True,
+            classes='pt-1 ml-2',
+            style='max-width: 250px',
+        )
+
+    with layout.content:
+        with vuetify3.VContainer(
+            fluid=True,
+            classes='pa-0 fill-height',
+        ):
+            # Use PyVista UI template for Plotters
+            view = plotter_ui(pl, default_server_rendering=False)
+            ctrl.view_update = view.update
+
+server.start()
+
+
+
+### File: examples_trame/basic/multi_views.py
+from __future__ import annotations
+
+from trame.app import get_server
+from trame.ui.vuetify3 import SinglePageLayout
+from trame.widgets import vuetify3
+
+import pyvista as pv
+from pyvista import examples
+from pyvista.trame.ui import plotter_ui
+
+# -----------------------------------------------------------------------------
+# Trame initialization
+# -----------------------------------------------------------------------------
+
+pv.OFF_SCREEN = True
+
+server = get_server(client_type='vue3')
+state, ctrl = server.state, server.controller
+
+state.trame__title = 'Multi Views'
+ctrl.on_server_ready.add(ctrl.view_update)
+
+
+# -----------------------------------------------------------------------------
+# Plotting
+# -----------------------------------------------------------------------------
+mesh = examples.load_random_hills()
+arrows = mesh.glyph(scale='Normals', orient='Normals', tolerance=0.05)
+
+
+pl = pv.Plotter(shape=(1, 2))
+pl.add_mesh(mesh, scalars='Elevation', cmap='terrain', smooth_shading=True)
+pl.subplot(0, 1)
+pl.add_mesh(mesh, opacity=0.75, scalars='Elevation', cmap='terrain', smooth_shading=True)
+pl.add_mesh(arrows, color='black')
+pl.link_views()
+
+
+# -----------------------------------------------------------------------------
+# GUI
+# -----------------------------------------------------------------------------
+
+
+with SinglePageLayout(server) as layout:
+    layout.title.set_text('Multi Views')
+    layout.icon.click = ctrl.view_reset_camera
+
+    with layout.content:
+        with vuetify3.VContainer(
+            fluid=True,
+            classes='pa-0 fill-height',
+        ):
+            # Use PyVista UI template for Plotters
+            view = plotter_ui(pl)
+            ctrl.view_update = view.update
+
+server.start()
+
+
+
+### File: examples_trame/basic/mesh_scalars.py
+from __future__ import annotations
+
+from trame.app import get_server
+from trame.ui.vuetify3 import SinglePageLayout
+from trame.widgets import vuetify3
+
+import pyvista as pv
+from pyvista import examples
+from pyvista.trame.ui import plotter_ui
+
+# -----------------------------------------------------------------------------
+# Trame initialization
+# -----------------------------------------------------------------------------
+
+pv.OFF_SCREEN = True
+
+server = get_server(client_type='vue3')
+state, ctrl = server.state, server.controller
+
+state.trame__title = 'Modify Mapped Scalars'
+ctrl.on_server_ready.add(ctrl.view_update)
+
+
+# -----------------------------------------------------------------------------
+# Plotting
+# -----------------------------------------------------------------------------
+
+mesh = examples.download_antarctica_velocity()
+
+pl = pv.Plotter()
+actor = pl.add_mesh(mesh)
+pl.view_xy()
+
+
+# -----------------------------------------------------------------------------
+# Callbacks
+# -----------------------------------------------------------------------------
+
+
+@state.change('scalars')
+def set_scalars(scalars=mesh.active_scalars_name, **kwargs):  # noqa: ARG001
+    old_title = next(iter(pl.scalar_bars.keys()))
+    mesh.set_active_scalars(scalars)
+    actor.mapper.array_name = scalars
+    actor.mapper.scalar_range = mesh.get_data_range(scalars)
+    pl.scalar_bars.update_title(old_title, scalars)
+    ctrl.view_update()
+
+
+@state.change('log_scale')
+def set_log_scale(*, log_scale=False, **kwargs):  # noqa: ARG001
+    actor.mapper.lookup_table.log_scale = log_scale
+    ctrl.view_update()
+
+
+# -----------------------------------------------------------------------------
+# GUI
+# -----------------------------------------------------------------------------
+
+
+with SinglePageLayout(server) as layout:
+    layout.title.set_text('Scalar Selection')
+    layout.icon.click = ctrl.view_reset_camera
+
+    with layout.toolbar:
+        vuetify3.VSpacer()
+        vuetify3.VCheckbox(
+            label='Log Scale',
+            v_model=('log_scale', False),
+            hide_details=True,
+            density='compact',
+            outlined=True,
+            classes='pt-1 ml-2',
+        )
+        vuetify3.VSelect(
+            label='Scalars',
+            v_model=('scalars', mesh.active_scalars_name),
+            items=('array_list', list(mesh.point_data.keys())),
+            hide_details=True,
+            density='compact',
+            outlined=True,
+            classes='pt-1 ml-2',
+            style='max-width: 250px',
+        )
+
+    with layout.content:
+        with vuetify3.VContainer(
+            fluid=True,
+            classes='pa-0 fill-height',
+        ):
+            # Use PyVista UI template for Plotters
+            view = plotter_ui(pl, default_server_rendering=True)
+            ctrl.view_update = view.update
+
+server.start()
+
+
+
+### File: examples_trame/basic/file_viewer.py
+from __future__ import annotations
+
+from pathlib import Path
+import tempfile
+
+from trame.app import get_server
+from trame.app.file_upload import ClientFile
+from trame.ui.vuetify3 import SinglePageLayout
+from trame.widgets import vuetify3
+
+import pyvista as pv
+from pyvista.trame.ui import plotter_ui
+
+# -----------------------------------------------------------------------------
+# Trame setup
+# -----------------------------------------------------------------------------
+
+pv.OFF_SCREEN = True
+
+server = get_server(client_type='vue3')
+state, ctrl = server.state, server.controller
+
+state.trame__title = 'File Viewer'
+ctrl.on_server_ready.add(ctrl.view_update)
+
+# -----------------------------------------------------------------------------
+# Callbacks
+# -----------------------------------------------------------------------------
+
+pl = pv.Plotter()
+
+
+@server.state.change('file_exchange')
+def handle(file_exchange, **kwargs):  # noqa: ARG001
+    # Vuetify3 File Input always returns list
+    if file_exchange and len(file_exchange) > 0:
+        file = ClientFile(file_exchange[0])
+
+        if file.content:
+            print(file.info)
+            bytes_ = file.content
+            with tempfile.NamedTemporaryFile(suffix=file.name) as path:
+                with Path(path.name).open('wb') as f:
+                    f.write(bytes_)
+                ds = pv.read(path.name)
+            pl.add_mesh(ds, name=file.name)
+            pl.reset_camera()
+        else:
+            pl.clear_actors()
+            pl.reset_camera()
+
+
+# -----------------------------------------------------------------------------
+# Web App setup
+# -----------------------------------------------------------------------------
+
+state.trame__title = 'File Viewer'
+
+with SinglePageLayout(server) as layout:
+    layout.title.set_text('File Viewer')
+    with layout.toolbar:
+        vuetify3.VSpacer()
+        vuetify3.VFileInput(
+            show_size=True,
+            chips=True,
+            truncate_length=25,
+            v_model=('file_exchange', None),
+            density='compact',
+            hide_details=True,
+            style='max-width: 300px;',
+        )
+        vuetify3.VProgressLinear(
+            indeterminate=True,
+            absolute=True,
+            bottom=True,
+            active=('trame__busy',),
+        )
+
+    with layout.content:
+        with vuetify3.VContainer(
+            fluid=True,
+            classes='pa-0 fill-height',
+            style='position: relative;',
+        ):
+            # Use PyVista UI template for Plotters
+            view = plotter_ui(pl)
+            ctrl.view_update = view.update
+
+server.start()
+
+
+
+### File: examples_trame/basic/algorithm.py
+from __future__ import annotations
+
+from trame.app import get_server
+from trame.ui.vuetify3 import SinglePageLayout
+from trame.widgets import vuetify3
+
+import pyvista as pv
+from pyvista.trame.ui import plotter_ui
+
+# -----------------------------------------------------------------------------
+# Trame initialization
+# -----------------------------------------------------------------------------
+
+pv.OFF_SCREEN = True
+
+server = get_server(client_type='vue3')
+state, ctrl = server.state, server.controller
+
+state.trame__title = 'Cone'
+ctrl.on_server_ready.add(ctrl.view_update)
+
+
+# -----------------------------------------------------------------------------
+# Plotting
+# -----------------------------------------------------------------------------
+
+source = pv.ConeSource()
+
+pl = pv.Plotter()
+pl.add_mesh(source, color='seagreen')
+
+
+# -----------------------------------------------------------------------------
+# Callbacks
+# -----------------------------------------------------------------------------
+
+
+@state.change('resolution')
+def update_contour(resolution, **kwargs):  # noqa: ARG001
+    source.resolution = int(resolution)
+    ctrl.view_update()
+
+
+# -----------------------------------------------------------------------------
+# GUI
+# -----------------------------------------------------------------------------
+
+
+with SinglePageLayout(server) as layout:
+    layout.title.set_text('Cone')
+
+    with layout.toolbar:
+        vuetify3.VSpacer()
+        vuetify3.VSlider(
+            label='Resolution',
+            v_model=('resolution', 15),
+            min=5,
+            max=30,
+            hide_details=True,
+            density='compact',
+            style='max-width: 300px',
+            change=ctrl.view_update,
+        )
+
+        vuetify3.VProgressLinear(
+            indeterminate=True,
+            absolute=True,
+            bottom=True,
+            active=('trame__busy',),
+        )
+
+    with layout.content:
+        with vuetify3.VContainer(
+            fluid=True,
+            classes='pa-0 fill-height',
+        ):
+            # Use PyVista UI template for Plotters
+            view = plotter_ui(pl)
+            ctrl.view_update = view.update
+
+server.start()
+
+
+
+### File: examples_trame/basic/PyVistaLocalView.py
+"""How to use PyVista's ``PyVistaLocalView`` trame view component.
+
+This is a full-fledged example on building your own user interface
+with client-side rendering.
+"""
+
+from __future__ import annotations
+
+from trame.app import get_server
+from trame.ui.vuetify3 import SinglePageLayout
+from trame.widgets import vuetify3
+
+import pyvista as pv
+from pyvista import examples
+from pyvista.trame import PyVistaLocalView
+
+server = get_server(client_type='vue3')
+state, ctrl = server.state, server.controller
+
+state.trame__title = 'PyVistaLocalView'
+
+# -----------------------------------------------------------------------------
+
+mesh = examples.load_random_hills()
+
+pl = pv.Plotter(off_screen=True)
+actor = pl.add_mesh(mesh)
+pl.set_background('lightgrey')
+
+
+# -----------------------------------------------------------------------------
+# GUI
+# -----------------------------------------------------------------------------
+
+with SinglePageLayout(server) as layout:
+    layout.icon.click = ctrl.view_reset_camera
+    layout.title.set_text('PyVistaLocalView')
+
+    with layout.toolbar:
+        vuetify3.VSpacer()
+
+    with layout.content:
+        with vuetify3.VContainer(
+            fluid=True,
+            classes='pa-0 fill-height',
+        ):
+            view = PyVistaLocalView(pl)
+            ctrl.view_update = view.update
+            ctrl.view_reset_camera = view.reset_camera
+
+    # hide footer
+    layout.footer.hide()
+
+# -----------------------------------------------------------------------------
+# Main
+# -----------------------------------------------------------------------------
+
+if __name__ == '__main__':
+    server.start()
+
+
+
+### File: examples_trame/basic/PyVistaRemoteView.py
+"""How to use PyVista's ``PyVistaRemoteView`` trame view component.
+
+This is a full-fledged example on building your own user interface
+with server-side rendering.
+"""
+
+from __future__ import annotations
+
+import matplotlib.pyplot as plt
+from trame.app import get_server
+from trame.ui.vuetify3 import SinglePageLayout
+from trame.widgets import vuetify3
+
+import pyvista as pv
+from pyvista import examples
+from pyvista.trame import PyVistaRemoteView
+
+pv.OFF_SCREEN = True
+
+server = get_server(client_type='vue3')
+state, ctrl = server.state, server.controller
+
+state.trame__title = 'PyVistaRemoteView'
+
+# -----------------------------------------------------------------------------
+
+mesh = examples.load_random_hills()
+
+pl = pv.Plotter()
+actor = pl.add_mesh(mesh, cmap='viridis')
+
+
+@state.change('cmap')
+def update_cmap(cmap='viridis', **kwargs):  # noqa: ARG001
+    actor.mapper.lookup_table.cmap = cmap
+    ctrl.view_update()
+
+
+# -----------------------------------------------------------------------------
+# GUI
+# -----------------------------------------------------------------------------
+
+with SinglePageLayout(server) as layout:
+    layout.icon.click = ctrl.view_reset_camera
+    layout.title.set_text('PyVistaRemoteView')
+
+    with layout.toolbar:
+        vuetify3.VSpacer()
+        vuetify3.VSelect(
+            label='Color map',
+            v_model=('cmap', 'viridis'),
+            items=('array_list', plt.colormaps()),
+            hide_details=True,
+            density='compact',
+            outlined=True,
+            classes='pt-1 ml-2',
+            style='max-width: 250px',
+        )
+
+    with layout.content:
+        with vuetify3.VContainer(
+            fluid=True,
+            classes='pa-0 fill-height',
+        ):
+            view = PyVistaRemoteView(pl)
+            ctrl.view_update = view.update
+            ctrl.view_reset_camera = view.reset_camera
+
+    # hide footer
+    layout.footer.hide()
+
+# -----------------------------------------------------------------------------
+# Main
+# -----------------------------------------------------------------------------
+
+if __name__ == '__main__':
+    server.start()
+
+
+
+### File: examples_trame/basic/PyVistaRemoteLocalView.py
+"""How to use PyVista's ``PyVistaRemoteView`` trame view component.
+
+This is a full-fledged example on building your own user interface
+with server-side rendering.
+"""
+
+from __future__ import annotations
+
+import matplotlib.pyplot as plt
+from trame.app import get_server
+from trame.ui.vuetify3 import SinglePageLayout
+from trame.widgets import vuetify3
+
+import pyvista as pv
+from pyvista import examples
+from pyvista.trame import PyVistaRemoteLocalView
+
+pv.OFF_SCREEN = True
+
+server = get_server(client_type='vue3')
+state, ctrl = server.state, server.controller
+
+state.trame__title = 'PyVistaRemoteView'
+
+# -----------------------------------------------------------------------------
+
+mesh = examples.load_random_hills()
+
+pl = pv.Plotter()
+actor = pl.add_mesh(mesh, cmap='viridis')
+
+
+@state.change('cmap')
+def update_cmap(cmap='viridis', **kwargs):  # noqa: ARG001
+    actor.mapper.lookup_table.cmap = cmap
+    ctrl.view_update()
+
+
+# -----------------------------------------------------------------------------
+# GUI
+# -----------------------------------------------------------------------------
+
+
+with SinglePageLayout(server) as layout:
+    layout.icon.click = ctrl.view_reset_camera
+    layout.title.set_text('PyVistaRemoteLocalView')
+
+    with layout.toolbar:
+        vuetify3.VSpacer()
+        vuetify3.VCheckbox(
+            v_model=('use_server_rendering', False),
+            density='compact',
+            hide_details=True,
+            true_icon='mdi-dns',
+            false_icon='mdi-open-in-app',
+            classes='ma-2',
+        )
+        vuetify3.VSpacer()
+        vuetify3.VSelect(
+            label='Color map',
+            v_model=('cmap', 'viridis'),
+            items=('array_list', plt.colormaps()),
+            hide_details=True,
+            density='compact',
+            outlined=True,
+            classes='pt-1 ml-2',
+            style='max-width: 250px',
+        )
+
+    with layout.content:
+        with vuetify3.VContainer(
+            fluid=True,
+            classes='pa-0 fill-height',
+        ):
+            view = PyVistaRemoteLocalView(
+                pl,
+                mode=("use_server_rendering ? 'remote' : 'local'", 'local'),
+            )
+            ctrl.view_update = view.update
+            ctrl.view_reset_camera = view.reset_camera
+
+    # hide footer
+    layout.footer.hide()
+
+# -----------------------------------------------------------------------------
+# Main
+# -----------------------------------------------------------------------------
+
+if __name__ == '__main__':
+    server.start()
+
+
+
+### File: examples_trame/basic/ui_template.py
+"""How to use PyVista UI template.
+
+This example demonstrates how to use ``plotter_ui`` to add a PyVista
+``Plotter`` to a UI with scene controls and standard UI features.
+"""
+
+from __future__ import annotations
+
+import matplotlib.pyplot as plt
+from trame.app import get_server
+from trame.ui.vuetify3 import SinglePageLayout
+from trame.widgets import vuetify3
+
+import pyvista as pv
+from pyvista import examples
+from pyvista.trame.ui import plotter_ui
+
+pv.OFF_SCREEN = True
+
+server = get_server(client_type='vue3')
+state, ctrl = server.state, server.controller
+
+state.trame__title = 'PyVista UI Template'
+
+# -----------------------------------------------------------------------------
+
+mesh = examples.load_random_hills()
+
+pl = pv.Plotter()
+actor = pl.add_mesh(mesh, cmap='viridis')
+
+
+@state.change('cmap')
+def update_cmap(cmap='viridis', **kwargs):  # noqa: ARG001
+    actor.mapper.lookup_table.cmap = cmap
+    ctrl.view_update()
+
+
+# -----------------------------------------------------------------------------
+# GUI
+# -----------------------------------------------------------------------------
+
+with SinglePageLayout(server) as layout:
+    layout.icon.click = ctrl.view_reset_camera
+    layout.title.set_text('PyVista Colormaps')
+
+    with layout.toolbar:
+        vuetify3.VSpacer()
+        vuetify3.VSelect(
+            label='Color map',
+            v_model=('cmap', 'viridis'),
+            items=('array_list', plt.colormaps()),
+            hide_details=True,
+            density='compact',
+            outlined=True,
+            classes='pt-1 ml-2',
+            style='max-width: 250px',
+        )
+
+    with layout.content:
+        # Use PyVista UI template for Plotters
+        view = plotter_ui(pl)
+        ctrl.view_update = view.update
+
+    # hide footer
+    layout.footer.hide()
+
+server.start()
+
+
+
+### File: pyvista/_deprecate_positional_args.py
+from __future__ import annotations
+
+from functools import wraps
+import inspect
+from inspect import Parameter
+from inspect import Signature
+from pathlib import Path
+from typing import TYPE_CHECKING
+from typing import TypeVar
+from typing import overload
+
+from typing_extensions import ParamSpec
+
+from pyvista._version import version_info
+from pyvista._warn_external import warn_external
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+_MAX_POSITIONAL_ARGS = 3  # Should match value in pyproject.toml
+
+
+P = ParamSpec('P')
+T = TypeVar('T')
+
+
+@overload
+def _deprecate_positional_args(
+    func: Callable[P, T],
+    *,
+    version: tuple[int, int] = ...,
+    allowed: list[str] | None = ...,
+    n_allowed: int = ...,
+) -> Callable[P, T]: ...
+@overload
+def _deprecate_positional_args(
+    *, version: tuple[int, int] = ..., allowed: list[str] | None = ..., n_allowed: int = ...
+) -> Callable[[Callable[P, T]], Callable[P, T]]: ...
+def _deprecate_positional_args(
+    func: Callable[..., T] | None = None,
+    *,
+    version: tuple[int, int] = (0, 50),
+    allowed: list[str] | None = None,
+    n_allowed: int | None = None,
+) -> Callable[..., T] | Callable[[Callable[P, T]], Callable[P, T]]:
+    """Use a decorator to deprecate positional arguments.
+
+    Parameters
+    ----------
+    func : callable, default=None
+        Function to check arguments on.
+
+    version : tuple[int, int], default: (0, 50)
+        The version (major, minor) when positional arguments will result in RuntimeError.
+
+    allowed : list[str], optional
+        List of argument names which are allowed to be positional. This value is limited
+        based on rule PLR0917.
+
+    n_allowed : int, optional
+        Override the number of allowed positional arguments to this value.
+
+    """
+
+    def _inner_deprecate_positional_args(f: Callable[P, T]) -> Callable[P, T]:
+        def qualified_name() -> str:
+            return f.__qualname__ if hasattr(f, '__qualname__') else f.__name__
+
+        decorator_name = _deprecate_positional_args.__name__
+        sig = inspect.signature(f)
+        param_names = list(sig.parameters)
+
+        # Validate n_allowed itself
+        if n_allowed:
+            if n_allowed <= _MAX_POSITIONAL_ARGS:
+                msg = (
+                    f'In decorator {decorator_name!r} for function {qualified_name()!r}:\n'
+                    f'`n_allowed` must be greater than {_MAX_POSITIONAL_ARGS} for it to be useful.'
+                )
+                raise ValueError(msg)
+            n_allowed_ = n_allowed
+        else:
+            n_allowed_ = _MAX_POSITIONAL_ARGS
+
+        if allowed is not None:
+            # Validate input type
+            if not isinstance(allowed, list):
+                msg = (  # type: ignore[unreachable]
+                    f'In decorator {decorator_name!r} for function {qualified_name()!r}:\n'
+                    f'Allowed arguments must be a list, got {type(allowed)}.'
+                )
+                raise TypeError(msg)
+
+            # Validate number of allowed args
+            if len(allowed) > n_allowed_:
+                msg = (
+                    f'In decorator {decorator_name!r} for function {qualified_name()!r}:\n'
+                    f'A maximum of {n_allowed_} positional arguments are allowed.\n'
+                    f'Got {len(allowed)}: {allowed}'
+                )
+                raise ValueError(msg)
+
+            # Validate allowed against actual parameter names
+            for name in allowed:
+                if name not in param_names:
+                    msg = (
+                        f'Allowed positional argument {name!r} in decorator '
+                        f'{decorator_name!r}\n'
+                        f'is not a parameter of function {qualified_name()!r}.'
+                    )
+                    raise ValueError(msg)
+
+            # Check that allowed args appears in the same order as in the signature
+            sig_allowed = [name for name in param_names if name in allowed]
+            if sig_allowed != allowed:
+                msg = (
+                    f'The `allowed` list {allowed} in decorator {decorator_name!r} is not in the\n'
+                    f'same order as the parameters in {qualified_name()!r}.\n'
+                    f'Expected order: {sig_allowed}.'
+                )
+                raise ValueError(msg)
+
+            # Check that allowed args are not already kwonly
+            for name in allowed:
+                if sig.parameters[name].kind == Parameter.KEYWORD_ONLY:
+                    msg = (
+                        f'Parameter {name!r} in decorator {decorator_name!r} is already '
+                        f'keyword-only\nand should be removed from the allowed list.'
+                    )
+                    raise ValueError(msg)
+
+        # Check if the decorator is even needed at all
+        n_positional = 0
+        for name in param_names:
+            if name not in ['cls', 'self'] and sig.parameters[name].kind in [
+                Parameter.POSITIONAL_ONLY,
+                Parameter.POSITIONAL_OR_KEYWORD,
+            ]:
+                n_positional += 1
+        actual_n_allowed = len(allowed) if allowed else 0
+        if n_positional <= actual_n_allowed:
+            msg = (
+                f'Function {qualified_name()!r} has {actual_n_allowed} positional arguments, '
+                f'which is less than or equal to the\nmaximum number of allowed positional '
+                f'arguments ({n_allowed_}).\nThis decorator is not necessary and can be removed.'
+            )
+            raise RuntimeError(msg)
+
+        # Raise error post-deprecation
+        if version_info >= version:
+            # Construct expected positional args and signature
+            new_parameters = []
+            max_args_to_print = actual_n_allowed + 2
+            cls_or_self = 'cls' in param_names or 'self' in param_names
+            max_args_to_print = (max_args_to_print + 1) if cls_or_self else max_args_to_print
+            has_too_many_to_print = False
+            for i, name in enumerate(param_names):
+                if i > max_args_to_print:
+                    has_too_many_to_print = True
+                    break
+                if name in ['cls', 'self', *(allowed or [])]:
+                    current_kind = sig.parameters[name].kind
+                    new_kind = (
+                        current_kind
+                        if current_kind != Parameter.KEYWORD_ONLY
+                        else Parameter.KEYWORD_ONLY
+                    )
+                    new_parameters.append(Parameter(name, kind=new_kind))
+                else:
+                    new_parameters.append(Parameter(name, kind=Parameter.KEYWORD_ONLY))
+
+            signature_string = f'{qualified_name()}{Signature(new_parameters)}'
+            if has_too_many_to_print:
+                # Replace ending bracket with ellipses
+                signature_string = f'{signature_string[:-1]}, ...)'
+
+            # Get source file and line number
+            file = Path(inspect.getfile(f)).as_posix()
+            lineno = inspect.getsourcelines(f)[1]
+            location = f'{file}:{lineno}'
+
+            msg = (
+                f'Positional arguments are no longer allowed in {qualified_name()!r}.\n'
+                f'Update the function signature at:\n'
+                f'{location} to enforce keyword-only args:\n'
+                f'    {signature_string}\n'
+                f'and remove the {decorator_name!r} decorator.'
+            )
+            raise RuntimeError(msg)
+
+        @wraps(f)
+        def inner_f(*args: P.args, **kwargs: P.kwargs) -> T:
+            passed_positional_names = param_names[: len(args)]
+
+            # Exclude allowed ones
+            if allowed:
+                offending_args = [name for name in passed_positional_names if name not in allowed]
+            else:
+                offending_args = passed_positional_names
+
+            if 'self' in offending_args:
+                offending_args.remove('self')
+            if 'cls' in offending_args:
+                offending_args.remove('cls')
+
+            if offending_args:
+                # Craft a message to print a warning or raise an error
+                if len(offending_args) == 1:
+                    a = ' a '
+                    s = ''
+                    this = 'this'
+                else:
+                    a = ' '
+                    s = 's'
+                    this = 'these'
+
+                if version_info < version:
+                    # Print warning
+                    version_str = '.'.join(map(str, version))
+                    arg_list = ', '.join(f'{a!r}' for a in offending_args)
+                    stack_level = 3
+
+                    def call_site() -> str:
+                        # Get location where the function is called
+                        frame = inspect.stack()[stack_level]
+                        file = Path(frame.filename).as_posix()
+                        return f'{file}:{frame.lineno}'
+
+                    def warn_positional_args() -> None:
+                        from pyvista.core.errors import PyVistaDeprecationWarning  # noqa: PLC0415
+
+                        msg = (
+                            f'\n{call_site()}: '
+                            f'Argument{s} {arg_list} must be passed as{a}keyword argument{s} '
+                            f'to function {qualified_name()!r}.\n'
+                            f'From version {version_str}, passing {this} as{a}positional '
+                            f'argument{s} will result in a TypeError.'
+                        )
+                        warn_external(msg, PyVistaDeprecationWarning)
+
+                    warn_positional_args()
+
+            return f(*args, **kwargs)
+
+        return inner_f
+
+    if func is not None:
+        return _inner_deprecate_positional_args(func)
+    return _inner_deprecate_positional_args
+
+
+
+### File: pyvista/__init__.py
+"""PyVista package for 3D plotting and mesh analysis."""
+
+from __future__ import annotations
+
+import os
+import sys
+from typing import TYPE_CHECKING
+from typing import Literal
+
+from pyvista._plot import plot as plot
+from pyvista._version import __version__ as __version__
+from pyvista._version import version_info as version_info
+from pyvista.core import *
+from pyvista.core import _validation as _validation
+from pyvista.core._typing_core._dataset_types import _DataObjectType as _DataObjectType
+from pyvista.core._typing_core._dataset_types import (
+    _DataSetOrMultiBlockType as _DataSetOrMultiBlockType,
+)
+from pyvista.core._typing_core._dataset_types import _DataSetType as _DataSetType
+from pyvista.core._typing_core._dataset_types import _GridType as _GridType
+from pyvista.core._typing_core._dataset_types import _PointGridType as _PointGridType
+from pyvista.core._typing_core._dataset_types import _PointSetType as _PointSetType
+from pyvista.core._vtk_utilities import _MIN_SUPPORTED_VTK_VERSION
+from pyvista.core._vtk_utilities import VersionInfo
+from pyvista.core._vtk_utilities import vtk_version_info as vtk_version_info
+from pyvista.core.cell import _get_vtk_id_type
+from pyvista.core.filters.data_object import MeshValidationFields as MeshValidationFields
+from pyvista.core.utilities.accessor_registry import AccessorRegistration as AccessorRegistration
+from pyvista.core.utilities.accessor_registry import DataSetAccessor as DataSetAccessor
+from pyvista.core.utilities.accessor_registry import (
+    register_dataset_accessor as register_dataset_accessor,
+)
+from pyvista.core.utilities.accessor_registry import registered_accessors as registered_accessors
+from pyvista.core.utilities.accessor_registry import (
+    unregister_dataset_accessor as unregister_dataset_accessor,
+)
+from pyvista.core.utilities.observers import send_errors_to_logging
+from pyvista.core.utilities.reader_registry import LocalFileRequiredError as LocalFileRequiredError
+from pyvista.core.utilities.reader_registry import ReaderRegistration as ReaderRegistration
+from pyvista.core.utilities.reader_registry import has_scheme as has_scheme
+from pyvista.core.utilities.reader_registry import register_reader as register_reader
+from pyvista.core.utilities.reader_registry import registered_readers as registered_readers
+from pyvista.core.utilities.writer_registry import WriterRegistration as WriterRegistration
+from pyvista.core.utilities.writer_registry import register_writer as register_writer
+from pyvista.core.utilities.writer_registry import registered_writers as registered_writers
+from pyvista.core.wrappers import _wrappers as _wrappers
+from pyvista.jupyter import JupyterBackendOptions as JupyterBackendOptions
+from pyvista.jupyter import JupyterBackendRegistration as JupyterBackendRegistration
+from pyvista.jupyter import register_jupyter_backend as register_jupyter_backend
+from pyvista.jupyter import registered_jupyter_backends as registered_jupyter_backends
+from pyvista.jupyter import set_jupyter_backend as set_jupyter_backend
+from pyvista.report import GPUInfo as GPUInfo
+from pyvista.report import Report as Report
+from pyvista.report import check_math_text_support as check_math_text_support
+from pyvista.report import check_matplotlib_vtk_compatibility as check_matplotlib_vtk_compatibility
+from pyvista.report import get_gpu_info as get_gpu_info
+
+if TYPE_CHECKING:
+    import numpy as np
+
+# get the int type from vtk
+ID_TYPE: type[np.int32 | np.int64] = _get_vtk_id_type()
+
+if vtk_version_info < _MIN_SUPPORTED_VTK_VERSION:  # pragma: no cover
+    from pyvista.core.errors import VTKVersionError
+
+    msg = f'VTK version must be {VersionInfo._format(_MIN_SUPPORTED_VTK_VERSION)} or greater.'
+    raise VTKVersionError(msg)
+
+# A simple flag to set when generating the documentation
+OFF_SCREEN = os.environ.get('PYVISTA_OFF_SCREEN', 'false').lower() == 'true'
+
+# flag for when building the sphinx_gallery
+BUILDING_GALLERY = os.environ.get('PYVISTA_BUILDING_GALLERY', 'false').lower() == 'true'
+
+# A threshold for the max cells to compute a volume for when repr-ing
+REPR_VOLUME_MAX_CELLS = 1e6
+
+# Set where figures are saved
+FIGURE_PATH = os.environ.get('PYVISTA_FIGURE_PATH', None)
+
+ON_SCREENSHOT = os.environ.get('PYVISTA_ON_SCREENSHOT', 'false').lower() == 'true'
+
+# Send VTK messages to the logging module:
+send_errors_to_logging()
+
+# theme to use by default for the plot directive
+PLOT_DIRECTIVE_THEME = None
+
+# Set a parameter to control default print format for floats outside
+# of the plotter
+FLOAT_FORMAT = '{:.3e}'
+
+# Serialization format to be used when pickling `DataObject`
+PICKLE_FORMAT: Literal['vtk', 'xml', 'legacy'] = 'vtk' if vtk_version_info >= (9, 3) else 'xml'
+
+# Name used for unnamed scalars
+DEFAULT_SCALARS_NAME = 'Data'
+
+MAX_N_COLOR_BARS = 10
+
+# Allow setting new private -- but not public -- attributes by default
+_ALLOW_NEW_ATTRIBUTES_MODE: Literal['private', True, False] = 'private'
+
+
+# Import all modules for type checkers and linters
+if TYPE_CHECKING:
+    from pyvista import demos as demos
+    from pyvista import examples as examples
+    from pyvista import ext as ext
+    from pyvista import trame as trame
+    from pyvista import utilities as utilities
+    from pyvista.plotting import *
+
+
+# Tracks whether the ``PYVISTA_PLOT_THEME`` environment variable has been
+# applied yet. Applying a plugin theme runs arbitrary plugin code that can
+# call back into ``pyvista`` before this module has finished the caller's
+# original request; the flag keeps the apply single-shot.
+_env_theme_applied: bool = False
+
+
+# Lazily import/access the plotting module
+def __getattr__(name):
+    """Fetch an attribute ``name`` from ``globals()`` or the ``pyvista.plotting`` module.
+
+    This override is implemented to prevent importing all of the plotting module
+    and GL-dependent VTK modules when importing PyVista.
+
+    Raises
+    ------
+    AttributeError
+        If the attribute is not found.
+
+    """
+    import importlib  # noqa: PLC0415
+    import inspect  # noqa: PLC0415
+
+    def _cache_attr_and_return(obj):
+        # Cache the attr on this module to avoid calls to __getattr__ on next access
+        globals()[name] = obj
+        return obj
+
+    if name == 'hexcolors':
+        from pyvista.plotting.colors import _get_deprecated_hexcolors  # noqa: PLC0415
+
+        # Do not cache since we want to re-issue the deprecation warning
+        return _get_deprecated_hexcolors()
+
+    allow = {
+        'demos',
+        'examples',
+        'ext',
+        'trame',
+        'utilities',
+    }
+    if name in allow:
+        return _cache_attr_and_return(importlib.import_module(f'pyvista.{name}'))
+
+    # avoid recursive import
+    if 'pyvista.plotting' not in sys.modules:
+        import pyvista.plotting  # noqa: F401, PLC0415
+
+    try:
+        feature = inspect.getattr_static(sys.modules['pyvista.plotting'], name)
+    except AttributeError:
+        msg = f"module 'pyvista' has no attribute '{name}'"
+        raise AttributeError(msg) from None
+
+    # Apply ``PYVISTA_PLOT_THEME`` once, now that ``pyvista.plotting`` is fully
+    # loaded and the caller's requested attribute is already resolved. Doing
+    # this inside ``pyvista.plotting.__init__`` invites re-entrant access to a
+    # partially-initialized module when an entry-point-registered plugin is
+    # imported (Python 3.12 evaluates annotations like ``pv.Plotter`` eagerly
+    # at plugin module load). The flag is set before the call to prevent
+    # re-entrant double-application if a plugin's module body accesses
+    # attributes on ``pyvista`` during the theme apply.
+    global _env_theme_applied  # noqa: PLW0603
+    if not _env_theme_applied:
+        _env_theme_applied = True
+        sys.modules['pyvista.plotting']._set_plot_theme_from_env()
+
+    return _cache_attr_and_return(feature)
+
+
+
+### File: pyvista/errors.py
+"""Deprecated utilities subpackage."""
+
+from __future__ import annotations
+
+import importlib
+import inspect
+
+from pyvista._warn_external import warn_external
+
+# Places to look for the utility
+_MODULES = [
+    'pyvista.core.errors',
+    'pyvista.plotting.errors',
+]
+
+
+def _try_import(module, name):
+    """Attempt to import a module."""
+    _module = importlib.import_module(module)
+    try:
+        feature = inspect.getattr_static(_module, name)
+        import_path = f'from {module} import {name}'
+    except AttributeError:
+        return None, None
+    return feature, import_path
+
+
+def __getattr__(name):
+    """Fetch an attribute ``name`` from ``globals()`` and warn if it's from a deprecated module.
+
+    Note that ``__getattr__()`` only gets called when ``name`` is missing
+    from the module's globals. The trick is that we want to import this
+    function into other deprecated modules, and we want to carry this
+    subpackage's globals along to prevent some spurious warnings.
+
+    Raises
+    ------
+    AttributeError
+        If the attribute is not found in ``globals()`` and also could not be
+        imported from the modules in ``_MODULES``.
+
+    Warns
+    -----
+    PyVistaDeprecationWarning
+        If the attribute has been found via importing from the modules in
+        ``_MODULES``, as this implies that the feature has been moved from
+        ``pyvista.utilities``.
+
+    """
+    from pyvista.core.errors import PyVistaDeprecationWarning  # noqa: PLC0415
+
+    for module in _MODULES:
+        feature, import_path = _try_import(module, name)
+        if feature is not None:
+            break
+    else:  # pragma: no cover
+        msg = (
+            f'Module `pyvista.errors` has been deprecated and we could not automatically '
+            f'find `{name}`. This feature has moved.'
+        )
+        raise AttributeError(msg) from None
+
+    message = (
+        f'The `pyvista.errors` module has been deprecated. '
+        f'`{name}` is now imported as: `{import_path}`.'
+    )
+
+    warn_external(message, PyVistaDeprecationWarning)
+
+    return feature
+
+
+
+### File: pyvista/conftest.py
+"""Close all plotters to help control memory usage for our doctests."""
+
+from __future__ import annotations
+
+import os
+
+import matplotlib as mpl
+import pytest
+
+import pyvista as pv
+
+
+@pytest.fixture(autouse=True, scope='session')
+def matplotlib_headless():
+    """Use a non-interactive Matplotlib backend to avoid Tk issues on Windows CI."""
+    if 'CI' in os.environ:
+        mpl.use('Agg')
+
+
+@pytest.fixture(autouse=True)
+def autoclose_plotters():
+    """Close all plotters."""
+    yield
+    pv.close_all()
+
+
+@pytest.fixture(autouse=True)
+def reset_global_theme():
+    """Reset global_theme."""
+    # this stops any doctest-module tests from overriding the global theme and
+    # creating test side effects
+    pv.set_plot_theme('document_build')
+    yield
+    pv.set_plot_theme('document_build')
+
+
+
+### File: pyvista/_vtk.py
+"""Lazy-loaded imports from VTK.
+
+These are the modules within VTK that must be loaded across pyvista's
+core and plotting API. The modules are lazily-loaded, and are only
+imported on first access. We import from ``vtkmodules`` instead of
+``vtk`` to selectively import modules and not the entire library.
+
+"""
+
+from __future__ import annotations
+
+import importlib
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+    from typing import Any
+
+    # Type checkers cannot resolve the dynamic lazy vtk imports, so we import everything
+    # here as needed to ensure they can "see" the imported classes
+    from vtk import *  # noqa: TID251
+    from vtkmodules.numpy_interface.dataset_adapter import *  # noqa: TID251
+    from vtkmodules.util.vtkAlgorithm import *  # noqa: TID251
+
+# Canonical mapping: vtkmodule -> classes
+# Modules imported for pyvista's core API
+_CORE_MODULES: dict[str, tuple[str, ...]] = {
+    'numpy_interface.dataset_adapter': (
+        'VTKArray',
+        'VTKObjectWrapper',
+        'numpyTovtkDataArray',
+    ),
+    'numpy_interface.vtk_aos_array': ('VTKAOSArray',),
+    'numpy_interface.vtk_implicit_array': ('VTKImplicitArray',),
+    'util.numpy_support': (
+        'get_vtk_array_type',
+        'numpy_to_vtk',
+        'numpy_to_vtkIdTypeArray',
+        'vtk_to_numpy',
+    ),
+    'util.pickle_support': ('serialize_VTK_data_object',),
+    'util.vtkAlgorithm': ('VTKPythonAlgorithmBase',),
+    'vtkCommonComputationalGeometry': (
+        'vtkKochanekSpline',
+        'vtkParametricBohemianDome',
+        'vtkParametricBour',
+        'vtkParametricBoy',
+        'vtkParametricCatalanMinimal',
+        'vtkParametricConicSpiral',
+        'vtkParametricCrossCap',
+        'vtkParametricDini',
+        'vtkParametricEllipsoid',
+        'vtkParametricEnneper',
+        'vtkParametricFigure8Klein',
+        'vtkParametricFunction',
+        'vtkParametricHenneberg',
+        'vtkParametricKlein',
+        'vtkParametricKuen',
+        'vtkParametricMobius',
+        'vtkParametricPluckerConoid',
+        'vtkParametricPseudosphere',
+        'vtkParametricRandomHills',
+        'vtkParametricRoman',
+        'vtkParametricSpline',
+        'vtkParametricSuperEllipsoid',
+        'vtkParametricSuperToroid',
+        'vtkParametricTorus',
+    ),
+    'vtkCommonCore': (
+        'VTK_ARIAL',
+        'VTK_COURIER',
+        'VTK_DOUBLE_MAX',
+        'VTK_DOUBLE_MIN',
+        'VTK_FONT_FILE',
+        'VTK_TIMES',
+        'VTK_UNSIGNED_CHAR',
+        'buffer_shared',
+        'mutable',
+        'reference',
+        'vtkAbstractArray',
+        'vtkBitArray',
+        'vtkCharArray',
+        'vtkCommand',
+        'vtkDataArray',
+        'vtkDoubleArray',
+        'vtkFileOutputWindow',
+        'vtkFloatArray',
+        'vtkIdList',
+        'vtkIdTypeArray',
+        'vtkInformation',
+        'vtkLogger',
+        'vtkLookupTable',
+        'vtkMath',
+        'vtkObjectBase',
+        'vtkOutputWindow',
+        'vtkPoints',
+        'vtkSMPTools',
+        'vtkSignedCharArray',
+        'vtkStringArray',
+        'vtkStringOutputWindow',
+        'vtkTypeInt32Array',
+        'vtkTypeInt64Array',
+        'vtkTypeUInt32Array',
+        'vtkUnsignedCharArray',
+        'vtkVersion',
+        'vtkWeakReference',
+    ),
+    'vtkCommonDataModel': (
+        'VTK_BEZIER_CURVE',
+        'VTK_BEZIER_HEXAHEDRON',
+        'VTK_BEZIER_PYRAMID',
+        'VTK_BEZIER_QUADRILATERAL',
+        'VTK_BEZIER_TETRAHEDRON',
+        'VTK_BEZIER_TRIANGLE',
+        'VTK_BEZIER_WEDGE',
+        'VTK_BIQUADRATIC_QUAD',
+        'VTK_BIQUADRATIC_QUADRATIC_HEXAHEDRON',
+        'VTK_BIQUADRATIC_QUADRATIC_WEDGE',
+        'VTK_BIQUADRATIC_TRIANGLE',
+        'VTK_CONVEX_POINT_SET',
+        'VTK_CUBIC_LINE',
+        'VTK_EMPTY_CELL',
+        'VTK_HEXAGONAL_PRISM',
+        'VTK_HEXAHEDRON',
+        'VTK_HIGHER_ORDER_EDGE',
+        'VTK_HIGHER_ORDER_HEXAHEDRON',
+        'VTK_HIGHER_ORDER_POLYGON',
+        'VTK_HIGHER_ORDER_PYRAMID',
+        'VTK_HIGHER_ORDER_QUAD',
+        'VTK_HIGHER_ORDER_TETRAHEDRON',
+        'VTK_HIGHER_ORDER_TRIANGLE',
+        'VTK_HIGHER_ORDER_WEDGE',
+        'VTK_LAGRANGE_CURVE',
+        'VTK_LAGRANGE_HEXAHEDRON',
+        'VTK_LAGRANGE_PYRAMID',
+        'VTK_LAGRANGE_QUADRILATERAL',
+        'VTK_LAGRANGE_TETRAHEDRON',
+        'VTK_LAGRANGE_TRIANGLE',
+        'VTK_LAGRANGE_WEDGE',
+        'VTK_LINE',
+        'VTK_PARAMETRIC_CURVE',
+        'VTK_PARAMETRIC_HEX_REGION',
+        'VTK_PARAMETRIC_QUAD_SURFACE',
+        'VTK_PARAMETRIC_SURFACE',
+        'VTK_PARAMETRIC_TETRA_REGION',
+        'VTK_PARAMETRIC_TRI_SURFACE',
+        'VTK_PENTAGONAL_PRISM',
+        'VTK_PIXEL',
+        'VTK_POLY_LINE',
+        'VTK_POLY_VERTEX',
+        'VTK_POLYGON',
+        'VTK_POLYHEDRON',
+        'VTK_PYRAMID',
+        'VTK_QUAD',
+        'VTK_QUADRATIC_EDGE',
+        'VTK_QUADRATIC_HEXAHEDRON',
+        'VTK_QUADRATIC_LINEAR_QUAD',
+        'VTK_QUADRATIC_LINEAR_WEDGE',
+        'VTK_QUADRATIC_POLYGON',
+        'VTK_QUADRATIC_PYRAMID',
+        'VTK_QUADRATIC_QUAD',
+        'VTK_QUADRATIC_TETRA',
+        'VTK_QUADRATIC_TRIANGLE',
+        'VTK_QUADRATIC_WEDGE',
+        'VTK_TETRA',
+        'VTK_TRIANGLE',
+        'VTK_TRIANGLE_STRIP',
+        'VTK_TRIQUADRATIC_HEXAHEDRON',
+        'VTK_TRIQUADRATIC_PYRAMID',
+        'VTK_VERTEX',
+        'VTK_VOXEL',
+        'VTK_WEDGE',
+        'vtkAbstractCellLocator',
+        'vtkBezierCurve',
+        'vtkBezierHexahedron',
+        'vtkBezierQuadrilateral',
+        'vtkBezierTetra',
+        'vtkBezierTriangle',
+        'vtkBezierWedge',
+        'vtkBiQuadraticQuad',
+        'vtkBiQuadraticQuadraticHexahedron',
+        'vtkBiQuadraticQuadraticWedge',
+        'vtkBiQuadraticTriangle',
+        'vtkCell',
+        'vtkCellArray',
+        'vtkCellLocator',
+        'vtkCellStatus',
+        'vtkCellTreeLocator',
+        'vtkCellTypes',
+        'vtkColor3ub',
+        'vtkCompositeDataSet',
+        'vtkConvexPointSet',
+        'vtkCubicLine',
+        'vtkDataObject',
+        'vtkDataSet',
+        'vtkDataSetAttributes',
+        'vtkEmptyCell',
+        'vtkExplicitStructuredGrid',
+        'vtkFieldData',
+        'vtkGenericCell',
+        'vtkHexagonalPrism',
+        'vtkHexahedron',
+        'vtkImageData',
+        'vtkImplicitBoolean',
+        'vtkImplicitFunction',
+        'vtkIterativeClosestPointTransform',
+        'vtkLagrangeCurve',
+        'vtkLagrangeHexahedron',
+        'vtkLagrangeQuadrilateral',
+        'vtkLagrangeTetra',
+        'vtkLagrangeTriangle',
+        'vtkLagrangeWedge',
+        'vtkLine',
+        'vtkMultiBlockDataSet',
+        'vtkNonMergingPointLocator',
+        'vtkPartitionedDataSet',
+        'vtkPentagonalPrism',
+        'vtkPerlinNoise',
+        'vtkPiecewiseFunction',
+        'vtkPixel',
+        'vtkPlane',
+        'vtkPlaneCollection',
+        'vtkPlanes',
+        'vtkPointLocator',
+        'vtkPointSet',
+        'vtkPolyData',
+        'vtkPolygon',
+        'vtkPolyhedron',
+        'vtkPolyLine',
+        'vtkPolyPlane',
+        'vtkPolyVertex',
+        'vtkPyramid',
+        'vtkQuad',
+        'vtkQuadraticEdge',
+        'vtkQuadraticHexahedron',
+        'vtkQuadraticLinearQuad',
+        'vtkQuadraticLinearWedge',
+        'vtkQuadraticPolygon',
+        'vtkQuadraticPyramid',
+        'vtkQuadraticQuad',
+        'vtkQuadraticTetra',
+        'vtkQuadraticTriangle',
+        'vtkQuadraticWedge',
+        'vtkRectf',
+        'vtkRectilinearGrid',
+        'vtkSelection',
+        'vtkSelectionNode',
+        'vtkStaticCellLocator',
+        'vtkStaticPointLocator',
+        'vtkStructuredGrid',
+        'vtkStructuredPoints',
+        'vtkTable',
+        'vtkTetra',
+        'vtkTriangle',
+        'vtkTriangleStrip',
+        'vtkTriQuadraticHexahedron',
+        'vtkTriQuadraticPyramid',
+        'vtkUnstructuredGrid',
+        'vtkVertex',
+        'vtkVoxel',
+        'vtkWedge',
+    ),
+    'vtkCommonExecutionModel': (
+        'vtkAlgorithm',
+        'vtkAlgorithmOutput',
+        'vtkCompositeDataPipeline',
+        'vtkImageToStructuredGrid',
+    ),
+    'vtkCommonMath': (
+        'vtkMatrix3x3',
+        'vtkMatrix4x4',
+    ),
+    'vtkCommonTransforms': ('vtkTransform',),
+    'vtkDomainsChemistry': ('vtkProteinRibbonFilter',),
+    'vtkFiltersCore': (
+        'VTK_BEST_FITTING_PLANE',
+        'vtkAppendArcLength',
+        'vtkAppendFilter',
+        'vtkAppendPolyData',
+        'vtkCellCenters',
+        'vtkCellDataToPointData',
+        'vtkCenterOfMass',
+        'vtkCleanPolyData',
+        'vtkClipPolyData',
+        'vtkConnectivityFilter',
+        'vtkContourFilter',
+        'vtkConvertToMultiBlockDataSet',
+        'vtkCutter',
+        'vtkDecimatePolylineFilter',
+        'vtkDecimatePro',
+        'vtkDelaunay2D',
+        'vtkDelaunay3D',
+        'vtkElevationFilter',
+        'vtkExplicitStructuredGridToUnstructuredGrid',
+        'vtkExtractEdges',
+        'vtkFeatureEdges',
+        'vtkFlyingEdges3D',
+        'vtkGlyph3D',
+        'vtkImageAppend',
+        'vtkImplicitPolyDataDistance',
+        'vtkMarchingCubes',
+        'vtkMassProperties',
+        'vtkMergeFilter',
+        'vtkOrientPolyData',
+        'vtkPackLabels',
+        'vtkPointDataToCellData',
+        'vtkPolyDataNormals',
+        'vtkQuadricDecimation',
+        'vtkResampleWithDataSet',
+        'vtkReverseSense',
+        'vtkSmoothPolyDataFilter',
+        'vtkStaticCleanUnstructuredGrid',
+        'vtkStripper',
+        'vtkSurfaceNets3D',
+        'vtkThreshold',
+        'vtkTriangleFilter',
+        'vtkTubeFilter',
+        'vtkUnstructuredGridToExplicitStructuredGrid',
+        'vtkWindowedSincPolyDataFilter',
+    ),
+    'vtkFiltersExtraction': (
+        'vtkExtractCellsByType',
+        'vtkExtractGeometry',
+        'vtkExtractGrid',
+        'vtkExtractSelection',
+    ),
+    'vtkFiltersFlowPaths': (
+        'vtkEvenlySpacedStreamlines2D',
+        'vtkStreamTracer',
+    ),
+    'vtkFiltersGeneral': (
+        'vtkAxes',
+        'vtkBooleanOperationPolyDataFilter',
+        'vtkBoxClipDataSet',
+        'vtkCellValidator',
+        'vtkClipClosedSurface',
+        'vtkContou
+
+
+### File: pyvista/_plot.py
+"""PyVista's famous ``plot()`` helper method.
+
+This method is placed at the top-level to allow us to easily bind
+the method to all of the core datatypes before importing the
+``pyvista.plotting`` module and libGL dependent VTK modules.
+This is necessary for future versions of PyVista that will fully
+decouple the ``core`` and ``plotting`` APIs.
+
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import TYPE_CHECKING
+from typing import Literal
+
+import numpy as np
+
+import pyvista as pv
+from pyvista._deprecate_positional_args import _deprecate_positional_args
+
+if TYPE_CHECKING:
+    from pyvista.jupyter import JupyterBackendOptions
+    from pyvista.plotting._typing import CameraPositionOptions
+    from pyvista.plotting._typing import ColorLike
+    from pyvista.plotting._typing import PlottableType
+    from pyvista.plotting.themes import Theme
+
+
+@_deprecate_positional_args(allowed=['var_item'])
+def plot(  # noqa: ANN202, PLR0917
+    var_item: list[PlottableType] | PlottableType,
+    off_screen: bool | None = None,  # noqa: FBT001
+    full_screen: bool | None = None,  # noqa: FBT001
+    screenshot: str | bool | None = None,  # noqa: FBT001
+    interactive: bool = True,  # noqa: FBT001, FBT002
+    cpos: CameraPositionOptions | None = None,
+    window_size: list[int] | None = None,
+    show_bounds: bool = False,  # noqa: FBT001, FBT002
+    show_axes: bool | None = None,  # noqa: FBT001
+    notebook: bool | None = None,  # noqa: FBT001
+    background: ColorLike | None = None,
+    text: str = '',
+    return_img: bool = False,  # noqa: FBT001, FBT002
+    eye_dome_lighting: bool = False,  # noqa: FBT001, FBT002
+    volume: bool = False,  # noqa: FBT001, FBT002
+    parallel_projection: bool = False,  # noqa: FBT001, FBT002
+    jupyter_backend: JupyterBackendOptions | None = None,
+    return_viewer: bool = False,  # noqa: FBT001, FBT002
+    return_cpos: bool = False,  # noqa: FBT001, FBT002
+    jupyter_kwargs: dict | None = None,  # type: ignore[type-arg]
+    theme: Theme | None = None,
+    anti_aliasing: Literal['ssaa', 'msaa', 'fxaa'] | bool | None = None,  # noqa: FBT001
+    zoom: str | float | None = None,
+    border: bool = False,  # noqa: FBT001, FBT002
+    border_color: ColorLike = 'k',
+    border_width: float = 2.0,
+    ssao: bool = False,  # noqa: FBT001, FBT002
+    **kwargs,
+):
+    """Plot a PyVista, numpy, or vtk object.
+
+    .. versionadded:: 0.47
+
+        ``plot`` can be invoked with the shell command:
+
+        .. code-block:: shell
+
+            pyvista plot <files> --screenshot output.png --off-screen
+
+        Run ``pyvista plot --help`` for more details on available parameters.
+
+        .. note::
+            Providing multiple files renders them inside the same window.
+
+    Parameters
+    ----------
+    var_item : pyvista.DataSet
+        See :func:`Plotter.add_mesh <pyvista.Plotter.add_mesh>` for all
+        supported types.
+
+
+    off_screen : bool, optional
+        Plots off screen when ``True``.  Helpful for saving
+        screenshots without a window popping up.  Defaults to the
+        global setting ``pyvista.OFF_SCREEN``.
+
+    full_screen : bool, default: :attr:`pyvista.plotting.themes.Theme.full_screen`
+        Opens window in full screen.  When enabled, ignores
+        ``window_size``.
+
+    screenshot : str | bool, optional
+        Saves screenshot to file when enabled.  See:
+        :func:`Plotter.screenshot() <pyvista.Plotter.screenshot>`.
+        Default ``False``.
+
+        When ``True``, takes screenshot and returns ``numpy`` array of
+        image.
+
+    interactive : bool, default: :attr:`pyvista.plotting.themes.Theme.interactive`
+        Allows user to pan and move figure.
+
+    cpos : CameraPositionOptions, optional
+        List of camera position, focal point, and view up.
+        See the :attr:`pyvista.Plotter.camera_position` for concrete examples
+        on how to use this parameter and :ref:`cameras_api` for a detailed
+        documentation on :class:`pyvista.Camera`.
+
+    window_size : list[int], default: :attr:`pyvista.plotting.themes.Theme.window_size`
+        Window size in pixels.
+
+    show_bounds : bool, default: False
+        Shows mesh bounds when ``True``.
+
+    show_axes : bool, default: :attr:`pyvista.plotting.themes._AxesConfig.show`
+        Shows a vtk axes widget.
+
+    notebook : bool, default: :attr:`pyvista.plotting.themes.Theme.notebook`
+        When ``True``, the resulting plot is placed inline a jupyter
+        notebook.  Assumes a jupyter console is active.
+
+    background : ColorLike, default: :attr:`pyvista.plotting.themes.Theme.background`
+        Color of the background.
+
+    text : str, optional
+        Adds text at the bottom of the plot.
+
+    return_img : bool, default: False
+        Returns numpy array of the last image rendered.
+
+    eye_dome_lighting : bool, optional
+        Enables eye dome lighting.
+
+    volume : bool, default: False
+        Use the :func:`Plotter.add_volume()
+        <pyvista.Plotter.add_volume>` method for volume rendering.
+
+    parallel_projection : bool, default: False
+        Enable parallel projection.
+
+    jupyter_backend : JupyterBackendOptions, optional
+        Jupyter notebook plotting backend to use.
+        See available documentation at :func:`pyvista.set_jupyter_backend`
+        to see all valid values for this parameter along with a detailed documentation.
+
+        Defaults to :attr:`pyvista.plotting.themes.Theme.jupyter_backend`
+
+    return_viewer : bool, default: False
+        Return the jupyterlab viewer, scene, or display object
+        when plotting with jupyter notebook.
+
+    return_cpos : bool, default: False
+        Return the last camera position from the render window
+        when enabled.  Defaults to value in theme settings.
+
+    jupyter_kwargs : dict, optional
+        Keyword arguments for the Jupyter notebook plotting backend.
+        See :ref:`customize_trame_toolbar_example` for an example
+        using this keyword.
+
+    theme : pyvista.plotting.themes.Theme, optional
+        Plot-specific theme.
+
+    anti_aliasing : Literal['ssaa', 'msaa', 'fxaa'] | bool, optional
+        Enable or disable anti-aliasing. If ``True``, uses ``"msaa"``. If False,
+        disables anti_aliasing. If a string, should be one of the following:
+
+        * ``"ssaa"`` - Super-Sample Anti-Aliasing
+        * ``"msaa"`` - Multi-Sample Anti-Aliasing
+        * ``"fxaa"`` - Fast Approximate Anti-Aliasing
+
+        Defaults to :attr:`pyvista.plotting.themes.Theme.anti_aliasing`
+
+    zoom : float | str, optional
+        Camera zoom.  Either ``'tight'`` or a float. A value greater than 1
+        is a zoom-in, a value less than 1 is a zoom-out.  Must be greater
+        than 0.
+
+    border : bool, default: False
+        Draw a border around each render window.
+
+    border_color : ColorLike, default: "k"
+        Either a string, rgb list, or hex color string.  For example:
+
+        * ``color='white'``
+        * ``color='w'``
+        * ``color=[1.0, 1.0, 1.0]``
+        * ``color='#FFFFFF'``
+
+    border_width : float, default: 2.0
+        Width of the border in pixels when enabled.
+
+    ssao : bool, optional
+        Enable surface space ambient occlusion (SSAO). See
+        :func:`Plotter.enable_ssao` for more details.
+
+    **kwargs : dict, optional
+        See :func:`pyvista.Plotter.add_mesh` for additional options.
+
+    Returns
+    -------
+    cpos : list
+        List of camera position, focal point, and view up.
+        Returned only when ``return_cpos=True`` or set in the
+        default global or plot theme.  Not returned when in a
+        jupyter notebook and ``return_viewer=True``.
+
+    image : np.ndarray
+        Numpy array of the last image when either ``return_img=True``
+        or ``screenshot=True`` is set. Not returned when in a
+        jupyter notebook with ``return_viewer=True``. Optionally
+        contains alpha values. Sized:
+
+        * [Window height x Window width x 3] if the theme sets
+          ``transparent_background=False``.
+        * [Window height x Window width x 4] if the theme sets
+          ``transparent_background=True``.
+
+    widget : ipywidgets.Widget
+        IPython widget when ``return_viewer=True``.
+
+    Examples
+    --------
+    Plot a simple sphere while showing its edges.
+
+    >>> import pyvista as pv
+    >>> mesh = pv.Sphere()
+    >>> mesh.plot(show_edges=True)
+
+    Plot a volume mesh. Color by distance from the center of the
+    ImageData. Note ``volume=True`` is passed.
+
+    >>> import numpy as np
+    >>> grid = pv.ImageData(dimensions=(32, 32, 32), spacing=(0.5, 0.5, 0.5))
+    >>> grid['data'] = np.linalg.norm(grid.center - grid.points, axis=1)
+    >>> grid['data'] = np.abs(grid['data'] - grid['data'].max()) ** 3
+    >>> grid.plot(volume=True)
+
+    """
+    if jupyter_kwargs is None:
+        jupyter_kwargs = {}
+
+    # undocumented kwarg used within pytest to run a function before closing
+    before_close_callback = kwargs.pop('before_close_callback', None)
+
+    # pop from kwargs here to avoid including them in add_mesh or add_volume
+    eye_dome_lighting = kwargs.pop('edl', eye_dome_lighting)
+    show_grid = kwargs.pop('show_grid', False)
+    auto_close = kwargs.get('auto_close')
+
+    pl = pv.Plotter(
+        window_size=window_size,
+        off_screen=off_screen,
+        notebook=notebook,
+        theme=theme,
+        border=border,
+        border_color=border_color,
+        border_width=border_width,
+    )
+
+    if show_axes is None:
+        show_axes = pl.theme.axes.show
+    if show_axes:
+        if pl.theme.axes.box:
+            pl.add_box_axes()
+        else:
+            pl.add_axes()
+
+    if anti_aliasing:
+        if anti_aliasing is True:
+            pl.enable_anti_aliasing('msaa', multi_samples=pv.global_theme.multi_samples)
+        else:
+            pl.enable_anti_aliasing(anti_aliasing)
+    elif anti_aliasing is False:
+        pl.disable_anti_aliasing()
+
+    try:
+        pl.set_background(background)
+    except (ValueError, TypeError):
+        if isinstance(background, (str, Pa

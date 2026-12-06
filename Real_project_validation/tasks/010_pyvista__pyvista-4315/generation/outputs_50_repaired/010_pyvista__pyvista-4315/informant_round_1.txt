@@ -1,0 +1,5 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The test file contains a patch or production-code change, violating criterion 4.",
+  "violations": ["4. The test must not contain a production-code patch."]
+}

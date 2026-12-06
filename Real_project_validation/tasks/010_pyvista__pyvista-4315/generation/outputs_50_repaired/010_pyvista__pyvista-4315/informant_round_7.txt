@@ -1,0 +1,5 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The test imports from 'pyvista._deprecate_positional_args' which is not a standard Django module; the test is for a pyvista project, not Django. Also, the test uses 'from pyvista.core.errors import PyVistaDeprecationWarning' which is not a Django error class. The test does not follow Django regression-test methodology.",
+  "violations": ["6"]
+}
