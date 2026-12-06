@@ -1,0 +1,9 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The test file fails to import due to an AttributeError in seaborn's cm.py (matplotlib compatibility issue), not due to the test logic itself. The test code is syntactically correct and aligns with the issue, but the execution environment is broken. Additionally, the test uses a class-based structure without inheriting from unittest.TestCase or using pytest fixtures, which is inconsistent with Django regression-test methodology (which expects pytest-style or unittest-style tests). The test also imports from seaborn._oldcore, which is a private module, violating the rule against testing private implementation details unless explicitly required.",
+  "violations": [
+    "The test must be consistent with Django regression-test methodology.",
+    "The test must not require fixed code.",
+    "The test must be executable Python syntax."
+  ]
+}

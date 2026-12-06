@@ -1,0 +1,8 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The test imports seaborn directly and uses sns.load_dataset, which is acceptable, but the test class name and method names do not follow Django's test discovery naming conventions (must start with 'test'). Additionally, the test uses plt.close('all') which is not typical in Django regression tests; they rely on the testing framework's cleanup. The test also does not match the exact test_patch provided (which uses categorical_order and checks specific assertions).",
+  "violations": [
+    "6. The test must be consistent with Django regression-test methodology.",
+    "7. The test must be executable Python syntax."
+  ]
+}

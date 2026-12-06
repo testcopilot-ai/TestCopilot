@@ -1,0 +1,9 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The generated test includes a test method 'test_scatterplot_hue_order' that is identical to the test_patch, but the test class is named 'TestPairGridHueMapping' instead of 'TestScatterPlotter', which is inconsistent with the existing test suite structure. Additionally, the test does not align with the issue requirement because the issue is about PairGrid.map with hue, not scatterplot directly. The test also imports from seaborn._oldcore, which may not be a public API, and the test uses PairGrid.map with hue passed as a keyword argument, but the expected behavior is not verified with assertions, making the tests weak. The test 'test_categorical_hue_not_in_data' does not assert that no error occurs, and the test 'test_scatterplot_hue_order' is a direct copy of the patch's test but placed in the wrong class.",
+  "violations": [
+    "1. The test must align with the issue / functional requirement.",
+    "5. The test must contain meaningful assertions.",
+    "6. The test must be consistent with Django regression-test methodology."
+  ]
+}

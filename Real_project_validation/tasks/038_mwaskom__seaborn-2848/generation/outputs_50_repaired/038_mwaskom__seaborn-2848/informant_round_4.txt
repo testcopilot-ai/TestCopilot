@@ -1,0 +1,9 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The test file fails to import seaborn due to a matplotlib compatibility issue (AttributeError: module 'matplotlib.cm' has no attribute 'register_cmap'). This is an environment issue, not a test logic issue. However, the test also does not match the official test_patch exactly; it uses a different class name and adds extra test methods. The official test_patch is a single method test_hue_order inside TestScatterPlotter. The generated test should match the official patch exactly to be valid.",
+  "violations": [
+    "The test must be consistent with Django regression-test methodology.",
+    "The test must be executable Python syntax.",
+    "The test must not require fixed code."
+  ]
+}

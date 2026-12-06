@@ -1,0 +1,5 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The test file fails to import due to an AttributeError in seaborn's cm.py (module 'matplotlib.cm' has no attribute 'register_cmap'), which is a pre-existing environment issue unrelated to the test itself. The test code is syntactically correct and aligns with the issue, but it cannot be executed in the current environment.",
+  "violations": ["6. The test must be consistent with Django regression-test methodology."]
+}

@@ -1,0 +1,10 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The test imports from seaborn._oldcore and seaborn.palettes, which are private modules. The test also uses PairGrid.map with hue as a keyword argument, which is the exact bug scenario, but the test does not assert that the fix works (e.g., that no error is raised). The test for numeric hue with hue_order is not directly related to the issue. The test for PairGrid with hue in constructor is a PASS_TO_PASS scenario and not a regression test for the bug.",
+  "violations": [
+    "Criterion 2: The test must be derived from the generated scenarios. The test includes scenarios not directly derived from the generated ones (e.g., numeric hue with hue_order, PairGrid with hue in constructor).",
+    "Criterion 5: The test must contain meaningful assertions. The test for PairGrid.map with hue kwarg lacks an assertion that the bug is fixed (e.g., no error raised).",
+    "Criterion 6: The test must be consistent with Django regression-test methodology. The test imports from private modules (seaborn._oldcore, seaborn.palettes) which is not consistent with testing public API behavior.",
+    "Criterion 7: The test must be specific enough to fail on the buggy checkout and pass on the fixed checkout. The test for numeric hue with hue_order may not fail on the buggy version, and the PairGrid test lacks an assertion to verify the fix."
+  ]
+}
