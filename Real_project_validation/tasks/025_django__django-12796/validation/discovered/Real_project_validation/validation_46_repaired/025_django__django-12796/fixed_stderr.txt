@@ -1,0 +1,9 @@
+Creating test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+test_makemigrations_inconsistent_history_db_failure (testcopilot_generated.test_generated.MakeMigrationsConsistencyCheckFailureTests)
+Running makemigrations when the database connection raises an ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.024s
+
+OK
+Destroying test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...

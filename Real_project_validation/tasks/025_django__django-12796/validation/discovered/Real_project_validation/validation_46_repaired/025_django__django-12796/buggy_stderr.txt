@@ -1,0 +1,32 @@
+Creating test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+test_makemigrations_inconsistent_history_db_failure (testcopilot_generated.test_generated.MakeMigrationsConsistencyCheckFailureTests)
+Running makemigrations when the database connection raises an ... ERROR
+
+======================================================================
+ERROR: test_makemigrations_inconsistent_history_db_failure (testcopilot_generated.test_generated.MakeMigrationsConsistencyCheckFailureTests)
+Running makemigrations when the database connection raises an
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "[LOCAL_PATH_OMITTED]", line 25, in test_makemigrations_inconsistent_history_db_failure
+    call_command('makemigrations', verbosity=0)
+  File "[LOCAL_PATH_OMITTED]", line 168, in call_command
+    return command.execute(*args, **defaults)
+  File "[LOCAL_PATH_OMITTED]", line 371, in execute
+    output = self.handle(*args, **options)
+  File "[LOCAL_PATH_OMITTED]", line 85, in wrapped
+    res = handle_func(*args, **kwargs)
+  File "[LOCAL_PATH_OMITTED]", line 101, in handle
+    loader.check_consistent_history(connection)
+  File "[LOCAL_PATH_OMITTED]", line 1114, in __call__
+    return self._mock_call(*args, **kwargs)
+  File "[LOCAL_PATH_OMITTED]", line 1118, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+  File "[LOCAL_PATH_OMITTED]", line 1173, in _execute_mock_call
+    raise effect
+django.db.utils.OperationalError: could not connect to server
+
+----------------------------------------------------------------------
+Ran 1 test in 0.013s
+
+FAILED (errors=1)
+Destroying test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...

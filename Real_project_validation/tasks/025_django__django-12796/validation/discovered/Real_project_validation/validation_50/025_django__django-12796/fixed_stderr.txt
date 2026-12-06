@@ -1,0 +1,40 @@
+Creating test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+test_makemigrations_inconsistent_history_db_failure (testcopilot_generated.test_generated.MakeMigrationsConsistencyCheckFailureTests)
+Running makemigrations when the database connection raises an ... ERROR
+test_makemigrations_inconsistent_history_db_failure_no_changes (testcopilot_generated.test_generated.MakeMigrationsConsistencyCheckFailureTests)
+Running makemigrations when the database connection raises an ... ERROR
+test_makemigrations_inconsistent_history_db_failure_with_check (testcopilot_generated.test_generated.MakeMigrationsConsistencyCheckFailureTests)
+Running makemigrations with --check when the database connection ... ERROR
+
+======================================================================
+ERROR: test_makemigrations_inconsistent_history_db_failure (testcopilot_generated.test_generated.MakeMigrationsConsistencyCheckFailureTests)
+Running makemigrations when the database connection raises an
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "[LOCAL_PATH_OMITTED]", line 24, in test_makemigrations_inconsistent_history_db_failure
+    with self.temporary_migration_module():
+AttributeError: 'MakeMigrationsConsistencyCheckFailureTests' object has no attribute 'temporary_migration_module'
+
+======================================================================
+ERROR: test_makemigrations_inconsistent_history_db_failure_no_changes (testcopilot_generated.test_generated.MakeMigrationsConsistencyCheckFailureTests)
+Running makemigrations when the database connection raises an
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "[LOCAL_PATH_OMITTED]", line 42, in test_makemigrations_inconsistent_history_db_failure_no_changes
+    with self.temporary_migration_module():
+AttributeError: 'MakeMigrationsConsistencyCheckFailureTests' object has no attribute 'temporary_migration_module'
+
+======================================================================
+ERROR: test_makemigrations_inconsistent_history_db_failure_with_check (testcopilot_generated.test_generated.MakeMigrationsConsistencyCheckFailureTests)
+Running makemigrations with --check when the database connection
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "[LOCAL_PATH_OMITTED]", line 60, in test_makemigrations_inconsistent_history_db_failure_with_check
+    with self.temporary_migration_module():
+AttributeError: 'MakeMigrationsConsistencyCheckFailureTests' object has no attribute 'temporary_migration_module'
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.003s
+
+FAILED (errors=3)
+Destroying test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
