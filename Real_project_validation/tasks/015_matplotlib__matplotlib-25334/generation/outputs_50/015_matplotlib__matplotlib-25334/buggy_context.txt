@@ -1,0 +1,890 @@
+### File: .circleci/fetch_doc_logs.py
+"""
+Download artifacts from CircleCI for a documentation build.
+
+This is run by the :file:`.github/workflows/circleci.yml` workflow in order to
+get the warning/deprecation logs that will be posted on commits as checks. Logs
+are downloaded from the :file:`docs/logs` artifact path and placed in the
+:file:`logs` directory.
+
+Additionally, the artifact count for a build is produced as a workflow output,
+by appending to the file specified by :env:`GITHUB_OUTPUT`.
+
+If there are no logs, an "ERROR" message is printed, but this is not fatal, as
+the initial 'status' workflow runs when the build has first started, and there
+are naturally no artifacts at that point.
+
+This script should be run by passing the CircleCI build URL as its first
+argument. In the GitHub Actions workflow, this URL comes from
+``github.event.target_url``.
+"""
+import json
+import os
+from pathlib import Path
+import sys
+from urllib.parse import urlparse
+from urllib.request import URLError, urlopen
+
+
+if len(sys.argv) != 2:
+    print('USAGE: fetch_doc_results.py CircleCI-build-url')
+    sys.exit(1)
+
+target_url = urlparse(sys.argv[1])
+*_, organization, repository, build_id = target_url.path.split('/')
+print(f'Fetching artifacts from {organization}/{repository} for {build_id}')
+
+artifact_url = (
+    f'https://circleci.com/api/v2/project/gh/'
+    f'{organization}/{repository}/{build_id}/artifacts'
+)
+print(artifact_url)
+try:
+    with urlopen(artifact_url) as response:
+        artifacts = json.load(response)
+except URLError:
+    artifacts = {'items': []}
+artifact_count = len(artifacts['items'])
+print(f'Found {artifact_count} artifacts')
+
+with open(os.environ['GITHUB_OUTPUT'], 'w+') as fd:
+    fd.write(f'count={artifact_count}\n')
+
+logs = Path('logs')
+logs.mkdir(exist_ok=True)
+
+found = False
+for item in artifacts['items']:
+    path = item['path']
+    if path.startswith('doc/logs/'):
+        path = Path(path).name
+        print(f'Downloading {path} from {item["url"]}')
+        with urlopen(item['url']) as response:
+            (logs / path).write_bytes(response.read())
+        found = True
+
+if not found:
+    print('ERROR: Did not find any artifact logs!')
+
+
+
+### File: ci/check_wheel_licenses.py
+#!/usr/bin/env python3
+
+"""
+Check that all specified .whl files have the correct LICENSE files included.
+
+To run:
+    $ python3 -m build --wheel
+    $ ./ci/check_wheel_licenses.py dist/*.whl
+"""
+
+from pathlib import Path
+import sys
+import zipfile
+
+
+if len(sys.argv) <= 1:
+    sys.exit('At least one wheel must be specified in command-line arguments.')
+
+project_dir = Path(__file__).parent.resolve().parent
+license_dir = project_dir / 'LICENSE'
+
+license_file_names = {path.name for path in sorted(license_dir.glob('*'))}
+for wheel in sys.argv[1:]:
+    print(f'Checking LICENSE files in: {wheel}')
+    with zipfile.ZipFile(wheel) as f:
+        wheel_license_file_names = {Path(path).name
+                                    for path in sorted(f.namelist())
+                                    if '.dist-info/LICENSE' in path}
+        if not (len(wheel_license_file_names) and
+                wheel_license_file_names.issuperset(license_file_names)):
+            sys.exit(f'LICENSE file(s) missing:\n'
+                     f'{wheel_license_file_names} !=\n'
+                     f'{license_file_names}')
+
+
+
+### File: ci/export_sdist_name.py
+#!/usr/bin/env python3
+
+"""
+Determine the name of the sdist and export to GitHub output named SDIST_NAME.
+
+To run:
+    $ python3 -m build --sdist
+    $ ./ci/determine_sdist_name.py
+"""
+import os
+from pathlib import Path
+import sys
+
+
+paths = [p.name for p in Path("dist").glob("*.tar.gz")]
+if len(paths) != 1:
+    sys.exit(f"Only a single sdist is supported, but found: {paths}")
+
+print(paths[0])
+with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+    f.write(f"SDIST_NAME={paths[0]}\n")
+
+
+
+### File: ci/check_version_number.py
+#!/usr/bin/env python3
+
+"""
+Check that the version number of the install Matplotlib does not start with 0
+
+To run:
+    $ python3 -m build .
+    $ pip install dist/matplotlib*.tar.gz for sdist
+    $ pip install dist/matplotlib*.whl for wheel
+    $ ./ci/check_version_number.py
+"""
+import sys
+
+import matplotlib
+
+
+print(f"Version {matplotlib.__version__} installed")
+if matplotlib.__version__[0] == "0":
+    sys.exit("Version incorrectly starts with 0")
+
+
+
+### File: ci/schemas/vendor_schemas.py
+#!/usr/bin/env python3
+"""
+Download YAML Schemas for linting and validation.
+
+Since pre-commit CI doesn't have Internet access, we need to bundle these files
+in the repo.
+"""
+
+import os
+import pathlib
+import urllib.request
+
+
+HERE = pathlib.Path(__file__).parent
+SCHEMAS = [
+    'https://json.schemastore.org/appveyor.json',
+    'https://json.schemastore.org/circleciconfig.json',
+    'https://json.schemastore.org/github-funding.json',
+    'https://json.schemastore.org/github-issue-config.json',
+    'https://json.schemastore.org/github-issue-forms.json',
+    'https://json.schemastore.org/codecov.json',
+    'https://json.schemastore.org/pull-request-labeler-5.json',
+    'https://github.com/microsoft/vscode-python/raw/'
+        'main/schemas/conda-environment.json',
+]
+
+
+def print_progress(block_count, block_size, total_size):
+    size = block_count * block_size
+    if total_size != -1:
+        size = min(size, total_size)
+        width = 50
+        percent = size / total_size * 100
+        filled = int(percent // (100 // width))
+        percent_str = '\N{Full Block}' * filled + '\N{Light Shade}' * (width - filled)
+    print(f'{percent_str} {size:6d} / {total_size:6d}', end='\r')
+
+
+# First clean up existing files.
+for json in HERE.glob('*.json'):
+    os.remove(json)
+
+for schema in SCHEMAS:
+    path = HERE / schema.rsplit('/', 1)[-1]
+    print(f'Downloading {schema} to {path}')
+    urllib.request.urlretrieve(schema, filename=path, reporthook=print_progress)
+    print()
+    # This seems weird, but it normalizes line endings to the current platform,
+    # so that Git doesn't complain about it.
+    path.write_text(path.read_text())
+
+
+
+### File: tools/autoclose_prs.py
+"""Close PRs labeled with 'status: autoclose candidate' more than 14 days ago.
+
+Called from .github/workflows/autoclose_schedule.yml.
+
+Based on the scikit-learn script at https://github.com/scikit-learn/scikit-learn/blob/main/build_tools/github/autoclose_prs.py
+"""
+
+import os
+from datetime import datetime, timezone
+
+from github import Github
+
+CUTOFF_DAYS = 14
+
+
+def get_labeled_last_time(pr, label):
+    labeled_time = None
+    for event in pr.get_events():
+        if event.event == "labeled" and event.label.name == label:
+            labeled_time = event.created_at
+
+    return labeled_time
+
+
+gh_repo = "matplotlib/matplotlib"
+github_token = os.getenv("GITHUB_TOKEN")
+
+gh = Github(github_token)
+repo = gh.get_repo(gh_repo)
+
+
+now = datetime.now(timezone.utc)
+label = "status: autoclose candidate"
+prs = [
+    each
+    for each in repo.get_issues(labels=[label])
+    if each.pull_request is not None
+    and (now - get_labeled_last_time(each, label)).days > CUTOFF_DAYS
+]
+pr_numbers = [pr.number for pr in prs]
+print(f"Found {len(prs)} PRs to autoclose: {pr_numbers}")
+
+message = (
+    "Thank you for your interest in contributing to Matplotlib, but we cannot "
+    "accept your contribution as this pull request does not meet our development "
+    "standards.\n\n"
+    "Following our review policy, we are closing this PR after allowing two "
+    "weeks time for improvements.\n\n"
+    "Thank you for your understanding. If you think your PR has been closed "
+    "by mistake, please comment below."
+)
+
+for pr in prs:
+    print(f"Closing PR #{pr.number} with comment")
+    pr.create_comment(message)
+    pr.edit(state="closed")
+
+
+
+### File: tools/cache_zenodo_svg.py
+import urllib.request
+from io import BytesIO
+import os
+from pathlib import Path
+
+
+def download_or_cache(url, version):
+    """
+    Get bytes from the given url or local cache.
+
+    Parameters
+    ----------
+    url : str
+        The url to download.
+    sha : str
+        The sha256 of the file.
+
+    Returns
+    -------
+    BytesIO
+        The file loaded into memory.
+    """
+    cache_dir = _get_xdg_cache_dir()
+
+    if cache_dir is not None:  # Try to read from cache.
+        try:
+            data = (cache_dir / version).read_bytes()
+        except OSError:
+            pass
+        else:
+            return BytesIO(data)
+
+    with urllib.request.urlopen(
+        urllib.request.Request(url, headers={"User-Agent": ""})
+    ) as req:
+        data = req.read()
+
+    if cache_dir is not None:  # Try to cache the downloaded file.
+        try:
+            cache_dir.mkdir(parents=True, exist_ok=True)
+            with open(cache_dir / version, "xb") as fout:
+                fout.write(data)
+        except OSError:
+            pass
+
+    return BytesIO(data)
+
+
+def _get_xdg_cache_dir():
+    """
+    Return the XDG cache directory.
+
+    See
+    https://specifications.freedesktop.org/basedir-spec/basedir-spec-latest.html
+    """
+    cache_dir = os.environ.get("XDG_CACHE_HOME")
+    if not cache_dir:
+        cache_dir = os.path.expanduser("~/.cache")
+        if cache_dir.startswith("~/"):  # Expansion failed.
+            return None
+    return Path(cache_dir, "matplotlib")
+
+
+if __name__ == "__main__":
+    data = {
+        "v3.11.0": "20654446",
+        "v3.10.9": "19716234",
+        "v3.10.8": "17595503",
+        "v3.10.7": "17298696",
+        "v3.10.6": "16999430",
+        "v3.10.5": "16644850",
+        "v3.10.3": "15375714",
+        "v3.10.1": "14940554",
+        "v3.10.0": "14464227",
+        "v3.9.4": "14436121",
+        "v3.9.3": "14249941",
+        "v3.9.2": "13308876",
+        "v3.9.1": "12652732",
+        "v3.9.0": "11201097",
+        "v3.8.4": "10916799",
+        "v3.8.3": "10661079",
+        "v3.8.2": "10150955",
+        "v3.8.1": "10059757",
+        "v3.8.0": "8347255",
+        "v3.7.3": "8336761",
+        "v3.7.2": "8118151",
+        "v3.7.1": "7697899",
+        "v3.7.0": "7637593",
+        "v3.6.3": "7527665",
+        "v3.6.2": "7275322",
+        "v3.6.1": "7162185",
+        "v3.6.0": "7084615",
+        "v3.5.3": "6982547",
+        "v3.5.2": "6513224",
+        "v3.5.1": "5773480",
+        "v3.5.0": "5706396",
+        "v3.4.3": "5194481",
+        "v3.4.2": "4743323",
+        "v3.4.1": "4649959",
+        "v3.4.0": "4638398",
+        "v3.3.4": "4475376",
+        "v3.3.3": "4268928",
+        "v3.3.2": "4030140",
+        "v3.3.1": "3984190",
+        "v3.3.0": "3948793",
+        "v3.2.2": "3898017",
+        "v3.2.1": "3714460",
+        "v3.2.0": "3695547",
+        "v3.1.3": "3633844",
+        "v3.1.2": "3563226",
+        "v3.1.1": "3264781",
+        "v3.1.0": "2893252",
+        "v3.0.3": "2577644",
+        "v3.0.2": "1482099",
+        "v3.0.1": "1482098",
+        "v2.2.5": "3633833",
+        "v3.0.0": "1420605",
+        "v2.2.4": "2669103",
+        "v2.2.3": "1343133",
+        "v2.2.2": "1202077",
+        "v2.2.1": "1202050",
+        "v2.2.0": "1189358",
+        "v2.1.2": "1154287",
+        "v2.1.1": "1098480",
+        "v2.1.0": "1004650",
+        "v2.0.2": "573577",
+        "v2.0.1": "570311",
+        "v2.0.0": "248351",
+        "v1.5.3": "61948",
+        "v1.5.2": "56926",
+        "v1.5.1": "44579",
+        "v1.5.0": "32914",
+        "v1.4.3": "15423",
+        "v1.4.2": "12400",
+        "v1.4.1": "12287",
+        "v1.4.0": "11451",
+    }
+    doc_dir = Path(__file__).parent.parent.absolute() / "doc"
+    target_dir = doc_dir / "_static/zenodo_cache"
+    citing = doc_dir / "project/citing.rst"
+    target_dir.mkdir(exist_ok=True, parents=True)
+    header = []
+    footer = []
+    with open(citing) as fin:
+        target = header
+        for ln in fin:
+            if target is not None:
+                target.append(ln.rstrip())
+            if ln.strip() == ".. START OF AUTOGENERATED":
+                target.extend(["", ""])
+                target = None
+            if ln.strip() == ".. END OF AUTOGENERATED":
+                target = footer
+                target.append(ln.rstrip())
+
+    with open(citing, "w") as fout:
+        fout.write("\n".join(header))
+        for version, doi in data.items():
+            svg_path = target_dir / f"{doi}.svg"
+            if not svg_path.exists():
+                url = f"https://zenodo.org/badge/doi/10.5281/zenodo.{doi}.svg"
+                payload = download_or_cache(url, f"{doi}.svg")
+                with open(svg_path, "xb") as svgout:
+                    svgout.write(payload.read())
+            fout.write(
+                f"""
+{version}
+   .. image:: ../_static/zenodo_cache/{doi}.svg
+      :target:  https://doi.org/10.5281/zenodo.{doi}"""
+            )
+        fout.write("\n\n")
+        fout.write("\n".join(footer))
+        fout.write("\n")
+
+
+
+### File: tools/github_stats.py
+#!/usr/bin/env python
+"""
+Simple tools to query github.com and gather stats about issues.
+
+To generate a report for Matplotlib 3.0.0, run:
+
+    python github_stats.py --milestone 3.0.0 --since-tag v2.0.0
+"""
+# -----------------------------------------------------------------------------
+# Imports
+# -----------------------------------------------------------------------------
+
+import sys
+
+from argparse import ArgumentParser
+from datetime import datetime, timedelta
+from subprocess import check_output
+
+from gh_api import (
+    get_paged_request, make_auth_header, get_pull_request, is_pull_request,
+    get_milestones, get_issues_list, get_authors,
+)
+# -----------------------------------------------------------------------------
+# Globals
+# -----------------------------------------------------------------------------
+
+ISO8601 = "%Y-%m-%dT%H:%M:%SZ"
+PER_PAGE = 100
+
+REPORT_TEMPLATE = """\
+.. redirect-from:: /users/github_stats
+
+.. _github-stats:
+
+{title}
+{title_underline}
+
+GitHub statistics for {since_day} (tag: {tag}) - {today}
+
+These lists are automatically generated, and may be incomplete or contain duplicates.
+
+We closed {n_issues} issues and merged {n_pulls} pull requests.
+{milestone}
+The following {nauthors} authors contributed {ncommits} commits.
+
+{unique_authors}
+{links}
+
+Previous GitHub statistics
+--------------------------
+
+.. toctree::
+    :maxdepth: 1
+    :glob:
+    :reversed:
+
+    prev_whats_new/github_stats_*"""
+MILESTONE_TEMPLATE = (
+    'The full list can be seen `on GitHub '
+    '<https://github.com/{project}/milestone/{milestone_id}?closed=1>`__\n')
+LINKS_TEMPLATE = """
+GitHub issues and pull requests:
+
+Pull Requests ({n_pulls}):
+
+{pull_request_report}
+
+Issues ({n_issues}):
+
+{issue_report}
+"""
+
+# -----------------------------------------------------------------------------
+# Functions
+# -----------------------------------------------------------------------------
+
+
+def round_hour(dt):
+    return dt.replace(minute=0, second=0, microsecond=0)
+
+
+def _parse_datetime(s):
+    """Parse dates in the format returned by the GitHub API."""
+    return datetime.strptime(s, ISO8601) if s else datetime.fromtimestamp(0)
+
+
+def issues2dict(issues):
+    """Convert a list of issues to a dict, keyed by issue number."""
+    return {i['number']: i for i in issues}
+
+
+def split_pulls(all_issues, project="matplotlib/matplotlib"):
+    """Split a list of closed issues into non-PR Issues and Pull Requests."""
+    pulls = []
+    issues = []
+    for i in all_issues:
+        if is_pull_request(i):
+            pull = get_pull_request(project, i['number'], auth=True)
+            pulls.append(pull)
+        else:
+            issues.append(i)
+    return issues, pulls
+
+
+def issues_closed_since(period=timedelta(days=365),
+                        project='matplotlib/matplotlib', pulls=False):
+    """
+    Get all issues closed since a particular point in time.
+
+    *period* can either be a datetime object, or a timedelta object. In the
+    latter case, it is used as a time before the present.
+    """
+
+    which = 'pulls' if pulls else 'issues'
+
+    if isinstance(period, timedelta):
+        since = round_hour(datetime.utcnow() - period)
+    else:
+        since = period
+    url = (
+        f'https://api.github.com/repos/{project}/{which}'
+        f'?state=closed'
+        f'&sort=updated'
+        f'&since={since.strftime(ISO8601)}'
+        f'&per_page={PER_PAGE}')
+    allclosed = get_paged_request(url, headers=make_auth_header())
+
+    filtered = (i for i in allclosed
+                if _parse_datetime(i['closed_at']) > since)
+    if pulls:
+        filtered = (i for i in filtered
+                    if _parse_datetime(i['merged_at']) > since)
+        # filter out PRs not against main (backports)
+        filtered = (i for i in filtered if i['base']['ref'] == 'main')
+    else:
+        filtered = (i for i in filtered if not is_pull_request(i))
+
+    return list(filtered)
+
+
+def sorted_by_field(issues, field='closed_at', reverse=False):
+    """Return a list of issues sorted by closing date."""
+    return sorted(issues, key=lambda i: i[field], reverse=reverse)
+
+
+def report(issues, show_urls=False):
+    """Summary report about a list of issues, printing number and title."""
+    lines = []
+    if show_urls:
+        for i in issues:
+            role = 'ghpull' if 'merged_at' in i else 'ghissue'
+            number = i['number']
+            title = i['title'].replace('`', '``').strip()
+            lines.append(f'* :{role}:`{number}`: {title}')
+    else:
+        for i in issues:
+            number = i['number']
+            title = i['title'].replace('`', '``').strip()
+            lines.append('* {number}: {title}')
+    return '\n'.join(lines)
+
+# -----------------------------------------------------------------------------
+# Main script
+# -----------------------------------------------------------------------------
+
+if __name__ == "__main__":
+    # Whether to add reST urls for all issues in printout.
+    show_urls = True
+
+    parser = ArgumentParser()
+  
+
+
+### File: tools/check_typehints.py
+#!/usr/bin/env python
+"""
+Perform AST checks to validate consistency of type hints with implementation.
+
+NOTE: in most cases ``stubtest`` (distributed as part of ``mypy``)  should be preferred
+
+This script was written before the configuration of ``stubtest`` was well understood.
+It still has some utility, particularly for checking certain deprecations or other
+decorators which modify the runtime signature where you want the type hint to match
+the python source rather than runtime signature, perhaps.
+
+The basic kinds of checks performed are:
+
+- Set of items defined by the stubs vs implementation
+  - Missing stub: MISSING_STUB = 1
+  - Missing implementation: MISSING_IMPL = 2
+- Signatures of functions/methods
+  - Positional Only Args: POS_ARGS = 4
+  - Keyword or Positional Args: ARGS = 8
+  - Variadic Positional Args: VARARG = 16
+  - Keyword Only Args: KWARGS = 32
+  - Variadic Keyword Only Args: VARKWARG = 64
+
+There are some exceptions to when these are checked:
+
+- Set checks (MISSING_STUB/MISSING_IMPL) only apply at the module level
+  - i.e. not for classes
+  - Inheritance makes the set arithmetic harder when only loading AST
+  - Attributes also make it more complicated when defined in init
+- Functions type hinted with ``overload`` are ignored for argument checking
+  - Usually this means the implementation is less strict in signature but will raise
+    if an invalid signature is used, type checking allows such errors to be caught by
+    the type checker instead of at runtime.
+- Private attribute/functions are ignored
+  - Not expecting a type hint
+  - applies to anything beginning, but not ending in ``__``
+  - If ``__all__`` is defined, also applies to anything not in ``__all__``
+- Deprecated methods are not checked for missing stub
+  - Only applies to wholesale deprecation, not deprecation of an individual arg
+  - Other kinds of deprecations (e.g. argument deletion or rename) the type hint should
+    match the current python definition line still.
+      - For renames, the new name is used
+      - For deletions/make keyword only, it is removed upon expiry
+
+Usage:
+
+Currently there is not any argument handling/etc, so all configuration is done in
+source.
+Since stubtest has almost completely superseded this script, this is unlikely to change.
+
+The categories outlined above can each be ignored, and ignoring multiple can be done
+using the bitwise or (``|``) operator, e.g. ``ARGS | VARKWARG``.
+
+This can be done globally or on a per file basis, by editing ``per_file_ignore``.
+For the latter, the key is the Pathlib Path to the affected file, and the value is the
+integer ignore.
+
+Must be run from repository root:
+
+``python tools/check_typehints.py``
+"""
+
+import ast
+import pathlib
+import sys
+
+MISSING_STUB = 1
+MISSING_IMPL = 2
+POS_ARGS = 4
+ARGS = 8
+VARARG = 16
+KWARGS = 32
+VARKWARG = 64
+
+
+def check_file(path, ignore=0):
+    stubpath = path.with_suffix(".pyi")
+    ret = 0
+    if not stubpath.exists():
+        return 0, 0
+    tree = ast.parse(path.read_text())
+    stubtree = ast.parse(stubpath.read_text())
+    return check_namespace(tree, stubtree, path, ignore)
+
+
+def check_namespace(tree, stubtree, path, ignore=0):
+    ret = 0
+    count = 0
+    tree_items = set(
+        i.name
+        for i in tree.body
+        if hasattr(i, "name") and (not i.name.startswith("_") or i.name.endswith("__"))
+    )
+    stubtree_items = set(
+        i.name
+        for i in stubtree.body
+        if hasattr(i, "name") and (not i.name.startswith("_") or i.name.endswith("__"))
+    )
+
+    for item in tree.body:
+        if isinstance(item, ast.Assign):
+            tree_items |= set(
+                i.id
+                for i in item.targets
+                if hasattr(i, "id")
+                and (not i.id.startswith("_") or i.id.endswith("__"))
+            )
+            for target in item.targets:
+                if isinstance(target, ast.Tuple):
+                    tree_items |= set(i.id for i in target.elts)
+        elif isinstance(item, ast.AnnAssign):
+            tree_items |= {item.target.id}
+    for item in stubtree.body:
+        if isinstance(item, ast.Assign):
+            stubtree_items |= set(
+                i.id
+                for i in item.targets
+                if hasattr(i, "id")
+                and (not i.id.startswith("_") or i.id.endswith("__"))
+            )
+            for target in item.targets:
+                if isinstance(target, ast.Tuple):
+                    stubtree_items |= set(i.id for i in target.elts)
+        elif isinstance(item, ast.AnnAssign):
+            stubtree_items |= {item.target.id}
+
+    try:
+        all_ = ast.literal_eval(ast.unparse(get_subtree(tree, "__all__").value))
+    except ValueError:
+        all_ = []
+
+    if all_:
+        missing = (tree_items - stubtree_items) & set(all_)
+    else:
+        missing = tree_items - stubtree_items
+
+    deprecated = set()
+    for item_name in missing:
+        item = get_subtree(tree, item_name)
+        if hasattr(item, "decorator_list"):
+            if "deprecated" i
+
+
+### File: tools/stubtest.py
+import ast
+import os
+import pathlib
+import re
+import subprocess
+import sys
+import tempfile
+
+root = pathlib.Path(__file__).parent.parent
+
+lib = root / "lib"
+mpl = lib / "matplotlib"
+
+
+class Visitor(ast.NodeVisitor):
+    def __init__(self, filepath, output, existing_allowed):
+        self.filepath = filepath
+        self.context = list(filepath.with_suffix("").relative_to(lib).parts)
+        self.output = output
+        self.existing_allowed = existing_allowed
+
+    def _is_already_allowed(self, parts):
+        # Skip outputting a path if it's already allowed before.
+        candidates = ['.'.join(parts[:s]) for s in range(1, len(parts))]
+        for allow in self.existing_allowed:
+            if any(allow.fullmatch(path) for path in candidates):
+                return True
+        return False
+
+    def visit_FunctionDef(self, node):
+        # delete_parameter adds a private sentinel value that leaks
+        # we do not want that sentinel value in the type hints but it breaks typing
+        # Does not apply to variadic arguments (args/kwargs)
+        for dec in node.decorator_list:
+            if "delete_parameter" in ast.unparse(dec):
+                deprecated_arg = dec.args[1].value
+                if (
+                    node.args.vararg is not None
+                    and node.args.vararg.arg == deprecated_arg
+                ):
+                    continue
+                if (
+                    node.args.kwarg is not None
+                    and node.args.kwarg.arg == deprecated_arg
+                ):
+                    continue
+
+                parents = []
+                if hasattr(node, "parent"):
+                    parent = node.parent
+                    while hasattr(parent, "parent") and not isinstance(
+                        parent, ast.Module
+                    ):
+                        parents.insert(0, parent.name)
+                        parent = parent.parent
+                parts = [*self.context, *parents, node.name]
+                if not self._is_already_allowed(parts):
+                    self.output.write("\\.".join(parts) + "\n")
+                break
+
+    def visit_ClassDef(self, node):
+        for dec in node.decorator_list:
+            if "define_aliases" in ast.unparse(dec):
+                parents = []
+                if hasattr(node, "parent"):
+                    parent = node.parent
+                    while hasattr(parent, "parent") and not isinstance(
+                        parent, ast.Module
+                    ):
+                        parents.insert(0, parent.name)
+                        parent = parent.parent
+                aliases = ast.literal_eval(dec.args[0])
+                # Written as a regex rather than two lines to avoid unused entries
+                # for setters on items with only a getter
+                for substitutions in aliases.values():
+                    parts = self.context + parents + [node.name]
+                    for a in substitutions:
+                        if not (self._is_already_allowed([*parts, f"get_{a}"]) and
+                                self._is_already_allowed([*parts, f"set_{a}"])):
+                            self.output.write("\\.".join([*parts, f"[gs]et_{a}\n"]))
+        for child in ast.iter_child_nodes(node):
+            self.visit(child)
+
+
+existing_allowed = []
+with (root / 'ci/mypy-stubtest-allowlist.txt').open() as f:
+    for line in f:
+        line, _, _ = line.partition('#')
+        line = line.strip()
+        if line:
+            existing_allowed.append(re.compile(line))
+
+
+with tempfile.TemporaryDirectory() as d:
+    p = pathlib.Path(d) / "allowlist.txt"
+    with p.open("wt") as f:
+        for path in mpl.glob("**/*.py"):
+            v = Visitor(path, f, existing_allowed)
+            tree = ast.parse(path.read_text())
+
+            # Assign parents to tree so they can be backtraced
+            for node in ast.walk(tree):
+                for child in ast.iter_child_nodes(node):
+                    child.parent = node
+
+            v.visit(tree)
+    proc = subprocess.run(
+        [
+            "stubtest",
+            "--mypy-config-file=pyproject.toml",
+            "--ignore-disjoint-bases",
+            "--allowlist=ci/mypy-stubtest-allowlist.txt",
+            f"--allowlist={p}",
+            "matplotlib",
+        ],
+        cwd=root,
+        env=os.environ | {"MPLBACKEND": "agg"},
+    )
+    try:
+        os.unlink(f.name)
+    except OSError:
+        pass
+
+sys.exit(proc.returncode)
+

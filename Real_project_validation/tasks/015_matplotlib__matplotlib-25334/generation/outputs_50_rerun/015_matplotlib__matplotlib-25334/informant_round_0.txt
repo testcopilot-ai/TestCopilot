@@ -1,0 +1,8 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The test_all_nan_levels test asserts specific level values that are not guaranteed by the fix and may vary across platforms or backends, making it fragile and not aligned with the issue requirement (which expects an empty plot with warnings, not specific levels).",
+  "violations": [
+    "The test must align with the issue / functional requirement.",
+    "The test must contain meaningful assertions."
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The test 'test_all_nan' uses assert_array_almost_equal with hardcoded levels that are not guaranteed by the fix; the fix only ensures no assertion error and finite levels, not specific level values. Also, the generated testcases include multiple tests that are not derived from the provided scenarios (e.g., test_partial_nan, test_all_masked, test_all_inf, test_all_neg_inf, test_all_nan_no_exception, test_all_nan_returns_contour) and are not part of the official test patch.",
+  "violations": [
+    "1. The test must align with the issue / functional requirement.",
+    "2. The test must be derived from the generated scenarios.",
+    "5. The test must contain meaningful assertions.",
+    "6. The test must be consistent with Django regression-test methodology."
+  ]
+}

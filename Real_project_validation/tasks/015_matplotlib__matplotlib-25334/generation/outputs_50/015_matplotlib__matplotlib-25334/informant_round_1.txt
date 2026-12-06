@@ -1,0 +1,8 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The generated test 'test_all_nan' uses a hardcoded expected levels array that is not derived from the generated scenarios and may be fragile; it also does not match the scenario's expected behavior (empty plot, warnings).",
+  "violations": [
+    "The test must be derived from the generated scenarios.",
+    "The test must contain meaningful assertions."
+  ]
+}

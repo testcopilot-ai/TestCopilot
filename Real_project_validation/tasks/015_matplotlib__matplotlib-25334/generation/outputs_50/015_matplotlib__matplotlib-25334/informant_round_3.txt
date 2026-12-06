@@ -1,0 +1,5 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The generated test 'test_all_nan' does not match the expected test from the test_patch; it uses different assertions (checking levels are finite and non-empty) instead of the exact expected levels array. This violates criterion 2 (must be derived from generated scenarios) and criterion 6 (consistency with Django regression-test methodology, which expects exact expected values).",
+  "violations": ["2", "6"]
+}

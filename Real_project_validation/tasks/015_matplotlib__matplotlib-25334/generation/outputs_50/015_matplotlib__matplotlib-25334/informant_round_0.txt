@@ -1,0 +1,8 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The test test_all_nan uses hardcoded expected levels that are not guaranteed by the issue requirement; the issue only expects no assertion error and an empty plot, not specific level values. This makes the test fragile and not aligned with the functional requirement.",
+  "violations": [
+    "1. The test must align with the issue / functional requirement.",
+    "5. The test must contain meaningful assertions."
+  ]
+}

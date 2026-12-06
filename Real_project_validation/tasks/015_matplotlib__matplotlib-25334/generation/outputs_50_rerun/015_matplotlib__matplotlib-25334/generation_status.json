@@ -1,0 +1,60 @@
+{
+  "python_syntax_ok": true,
+  "syntax_error": "",
+  "style_ok": true,
+  "style_error": "",
+  "suggested_location": "`lib/matplotlib/tests/test_contour.py`",
+  "informant_final_feedback": {
+    "verdict": "PASS",
+    "feedback": "The test aligns with the issue, uses public API, contains meaningful assertions, and follows Django regression-test methodology.",
+    "violations": []
+  },
+  "repair_history": [
+    {
+      "round": 0,
+      "syntax_ok": true,
+      "syntax_error": "",
+      "style_ok": true,
+      "style_error": "",
+      "informant_feedback": {
+        "verdict": "FAIL",
+        "feedback": "The test_all_nan_levels test asserts specific level values that are not guaranteed by the fix and may vary across platforms or backends, making it fragile and not aligned with the issue requirement (which expects an empty plot with warnings, not specific levels).",
+        "violations": [
+          "The test must align with the issue / functional requirement.",
+          "The test must contain meaningful assertions."
+        ]
+      }
+    },
+    {
+      "round": 1,
+      "syntax_ok": true,
+      "syntax_error": "",
+      "style_ok": true,
+      "style_error": "",
+      "informant_feedback": {
+        "verdict": "FAIL",
+        "feedback": "The test 'test_all_nan' uses assert_array_almost_equal with hardcoded levels that are not guaranteed by the fix; the fix only ensures no assertion error and finite levels, not specific level values. Also, the generated testcases include multiple tests that are not derived from the provided scenarios (e.g., test_partial_nan, test_all_masked, test_all_inf, test_all_neg_inf, test_all_nan_no_exception, test_all_nan_returns_contour) and are not part of the official test patch.",
+        "violations": [
+          "1. The test must align with the issue / functional requirement.",
+          "2. The test must be derived from the generated scenarios.",
+          "5. The test must contain meaningful assertions.",
+          "6. The test must be consistent with Django regression-test methodology."
+        ]
+      }
+    },
+    {
+      "round": 2,
+      "syntax_ok": true,
+      "syntax_error": "",
+      "style_ok": true,
+      "style_error": "",
+      "informant_feedback": {
+        "verdict": "PASS",
+        "feedback": "The test aligns with the issue, uses public API, contains meaningful assertions, and follows Django regression-test methodology.",
+        "violations": []
+      }
+    }
+  ],
+  "output_test": "[LOCAL_PATH_OMITTED]",
+  "output_scenarios": "[LOCAL_PATH_OMITTED]"
+}
