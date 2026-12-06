@@ -1,0 +1,13 @@
+{
+  "task_id": "django__django-11133",
+  "repo": "django/django",
+  "source": "SWE-bench",
+  "buggy_commit": "879cc3da6249e920b8d54518a0ae06de835d7373",
+  "fixed_commit": "9aa56cb0d5dede7fc176a46c745dfd3dacdad773",
+  "environment": "setup_django__django__3.0",
+  "generated_test_methods": 5,
+  "buggy": "FAIL",
+  "fixed": "PASS",
+  "classification": "VALID_REGRESSION",
+  "same_test_on_both_versions": true
+}

@@ -1,0 +1,16 @@
+{
+  "task_id": "django__django-11133",
+  "project": "django/django",
+  "source": "SWE-bench",
+  "version": "3.0",
+  "base_commit": "879cc3da6249e920b8d54518a0ae06de835d7373",
+  "fixed_code_allowed": false,
+  "developer_test_allowed": false,
+  "input_type": "real_project_issue",
+  "repo": "django/django",
+  "fixed_commit": "9aa56cb0d5dede7fc176a46c745dfd3dacdad773",
+  "issue_url": "https://code.djangoproject.com/ticket/30294",
+  "benchmark_source": "SWE-bench",
+  "validation_status": "VALID_REGRESSION",
+  "generated_test_methods": 5
+}

@@ -1,0 +1,14 @@
+test_memoryview_content_multiple_access (testcopilot_generated.test_generated_django__django_11133.HttpResponseMemoryviewTest) ... ok
+test_memoryview_content_returns_bytes (testcopilot_generated.test_generated_django__django_11133.HttpResponseMemoryviewTest) ... ok
+test_memoryview_content_setter (testcopilot_generated.test_generated_django__django_11133.HttpResponseMemoryviewTest) ... ok
+test_memoryview_empty_bytes (testcopilot_generated.test_generated_django__django_11133.HttpResponseMemoryviewTest) ... ok
+test_memoryview_iteration (testcopilot_generated.test_generated_django__django_11133.HttpResponseMemoryviewTest) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.013s
+
+OK
+Testing against Django installed in '/home/furqan/ScenarioGenerated/Real_project_validation/django_three_task_validation/django_11133/fixed/django' with up to 32 processes
+Importing application testcopilot_generated
+Skipping setup of unused database(s): default, other.
+System check identified no issues (0 silenced).
