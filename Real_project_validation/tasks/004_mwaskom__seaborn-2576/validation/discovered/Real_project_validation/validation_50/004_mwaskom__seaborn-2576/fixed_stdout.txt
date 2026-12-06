@@ -1,0 +1,16 @@
+
+==================================== ERRORS ====================================
+________ ERROR collecting tests/testcopilot_generated/test_generated.py ________
+tests/testcopilot_generated/test_generated.py:8: in <module>
+    from seaborn import regression as lm
+seaborn/__init__.py:9: in <module>
+    from .matrix import *  # noqa: F401,F403
+seaborn/matrix.py:16: in <module>
+    from . import cm
+seaborn/cm.py:1582: in <module>
+    mpl_cm.register_cmap(_name, _cmap)
+E   AttributeError: module 'matplotlib.cm' has no attribute 'register_cmap'
+=========================== short test summary info ============================
+ERROR tests/testcopilot_generated/test_generated.py - AttributeError: module ...
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 1.78s
