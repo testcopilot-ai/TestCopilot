@@ -1,0 +1,13 @@
+.                                                                        [100%]
+=============================== warnings summary ===============================
+sympy/external/importtools.py:158
+  [LOCAL_PATH_OMITTED] DeprecationWarning: distutils Version classes are deprecated. Use packaging.version instead.
+    if LooseVersion(modversion) < LooseVersion(min_module_version):
+
+../../../../miniconda3/envs/furqan_env/lib/python3.10/site-packages/_pytest/config/__init__.py:1373
+  [LOCAL_PATH_OMITTED] PytestConfigWarning: Unknown config option: doctestplus
+  
+    self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+1 passed, 2 warnings in 0.33s

@@ -1,0 +1,15 @@
+Scenarios:
+
+1. Condition: Create an expression `exp(sinh(Piecewise((x, y > x), (y, True)) / z))` where `x` and `y` are real symbols and `z` is a plain symbol. Call `expr.subs({1: 1.0})`. Expected behavior: The substitution should succeed without raising a `PolynomialError`. Reason: The issue reports that this specific combination of real symbols, `sinh`, `Piecewise`, division by `z`, and `exp` triggers a `PolynomialError` during `subs`. This scenario directly reproduces the failing case.
+
+2. Condition: Create the same expression as in scenario 1 but with `cosh` instead of `sinh`. Call `expr.subs({1: 1.0})`. Expected behavior: The substitution should succeed without raising a `PolynomialError`. Reason: The issue states the error also occurs with `cosh` and `tanh`, so this scenario verifies the problem is not limited to `sinh`.
+
+3. Condition: Create the same expression as in scenario 1 but with `tanh` instead of `sinh`. Call `expr.subs({1: 1.0})`. Expected behavior: The substitution should succeed without raising a `PolynomialError`. Reason: Same as scenario 2; confirms the error is reproducible with other hyperbolic functions.
+
+4. Condition: Create the expression `exp(sinh(Piecewise((x, y > x), (y, True)) / z))` where `x`, `y`, and `z` are all plain (non-real) symbols. Call `expr.subs({1: 1.0})`. Expected behavior: The substitution should succeed without raising a `PolynomialError`. Reason: The issue notes the error only happens when `x` and `y` are real symbols. This scenario tests that the problem is specific to real assumptions.
+
+5. Condition: Create the expression `exp(sinh(Piecewise((x, y > x), (y, True)) / z))` where `x` and `y` are real symbols, but remove the division by `z` (i.e., use `exp(sinh(Piecewise((x, y > x), (y, True))))`). Call `expr.subs({1: 1.0})`. Expected behavior: The substitution should succeed without raising a `PolynomialError`. Reason: The issue states the error goes away if removing the division by `z`. This scenario confirms that the division is a necessary condition for the error.
+
+6. Condition: Create the expression `sinh(Piecewise((x, y > x), (y, True)) / z)` where `x` and `y` are real symbols, without the outer `exp`. Call `expr.subs({1: 1.0})`. Expected behavior: The substitution should succeed without raising a `PolynomialError`. Reason: The issue notes the error goes away if removing `exp`. This scenario tests that the outer `exp` is required to trigger the bug.
+
+7. Condition: Create the expression `exp(sinh(Piecewise((x, y > x), (y, True)) / z))` where `x` and `y` are real symbols, and `z` is a plain symbol. First, call `expr.subs({1: 1.0})` which is expected to fail. Then, without clearing the cache, call `expr.subs({1: 1.0})` a second time. Expected behavior: The second call should succeed without raising a `PolynomialError`. Reason: The issue describes that running the substitution a second time without clearing the cache works. This scenario verifies the caching-related aspect of the bug.

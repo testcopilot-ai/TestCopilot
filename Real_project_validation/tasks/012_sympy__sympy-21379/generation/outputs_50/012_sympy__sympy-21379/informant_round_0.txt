@@ -1,0 +1,5 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The test lacks meaningful assertions; it only calls subs() without asserting that no exception is raised or that the result is as expected.",
+  "violations": ["5. The test must contain meaningful assertions."]
+}

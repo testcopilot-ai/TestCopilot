@@ -1,0 +1,5 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The test assertions are tautological (result == expr.subs({1: 1.0})), not meaningful. Also, the test does not match the official test_patch which uses Mod and is_zero.",
+  "violations": ["5", "6"]
+}

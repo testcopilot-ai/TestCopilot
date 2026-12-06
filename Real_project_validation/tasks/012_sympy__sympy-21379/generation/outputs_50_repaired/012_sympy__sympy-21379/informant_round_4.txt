@@ -1,0 +1,8 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The test assertions are tautological (result == expr.subs({1: 1.0})), which always pass and do not verify the expected behavior. The test also does not match the official test_patch which uses Mod and is_zero checks.",
+  "violations": [
+    "5. The test must contain meaningful assertions.",
+    "6. The test must be consistent with Django regression-test methodology."
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The test imports from 'util' which is not a standard Django module; it should import from the actual module path within the project.",
+  "violations": ["6"]
+}

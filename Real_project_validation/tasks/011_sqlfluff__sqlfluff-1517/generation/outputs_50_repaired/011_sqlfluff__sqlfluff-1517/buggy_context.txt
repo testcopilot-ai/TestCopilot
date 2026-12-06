@@ -1,0 +1,2763 @@
+### File: util.py
+#!/usr/bin/env python
+
+"""Utility strings for use during deployment.
+
+NB: This is not part of the core sqlfluff code.
+"""
+
+# This contains various utility scripts
+
+import os
+import re
+import shutil
+import subprocess
+import time
+
+import click
+from fastcore.net import HTTPError
+from ghapi.all import GhApi
+
+
+def _extract_whats_changed_section(release_body: str) -> str:
+    """Return the draft release content starting at the What's Changed heading.
+
+    GitHub draft releases include a boilerplate Highlights section. When a
+    changelog entry already exists, maintainers may have replaced that content
+    with manually curated highlights. In that case, rerunning the release
+    script should refresh only the generated sections below Highlights.
+    """
+    for heading in ("## What's Changed", "## What’s Changed"):
+        heading_index = release_body.find(heading)
+        if heading_index != -1:
+            return release_body[heading_index:]
+    return release_body
+
+
+@click.group()
+def cli():
+    """Launch the utility cli."""
+    pass
+
+
+@cli.command()
+@click.option("--path", default=".test-reports")
+def clean_tests(path):
+    """Clear up the tests directory.
+
+    NB: Using scripts allows platform independence
+    Makes a new one afterward
+    """
+    try:
+        shutil.rmtree(path)
+        click.echo(f"Removed {path!r}...")
+    # OSError is for python 27
+    # in py36 its FileNotFoundError (but that inherits from IOError, which exists in
+    # py27)
+    except OSError:
+        click.echo(f"Directory {path!r} does not exist. Skipping...")
+
+    os.mkdir(path)
+    click.echo(f"Created {path!r}")
+
+
+def convert_pep440_to_semver(version: str) -> str:
+    """Convert Python PEP 440 version to Rust SemVer format.
+
+    Maturin automatically converts SemVer back to PEP 440 for Python packages.
+    See: https://www.maturin.rs/metadata.html
+
+    Examples:
+        4.0.0a1 -> 4.0.0-alpha.1
+        4.0.0b2 -> 4.0.0-beta.2
+        4.0.0rc3 -> 4.0.0-rc.3
+        4.0.0 -> 4.0.0 (stable versions unchanged)
+    """
+    # Match PEP 440 pre-release versions: X.Y.Z{a|b|rc}N
+    pep440_pattern = r"^(\d+\.\d+\.\d+)(a|b|rc)(\d+)$"
+    match = re.match(pep440_pattern, version)
+
+    if not match:
+        # Not a pre-release or doesn't match pattern, return as-is
+        return version
+
+    base_version, pre_type, pre_num = match.groups()
+
+    # Map PEP 440 pre-release identifiers to SemVer
+    pre_type_map = {"a": "alpha", "b": "beta", "rc": "rc"}
+
+    semver_pre_type = pre_type_map.get(pre_type, pre_type)
+    return f"{base_version}-{semver_pre_type}.{pre_num}"
+
+
+def check_cargo_installed():
+    """Check if cargo is installed and available.
+
+    Returns:
+        bool: True if cargo is installed, False otherwise.
+    """
+    try:
+        result = subprocess.run(
+            ["cargo", "--version"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        return result.returncode == 0
+    except FileNotFoundError:
+        return False
+
+
+@cli.command()
+@click.argument("new_version_num")
+def release(new_version_num):
+    """Change version number in the cfg files.
+
+    NOTE: For fine grained personal access tokens, this requires
+    _write_ access to the "contents" scope. For dome reason, if you
+    only grant the _read_ access, you can't see any *draft* PRs
+    which are necessary for this script to run.
+    """
+    api = GhApi(
+        owner=os.environ["GITHUB_REPOSITORY_OWNER"],
+        repo="sqlfluff",
+        token=os.environ["GITHUB_TOKEN"],
+    )
+    try:
+        releases = api.repos.list_releases(per_page=100)
+    except HTTPError as err:
+        raise click.UsageError(
+            "HTTP Error from GitHub API. Check your credentials.\n"
+            "(i.e. GITHUB_REPOSITORY_OWNER & GITHUB_TOKEN)\n"
+            f"{err}"
+        )
+
+    latest_draft_release = None
+    for rel in releases:
+        if rel["draft"]:
+            latest_draft_release = rel
+            break
+
+    if not latest_draft_release:
+        raise click.UsageError(
+            "No draft release found on GitHub.\n"
+            "This could be because the GitHub action which generates it is broken, "
+            "but is more likely due to using an API token which only has read-only "
+            "access to the `sqlfluff/sqlfluff` repository. This script requires an "
+            "API token with `read and write` access to the `contents` scope in "
+            "order to be able to view draft releases."
+        )
+
+    # Pre-releases are identifiable because they contain letters.
+    # https://peps.python.org/pep-0440/
+    is_pre_release = any(char.isalpha() for char in new_version_num)
+    click.echo(
+        f"Preparing for release {new_version_num}. (Pre-release: {is_pre_release})"
+    )
+
+    # Linkify the PRs and authors
+    draft_body_parts = latest_draft_release["body"].split("\n")
+    potential_new_contributors = []
+    for i, p in enumerate(draft_body_parts):
+        draft_body_parts[i] = re.sub(
+            r"\(#([0-9]*)\) @([^ ]*)$",
+            r"[#\1](https://github.com/sqlfluff/sqlfluff/pull/\1) [@\2](https://github.com/\2)",
+            p,
+        )
+        new_contrib_string = re.sub(
+            r".*\(#([0-9]*)\) @([^ ]*)$",
+            r"* [@\2](https://github.com/\2) made their first contribution in [#\1](https://github.com/sqlfluff/sqlfluff/pull/\1)",
+            p,
+        )
+        if new_contrib_string.startswith("* "):
+            new_contrib_name = re.sub(r"\* \[(.*?)\].*", r"\1", new_contrib_string)
+            potential_new_contributors.append(
+                {"name": new_contrib_name, "line": new_contrib_string}
+            )
+    draft_release_text = "\n".join(draft_body_parts)
+    whats_changed_text = _extract_whats_changed_section(draft_release_text)
+
+    # Find the first commit for each contributor in this release
+    potential_new_contributors.reverse()
+    seen_contributors = set()
+    deduped_potential_new_contributors = []
+    for c in potential_new_contributors:
+        if c["name"] not in seen_contributors:
+            seen_contributors.add(c["name"])
+            deduped_potential_new_contributors.append(c)
+
+    click.echo("Updating CHANGELOG.md...")
+    input_changelog = open("CHANGELOG.md", encoding="utf8").readlines()
+    write_changelog = open("CHANGELOG.md", "w", encoding="utf8")
+    for i, line in enumerate(input_changelog):
+        write_changelog.write(line)
+        if "DO NOT DELETE THIS LINE" in line:
+            existing_entry_start = i + 2
+            new_heading = f"## [{new_version_num}] - {time.strftime('%Y-%m-%d')}\n"
+            # If the release is already in the changelog, update it
+            if f"## [{new_version_num}]" in input_changelog[existing_entry_start]:
+                click.echo(f"...found existing entry for {new_version_num}")
+                # Update the existing heading with the new date.
+                input_changelog[existing_entry_start] = new_heading
+
+                # Delete the existing What’s Changed and New Contributors sections
+                remaining_changelog = input_changelog[existing_entry_start:]
+                existing_whats_changed_start = (
+                    next(
+                        j
+                        for j, line in enumerate(remaining_changelog)
+                        if line.startswith("## What’s Changed")
+                    )
+                    + existing_entry_start
+                )
+                existing_new_contributors_start = (
+                    next(
+                        j
+                        for j, line in enumerate(remaining_changelog)
+                        if line.startswith("## New Contributors")
+                    )
+                    + existing_entry_start
+                )
+                existing_new_contributors_length = (
+                    next(
+                        j
+                        for j, line in enumerate(
+                            input_changelog[existing_new_contributors_start:]
+                        )
+                        if line.startswith("## [")
+                    )
+                    - 1
+                )
+
+                del input_changelog[
+                    existing_whats_changed_start : existing_new_contributors_start
+                    + existing_new_contributors_length
+                ]
+
+                # Now that we've cleared the previous sections, we will accurately
+                # find if contributors have been previously mentioned in the changelog
+                new_contributor_lines = []
+                input_changelog_str = "".join(
+                    input_changelog[existing_whats_changed_start:]
+                )
+                for c in deduped_potential_new_contributors:
+                    if c["name"] not in input_changelog_str:
+                        new_contributor_lines.append(c["line"])
+                input_changelog[existing_whats_changed_start] = (
+                    whats_changed_text
+                    + "\n\n## New Contributors\n"
+                    + "\n".join(new_contributor_lines)
+                    + "\n\n"
+                )
+
+            else:
+                click.echo(f"...creating new entry for {new_version_num}")
+                write_changelog.write(f"\n{new_heading}\n")
+                write_changelog.write(draft_release_text)
+                write_changelog.write("\n## New Contributors\n\n")
+                # Ensure contributor names don't appear in input_changelog list
+                new_contributor_lines = []
+                input_changelog_str = "".join(input_changelog)
+                for c in deduped_potential_new_contributors:
+                    if c["name"] not in input_changelog_str:
+                        new_contributor_lines.append(c["line"])
+                write_changelog.write("\n".join(new_contributor_lines))
+                write_changelog.write("\n")
+
+    write_changelog.close()
+
+    click.echo("Updating plugins/sqlfluff-templater-dbt/pyproject.toml")
+    for filename in ["plugins/sqlfluff-templa
+
+
+### File: test/__init__.py
+"""Init PY for tests."""
+
+
+
+### File: test/generate_parse_fixture_yml.py
+"""Utility to generate yml files for all the parsing examples."""
+
+import fnmatch
+import multiprocessing
+import os
+import re
+import sys
+import time
+from collections import defaultdict
+from typing import Callable, Optional, TypeVar
+
+import click
+import yaml
+from conftest import (
+    ParseExample,
+    compute_parse_tree_hash,
+    get_parse_fixtures,
+    parse_example_file,
+)
+
+from sqlfluff.core.errors import SQLParseError
+
+S = TypeVar("S", bound="ParseExample")
+
+
+def distribute_work(work_items: list[S], work_fn: Callable[[S], None]) -> None:
+    """Distribute work keep track of progress."""
+    # Build up a dict of sets, where the key is the dialect and the set
+    # contains all the expected cases. As cases return we'll check them
+    # off.
+    success_map = {}
+
+    expected_cases = defaultdict(set)
+    for case in work_items:
+        expected_cases[case.dialect].add(case)
+
+    errors = []
+
+    with multiprocessing.Pool(multiprocessing.cpu_count()) as pool:
+        for example, result in pool.imap_unordered(work_fn, work_items):
+            if result is not None:
+                errors.append(result)
+                success_map[example] = False
+            else:
+                success_map[example] = True
+
+            expected_cases[example.dialect].remove(example)
+            # Check to see whether a dialect is complete
+            if not expected_cases[example.dialect]:
+                # It's done. Report success rate.
+                local_success_map = {
+                    k: v for k, v in success_map.items() if k.dialect == example.dialect
+                }
+                if all(local_success_map.values()):
+                    print(f"{example.dialect!r} complete.\t\tAll Success ✅")
+                else:
+                    fail_files = [
+                        k.sqlfile for k, v in local_success_map.items() if not v
+                    ]
+                    print(
+                        f"{example.dialect!r} complete.\t\t{len(fail_files)} fails. ⚠️"
+                    )
+                    for fname in fail_files:
+                        print(f"  - {fname!r}")
+
+    if errors:
+        print(errors)
+        print("FAILED TO GENERATE ALL CASES")
+        sys.exit(1)
+
+
+def _create_file_path(example: ParseExample, ext: str = ".yml") -> str:
+    dialect, sqlfile = example
+    root, _ = os.path.splitext(sqlfile)
+    path = os.path.join("test", "fixtures", "dialects", dialect, root + ext)
+    return path
+
+
+def _is_matching_new_criteria(example: ParseExample):
+    """Is the Yaml doesn't exist or is older than the SQL."""
+    yaml_path = _create_file_path(example)
+    if not os.path.exists(yaml_path):
+        return True
+
+    sql_path = os.path.join(
+        "test",
+        "fixtures",
+        "dialects",
+        example.dialect,
+        example.sqlfile,
+    )
+    return os.path.getmtime(yaml_path) < os.path.getmtime(sql_path)
+
+
+def generate_one_parse_fixture(
+    example: ParseExample,
+) -> tuple[ParseExample, Optional[SQLParseError]]:
+    """Parse example SQL file, write parse tree to YAML file."""
+    dialect, sqlfile = example
+    sql_path = _create_file_path(example, ".sql")
+
+    try:
+        tree = parse_example_file(dialect, sqlfile)
+    except Exception as err:
+        # Catch parsing errors, and wrap the file path only it.
+        return example, SQLParseError(f"Fatal parsing error: {sql_path}: {err}")
+
+    # Check we don't have any base types or unparsable sections
+    types = tree.type_set()
+    if "base" in types:
+        return example, SQLParseError(f"Unnamed base section when parsing: {sql_path}")
+    if "unparsable" in types:
+        return example, SQLParseError(f"Could not parse: {sql_path}")
+
+    _hash = compute_parse_tree_hash(tree)
+    # Remove the .sql file extension
+    path = _create_file_path(example)
+    with open(path, "w", newline="\n", encoding="utf8") as f:
+        r: Optional[dict[str, Optional[str]]] = None
+
+        if not tree:
+            f.write("")
+            return example, None
+
+        records = tree.as_record(code_only=True, show_raw=True)
+        assert records, "TypeGuard"
+        r = dict([("_hash", _hash), *list(records.items())])
+        print(
+            "# YML test files are auto-generated from SQL files and should not be "
+            "edited by",
+            '# hand. To help enforce this, the "hash" field in the file must match '
+            "a hash",
+            "# computed by SQLFluff when running the tests. Please run",
+            "# `python test/generate_parse_fixture_yml.py`  to generate them after "
+            "adding or",
+            "# altering SQL files.",
+            file=f,
+            sep="\n",
+        )
+        yaml.dump(
+            data=r,
+            stream=f,
+            default_flow_style=False,
+            sort_keys=False,
+            allow_unicode=True,
+        )
+        return example, None
+
+
+def gather_file_list(
+    dialect: Optional[str] = None,
+    glob_match_pattern: Optional[str] = None,
+    new_only: bool = False,
+) -> list[ParseExample]:
+    """Gather the list of files to generate fixtures for. Apply filters as required."""
+    parse_success_examples, _ = get_parse_fixtures()
+    if new_only:
+        parse_success_examples = [
+            example
+            for example in parse_success_examples
+            if _is_matching_new_criteria(example)
+        ]
+
+    if dialect:
+        dialect = dialect.lower()
+        parse_success_examples = [
+            example for example in parse_success_examples if example[0] == dialect
+        ]
+        if len(parse_success_examples) == 0:
+            raise ValueError(f'Unknown Dialect "{dialect}"')
+
+    if not glob_match_pattern:
+        return parse_success_examples
+
+    regex = re.compile(fnmatch.translate(glob_match_pattern))
+    return [
+        example
+        for example in parse_success_examples
+        if regex.match(example[1]) is not None
+    ]
+
+
+@click.command()
+@click.option(
+    "--filter", "-f", default=None, help="A glob filter to apply to file names."
+)
+@click.option("--dialect", "-d", default=None, help="Filter to a given dialect.")
+@click.option(
+    "--new-only",
+    "new_only",
+    is_flag=True,
+    default=False,
+    help="Only create missing fixtures.",
+)
+def generate_parse_fixtures(
+    filter: Optional[str], dialect: Optional[str], new_only: bool
+):
+    """Generate fixture or a subset based on dialect or filename glob match."""
+    filter_str = filter or "*"
+    dialect_str = dialect or "all"
+    print("Match Pattern Received:")
+    print(f"\tfilter={filter_str} dialect={dialect_str} new-only={new_only}")
+    parse_success_examples = gather_file_list(dialect, filter, new_only)
+    print(f"Found {len(parse_success_examples)} file(s) to generate")
+    t0 = time.monotonic()
+    try:
+        distribute_work(parse_success_examples, generate_one_parse_fixture)
+    except SQLParseError as err:
+        # If one fails, exit early and cleanly.
+        print(f"PARSING FAILED: {err}")
+        sys.exit(1)
+    dt = time.monotonic() - t0
+    print(f"Built {len(parse_success_examples)} fixtures in {dt:.2f}s.")
+
+
+def main():
+    """Find all example SQL files, parse and create YAML files."""
+    generate_parse_fixtures()
+
+
+if __name__ == "__main__":
+    main()
+
+
+
+### File: test/patch_lcov.py
+"""Replaces .tox/ paths in the lcov file with paths relative to repo root.
+
+Context: When the CI build runs tests, it uses tox, which installs SQLFluff
+in a virtual environment. Thus, the coverage.lcov file generated by the tests
+contains paths to the virtual environment. This script replaces those paths
+with paths relative to the repo root. This allows the lcov file to be used by
+Coveralls. Without this, Coveralls has valid coverage info, but it generates
+URLs that point to source files that don't exist in the SQLFluff GitHub repo.
+
+For example, we want to change this:
+SF:.tox/py/lib/python3.10/site-packages/sqlfluff/__init__.py
+
+to this:
+SF:src/sqlfluff/__init__.py
+"""
+
+import re
+from pathlib import Path
+
+path = Path("coverage.lcov")
+if path.exists():
+    lines = path.read_text().splitlines()
+    modified_lines = []
+    for line in lines:
+        if line.startswith("SF:.tox"):
+            m = re.search(r"^(SF:).*(sqlfluff/.*)", line)
+            if m:
+                modified_lines.append(f"{m.group(1)}src/{m.group(2)}")
+            else:
+                print(f"Could not patch line: {line}")
+                modified_lines.append(line)
+        else:
+            modified_lines.append(line)
+    path.write_text("\n".join(modified_lines))
+
+
+
+### File: test/conftest.py
+"""Common Test Fixtures."""
+
+import hashlib
+import io
+import os
+from typing import Any, NamedTuple, Optional
+
+import pytest
+import yaml
+from yaml import CDumper, CLoader
+
+from sqlfluff.cli.commands import quoted_presenter
+from sqlfluff.core import FluffConfig
+from sqlfluff.core.linter import Linter
+from sqlfluff.core.parser import Lexer, Parser
+from sqlfluff.core.parser.markers import PositionMarker
+from sqlfluff.core.parser.segments import (
+    BaseSegment,
+    CodeSegment,
+    CommentSegment,
+    Dedent,
+    Indent,
+    NewlineSegment,
+    SymbolSegment,
+    WhitespaceSegment,
+)
+from sqlfluff.core.rules import BaseRule
+from sqlfluff.core.templaters import TemplatedFile
+
+# When writing YAML files, double quotes string values needing escapes.
+yaml.add_representer(str, quoted_presenter)
+
+
+class ParseExample(NamedTuple):
+    """A tuple representing an example SQL file to parse."""
+
+    dialect: str
+    sqlfile: str
+
+
+DEEP_PARSE_DEPTH_OVERRIDES: dict[tuple[str, str], int] = {
+    ("ansi", "expression_recursion.sql"): 2000,
+}
+
+
+def config_overrides_for_fixture(
+    dialect: str,
+    sqlfile: str,
+    config_overrides: Optional[dict[str, Any]] = None,
+) -> dict[str, Any]:
+    """Build config overrides for a fixture, including deep recursion cases."""
+    overrides: dict[str, Any] = {"dialect": dialect}
+    if config_overrides:
+        overrides.update(config_overrides)
+    max_parse_depth = DEEP_PARSE_DEPTH_OVERRIDES.get((dialect, sqlfile))
+    if max_parse_depth is not None:
+        overrides["max_parse_depth"] = max_parse_depth
+    return overrides
+
+
+def get_parse_fixtures(
+    fail_on_missing_yml=False,
+) -> tuple[list[ParseExample], list[tuple[str, str, bool, str]]]:
+    """Search for all parsing fixtures."""
+    parse_success_examples = []
+    parse_structure_examples = []
+    # Generate the filenames for each dialect from the parser test directory
+    for d in os.listdir(os.path.join("test", "fixtures", "dialects")):
+        # Ignore documentation
+        if d.endswith(".md"):
+            continue
+        # assume that d is now the name of a dialect
+        dirlist = os.listdir(os.path.join("test", "fixtures", "dialects", d))
+        for f in dirlist:
+            has_yml = False
+            if f.endswith(".sql"):
+                root = f[:-4]
+                # only look for sql files
+                parse_success_examples.append(ParseExample(d, f))
+                # Look for the code_only version of the structure
+                y = root + ".yml"
+                if y in dirlist:
+                    parse_structure_examples.append((d, f, True, y))
+                    has_yml = True
+                # Look for the non-code included version of the structure
+                y = root + "_nc.yml"
+                if y in dirlist:
+                    parse_structure_examples.append((d, f, False, y))
+                    has_yml = True
+                if not has_yml and fail_on_missing_yml:
+                    raise (
+                        Exception(
+                            f"Missing .yml file for {os.path.join(d, f)}. Run the "
+                            "test/generate_parse_fixture_yml.py script!"
+                        )
+                    )
+    return parse_success_examples, parse_structure_examples
+
+
+def make_dialect_path(dialect, fname):
+    """Work out how to find paths given a dialect and a file name."""
+    return os.path.join("test", "fixtures", "dialects", dialect, fname)
+
+
+def load_file(dialect, fname):
+    """Load a file."""
+    with open(make_dialect_path(dialect, fname), encoding="utf8") as f:
+        raw = f.read()
+    return raw
+
+
+def process_struct(obj):
+    """Process a nested dict or dict-like into a check tuple."""
+    if isinstance(obj, dict):
+        return tuple((k, process_struct(obj[k])) for k in obj)
+    elif isinstance(obj, list):
+        # If empty list, return empty tuple
+        if not len(obj):
+            return tuple()
+        # We'll assume that it's a list of dicts
+        if isinstance(obj[0], dict):
+            buff = [process_struct(elem) for elem in obj]
+            if any(len(elem) > 1 for elem in buff):
+                raise ValueError(f"Not sure how to deal with multi key dict: {buff!r}")
+            return tuple(elem[0] for elem in buff)
+        else:
+            raise TypeError(f"Did not expect a list of {type(obj[0])}: {obj[0]!r}")
+    elif isinstance(obj, (str, int, float)):
+        return str(obj)
+    elif obj is None:
+        return None
+    else:
+        raise TypeError(f"Not sure how to deal with type {type(obj)}: {obj!r}")
+
+
+def parse_example_file(
+    dialect: str, sqlfile: str, config_overrides: Optional[dict[str, Any]] = None
+):
+    """Parse example SQL file, return parse tree."""
+    overrides = config_overrides_for_fixture(dialect, sqlfile, config_overrides)
+    config = FluffConfig(overrides=overrides)
+    # Load the SQL
+    raw = load_file(dialect, sqlfile)
+    # Lex and parse the file
+    tokens, _ = Lexer(config=config).lex(raw)
+    tree = Parser(config=config).parse(tokens, fname=dialect + "/" + sqlfile)
+    return tree
+
+
+def compute_parse_tree_hash(tree):
+    """Given a parse tree, compute a consistent hash value for it."""
+    if tree:
+        r = tree.as_record(code_only=True, show_raw=True)
+        if r:
+            r_io = io.StringIO()
+            yaml.dump(r, r_io, sort_keys=False, allow_unicode=True, Dumper=CDumper)
+            result = hashlib.blake2s(r_io.getvalue().encode("utf-8")).hexdigest()
+            return result
+    return None
+
+
+def load_yaml(fpath):
+    """Load a yaml structure and process it into a tuple."""
+    # Load raw file
+    with open(fpath, encoding="utf8") as f:
+        raw = f.read()
+    # Parse the yaml
+    obj = yaml.load(raw, Loader=CLoader)
+    # Return the parsed and structured object
+    _hash = None
+    if obj:
+        _hash = obj.pop("_hash", None)
+    processed = process_struct(obj)
+    if processed:
+        return _hash, process_struct(obj)[0]
+    else:
+        return None, None
+
+
+@pytest.fixture()
+def yaml_loader():
+    """Return a yaml loading function."""
+    # Return a function
+    return load_yaml
+
+
+def _generate_test_segments_func(elems):
+    """Roughly generate test segments.
+
+    This function isn't totally robust, but good enough
+    for testing. Use with caution.
+    """
+    buff = []
+    raw_file = "".join(elems)
+    templated_file = TemplatedFile.from_string(raw_file)
+    idx = 0
+
+    for elem in elems:
+        if elem == "<indent>":
+            buff.append(
+                Indent(pos_marker=PositionMarker.from_point(idx, idx, templated_file))
+            )
+            continue
+        elif elem == "<dedent>":
+            buff.append(
+                Dedent(pos_marker=PositionMarker.from_point(idx, idx, templated_file))
+            )
+            continue
+
+        seg_kwargs = {}
+
+        if set(elem) <= {" ", "\t"}:
+            SegClass = WhitespaceSegment
+        elif set(elem) <= {"\n"}:
+            SegClass = NewlineSegment
+        elif elem == "(":
+            SegClass = SymbolSegment
+            seg_kwargs = {"instance_types": ("start_bracket",)}
+        elif elem == ")":
+            SegClass = SymbolSegment
+            seg_kwargs = {"instance_types": ("end_bracket",)}
+        elif elem == "[":
+            SegClass = SymbolSegment
+            seg_kwargs = {"instance_types": ("start_square_bracket",)}
+        elif elem == "]":
+            SegClass = SymbolSegment
+            seg_kwargs = {"instance_types": ("end_square_bracket",)}
+        elif elem.startswith("--"):
+            SegClass = CommentSegment
+            seg_kwargs = {"instance_types": ("inline_comment",)}
+        elif elem.startswith('"'):
+            SegClass = CodeSegment
+            seg_kwargs = {"instance_types": ("double_quote",)}
+        elif elem.startswith("'"):
+            SegClass = CodeSegment
+            seg_kwargs = {"instance_types": ("single_quote",)}
+        else:
+            SegClass = CodeSegment
+
+        # Set a none position marker which we'll realign at the end.
+        buff.append(
+            SegClass(
+                raw=elem,
+                pos_marker=PositionMarker(
+                    slice(idx, idx + len(elem)),
+                    slice(idx, idx + len(elem)),
+                    templated_file,
+                ),
+                **seg_kwargs,
+            )
+        )
+        idx += len(elem)
+
+    return tuple(buff)
+
+
+@pytest.fixture(scope="module")
+def generate_test_segments():
+    """Roughly generate test segments.
+
+    This is a factory function so that it works as a fixture,
+    but when actually used, this will return the inner function
+    which is what you actually need.
+    """
+    return _generate_test_segments_func
+
+
+@pytest.fixture
+def raise_critical_errors_after_fix(monkeypatch):
+    """Raises errors that break the Fix process.
+
+    These errors are otherwise swallowed to allow the lint messages to reach
+    the end user.
+    """
+
+    @staticmethod
+    def _log_critical_errors(error: Exception):
+        raise error
+
+    monkeypatch.setattr(BaseRule, "_log_critical_errors", _log_critical_errors)
+
+
+@pytest.fixture(autouse=True)
+def fail_on_parse_error_after_fix(monkeypatch):
+    """Cause tests to fail if a lint fix introduces a parse error.
+
+    In production, we have a couple of functions that, upon detecting a bug in
+    a lint rule, just log a warning. To catch bugs in new or modified rules, we
+    want to be more strict during dev and CI/CD testing. Here, we patch in
+    different functions which raise runtime errors, causing tests to fail if
+    this happens.
+    """
+
+    @staticmethod
+    def raise_error_apply_fixes_check_issue(message, *args):  # pragma: no cover
+        raise ValueError(message % args)
+
+    @staticmethod
+    def raise_error_conflicting_fixes_same_anchor(message: str):  # pragma: no cover
+        raise ValueError(message)
+
+    monkeypatch.setattr(
+        BaseSegment, "_log_apply_fixes_check_issue", raise_error_apply_fixes_check_issue
+    )
+
+    monkeypatch.setattr(
+    
+
+
+### File: test/diff_quality_plugin_test.py
+"""Tests for the SQLFluff integration with the "diff-quality" tool."""
+
+import sys
+from pathlib import Path
+
+import pytest
+
+from sqlfluff import diff_quality_plugin
+from sqlfluff.cli.commands import lint
+from sqlfluff.utils.testing.cli import invoke_assert_code
+
+
+@pytest.mark.parametrize(
+    "sql_paths,expected_violations_lines",
+    [
+        (("linter/indentation_errors.sql",), list(range(2, 7))),
+        (("linter/parse_error.sql",), {1}),
+        # NB: This version of the file is in a directory configured
+        # to ignore parsing errors.
+        (("linter/diffquality/parse_error.sql",), []),
+        (tuple(), []),
+    ],
+)
+def test_diff_quality_plugin(sql_paths, expected_violations_lines, monkeypatch):
+    """Test the plugin at least finds errors on the expected lines."""
+
+    def execute(command, exit_codes):
+        printable_command_parts = [
+            c.decode(sys.getfilesystemencoding()) if isinstance(c, bytes) else c
+            for c in command
+        ]
+
+        result = invoke_assert_code(
+            ret_code=1 if expected_violations_lines else 0,
+            args=[
+                lint,
+                printable_command_parts[2:],
+            ],
+        )
+        return result.output, ""
+
+    # Mock the execute function -- this is an attempt to prevent the CircleCI
+    # coverage check from hanging. (We've seen issues in the past where using
+    # subprocesses caused things to occasionally hang.)
+    monkeypatch.setattr(diff_quality_plugin, "execute", execute)
+    monkeypatch.chdir("test/fixtures/")
+    violation_reporter = diff_quality_plugin.diff_cover_report_quality(
+        options="--processes=1"
+    )
+    assert len(sql_paths) in (0, 1)
+    sql_paths = [str(Path(sql_path)) for sql_path in sql_paths]
+
+    violations_dict = violation_reporter.violations_batch(sql_paths)
+    assert isinstance(violations_dict, dict)
+    if expected_violations_lines:
+        assert len(violations_dict[sql_paths[0]]) > 0
+        violations_lines = {v.line for v in violations_dict[sql_paths[0]]}
+        for expected_line in expected_violations_lines:
+            assert expected_line in violations_lines
+    else:
+        assert (
+            len(violations_dict[sql_paths[0]]) == 0
+            if sql_paths
+            else len(violations_dict) == 0
+        )
+
+
+
+### File: test/api/__init__.py
+"""Tests for the public api."""
+
+
+
+### File: test/api/classes_test.py
+"""Tests for use cases of the public api classes."""
+
+from sqlfluff.core import Lexer, Linter, Parser
+
+test_query = "SELECt 1"
+
+
+def test__api__lexer():
+    """Basic checking of lexing functionality."""
+    tokens, violations = Lexer(dialect="ansi").lex(test_query)
+    assert violations == []
+    assert isinstance(tokens, tuple)
+    # The last element is the file end marker.
+    assert [elem.raw for elem in tokens] == ["SELECt", " ", "1", ""]
+
+
+def test__api__parser():
+    """Basic checking of parsing functionality."""
+    tokens, _ = Lexer(dialect="ansi").lex(test_query)
+    parsed = Parser(dialect="ansi").parse(tokens)
+    assert parsed.raw == test_query
+
+
+def test__api__linter_lint():
+    """Basic checking of parsing functionality."""
+    tokens, _ = Lexer(dialect="ansi").lex(test_query)
+    parsed = Parser(dialect="ansi").parse(tokens)
+    violations = Linter(dialect="ansi").lint(parsed)
+    assert [v.rule.code for v in violations] == ["CP01", "LT12"]
+
+
+def test__api__linter_fix():
+    """Basic checking of parsing functionality."""
+    tokens, _ = Lexer(dialect="ansi").lex(test_query)
+    parsed = Parser(dialect="ansi").parse(tokens)
+    fixed, _ = Linter(dialect="ansi").fix(parsed)
+    assert fixed.raw == "SELECT 1\n"
+
+
+
+### File: test/api/simple_test.py
+"""Tests for simple use cases of the public api."""
+
+import json
+from contextlib import nullcontext
+
+import pytest
+
+import sqlfluff
+from sqlfluff.api import APIParsingError
+from sqlfluff.core.errors import SQLFluffUserError
+
+my_bad_query = "SeLEct  *, 1, blah as  fOO  from myTable"
+
+lint_result = [
+    {
+        "code": "AM04",
+        "description": "Query produces an unknown number of result columns.",
+        "start_line_no": 1,
+        "start_line_pos": 1,
+        "start_file_pos": 0,
+        "end_line_no": 1,
+        "end_line_pos": 41,
+        "end_file_pos": 40,
+        "name": "ambiguous.column_count",
+        "fixes": [],
+        "warning": False,
+    },
+    {
+        "code": "CP01",
+        "start_line_no": 1,
+        "start_line_pos": 1,
+        "start_file_pos": 0,
+        "end_line_no": 1,
+        "end_line_pos": 7,
+        "end_file_pos": 6,
+        "description": "Keywords must be consistently upper case.",
+        "name": "capitalisation.keywords",
+        "fixes": [
+            {
+                "type": "replace",
+                "edit": "SELECT",
+                "start_line_no": 1,
+                "start_line_pos": 1,
+                "start_file_pos": 0,
+                "end_line_no": 1,
+                "end_line_pos": 7,
+                "end_file_pos": 6,
+            }
+        ],
+        "warning": False,
+    },
+    {
+        "code": "LT09",
+        "description": "Select targets should be on a new line unless there is only "
+        "one select target.",
+        "start_line_no": 1,
+        "start_line_pos": 1,
+        "start_file_pos": 0,
+        "end_line_no": 1,
+        "end_line_pos": 27,
+        "end_file_pos": 26,
+        "name": "layout.select_targets",
+        "fixes": [
+            {
+                "type": "delete",
+                "edit": "",
+                "start_line_no": 1,
+                "start_line_pos": 7,
+                "start_file_pos": 6,
+                "end_line_no": 1,
+                "end_line_pos": 9,
+                "end_file_pos": 8,
+            },
+            {
+                "type": "create_before",
+                "edit": "\n",
+                "start_line_no": 1,
+                "start_line_pos": 9,
+                "start_file_pos": 8,
+                "end_line_no": 1,
+                "end_line_pos": 9,
+                "end_file_pos": 8,
+            },
+            {
+                "type": "delete",
+                "edit": "",
+                "start_line_no": 1,
+                "start_line_pos": 11,
+                "start_file_pos": 10,
+                "end_line_no": 1,
+                "end_line_pos": 12,
+                "end_file_pos": 11,
+            },
+            {
+                "type": "create_before",
+                "edit": "\n",
+                "start_line_no": 1,
+                "start_line_pos": 12,
+                "start_file_pos": 11,
+                "end_line_no": 1,
+                "end_line_pos": 12,
+                "end_file_pos": 11,
+            },
+            {
+                "type": "delete",
+                "edit": "",
+                "start_line_no": 1,
+                "start_line_pos": 14,
+                "start_file_pos": 13,
+                "end_line_no": 1,
+                "end_line_pos": 15,
+                "end_file_pos": 14,
+            },
+            {
+                "type": "create_before",
+                "edit": "\n",
+                "start_line_no": 1,
+                "start_line_pos": 15,
+                "start_file_pos": 14,
+                "end_line_no": 1,
+                "end_line_pos": 15,
+                "end_file_pos": 14,
+            },
+            {
+                "type": "delete",
+                "edit": "",
+                "start_line_no": 1,
+                "start_line_pos": 27,
+                "start_file_pos": 26,
+                "end_line_no": 1,
+                "end_line_pos": 29,
+                "end_file_pos": 28,
+            },
+            {
+                "type": "create_before",
+                "edit": "\n",
+                "start_line_no": 1,
+                "start_line_pos": 29,
+                "start_file_pos": 28,
+                "end_line_no": 1,
+                "end_line_pos": 29,
+                "end_file_pos": 28,
+            },
+        ],
+        "warning": False,
+    },
+    {
+        "code": "LT01",
+        "description": "Expected only single space before star '*'. Found '  '.",
+        "start_line_no": 1,
+        "start_line_pos": 7,
+        "start_file_pos": 6,
+        "end_line_no": 1,
+        "end_line_pos": 9,
+        "end_file_pos": 8,
+        "name": "layout.spacing",
+        "fixes": [
+            {
+                "type": "replace",
+                "edit": " ",
+                "start_line_no": 1,
+                "start_line_pos": 7,
+                "start_file_pos": 6,
+                "end_line_no": 1,
+                "end_line_pos": 9,
+                "end_file_pos": 8,
+            }
+        ],
+        "warning": False,
+    },
+    {
+        "code": "AL03",
+        "start_line_no": 1,
+        "start_line_pos": 12,
+        "start_file_pos": 11,
+        "end_line_no": 1,
+        "end_line_pos": 13,
+        "end_file_pos": 12,
+        "description": "Column expression without alias. Use explicit `AS` clause.",
+        "name": "aliasing.expression",
+        "fixes": [],
+        "warning": False,
+    },
+    {
+        "code": "CP01",
+        "start_line_no": 1,
+        "start_line_pos": 20,
+        "start_file_pos": 19,
+        "end_line_no": 1,
+        "end_line_pos": 22,
+        "end_file_pos": 21,
+        "description": "Keywords must be consistently upper case.",
+        "name": "capitalisation.keywords",
+        "fixes": [
+            {
+                "type": "replace",
+                "edit": "AS",
+                "start_line_no": 1,
+                "start_line_pos": 20,
+                "start_file_pos": 19,
+                "end_line_no": 1,
+                "end_line_pos": 22,
+                "end_file_pos": 21,
+            }
+        ],
+        "warning": False,
+    },
+    {
+        "code": "LT01",
+        "description": (
+            "Expected only single space before naked identifier. Found '  '."
+        ),
+        "start_line_no": 1,
+        "start_line_pos": 22,
+        "start_file_pos": 21,
+        "end_line_no": 1,
+        "end_line_pos": 24,
+        "end_file_pos": 23,
+        "name": "layout.spacing",
+        "fixes": [
+            {
+                "type": "replace",
+                "edit": " ",
+                "start_line_no": 1,
+                "start_line_pos": 22,
+                "start_file_pos": 21,
+                "end_line_no": 1,
+                "end_line_pos": 24,
+                "end_file_pos": 23,
+            }
+        ],
+        "warning": False,
+    },
+    {
+        "code": "CP02",
+        "start_line_no": 1,
+        "start_line_pos": 24,
+        "start_file_pos": 23,
+        "end_line_no": 1,
+        "end_line_pos": 27,
+        "end_file_pos": 26,
+        "description": "Unquoted identifiers must be consistently lower case.",
+        "name": "capitalisation.identifiers",
+        "fixes": [
+            {
+                "type": "replace",
+                "edit": "foo",
+                "start_line_no": 1,
+                "start_line_pos": 24,
+                "start_file_pos": 23,
+                "end_line_no": 1,
+                "end_line_pos": 27,
+                "end_file_pos": 26,
+            }
+        ],
+        "warning": False,
+    },
+    {
+        "code": "LT01",
+        "description": "Expected only single space before 'from' keyword. Found '  '.",
+        "start_line_no": 1,
+        "start_line_pos": 27,
+        "start_file_pos": 26,
+        "end_line_no": 1,
+        "end_line_pos": 29,
+        "end_file_pos": 28,
+        "name": "layout.spacing",
+        "fixes": [
+            {
+                "type": "replace",
+                "edit": " ",
+                "start_line_no": 1,
+                "start_line_pos": 27,
+                "start_file_pos": 26,
+                "end_line_no": 1,
+                "end_line_pos": 29,
+                "end_file_pos": 28,
+            }
+        ],
+        "warning": False,
+    },
+    {
+        "code": "CP01",
+        "start_line_no": 1,
+        "start_line_pos": 29,
+        "start_file_pos": 28,
+        "end_line_no": 1,
+        "end_line_pos": 33,
+        "end_file_pos": 32,
+        "description": "Keywords must be consistently upper case.",
+        "name": "capitalisation.keywords",
+        "fixes": [
+            {
+                "type": "replace",
+                "edit": "FROM",
+                "start_line_no": 1,
+                "start_line_pos": 29,
+                "start_file_pos": 28,
+                "end_line_no": 1,
+                "end_line_pos": 33,
+                "end_file_pos": 32,
+            }
+        ],
+        "warning": False,
+    },
+    {
+        "code": "CP02",
+        "start_line_no": 1,
+        "start_line_pos": 34,
+        "start_file_pos": 33,
+        "end_line_no": 1,
+        "end_line_pos": 41,
+        "end_file_pos": 40,
+        "description": "Unquoted identifiers must be consistently lower case.",
+        "name": "capitalisation.identifiers",
+        "fixes": [
+            {
+                "type": "replace",
+                "edit": "mytable",
+                "start_line_no": 1,
+                "start_line_pos": 34,
+                "start_file_pos": 33,
+                "end_line_no": 1,
+                "end_line_pos": 41,
+                "end_file_pos": 40,
+            }
+        ],
+        "warning": False,
+    },
+    {
+        "code": "LT12",
+        "start_line_no": 1,
+        "start_line_pos": 41,
+        "start_file_pos": 40,
+        "end_line_no": 1,
+        "end_line_pos": 41,
+        "end_file_pos": 40,
+        "description": "Files must end with a single trailing newline.",
+        "name": "layout.end_of_file",
+        "fixes": [
+            {
+                "type": "create_after",
+                "edit": "\n",
+                "start_line_no": 1,
+                "start_lin
+
+
+### File: test/api/info_test.py
+"""Test using sqlfluff to extract elements of queries."""
+
+import sqlfluff
+from sqlfluff.core.linter import RuleTuple
+
+
+def test__api__info_dialects():
+    """Basic linting of dialects."""
+    dialects = sqlfluff.list_dialects()
+    assert isinstance(dialects, list)
+    # Turn it into a dict so we can look for items in there.
+    dialect_dict = {dialect.label: dialect for dialect in dialects}
+    # Check the ansi dialect works
+    assert "ansi" in dialect_dict
+    ansi = dialect_dict["ansi"]
+    assert ansi.label == "ansi"
+    assert ansi.name == "ANSI"
+    assert ansi.inherits_from == "nothing"
+    assert "This is the base dialect" in ansi.docstring
+    # Check one other works
+    assert "postgres" in dialect_dict
+    postgres = dialect_dict["postgres"]
+    assert postgres.label == "postgres"
+    assert postgres.name == "PostgreSQL"
+    assert postgres.inherits_from == "ansi"
+    assert "this is often the dialect to use" in postgres.docstring
+
+
+def test__api__info_rules():
+    """Basic linting of dialects."""
+    rules = sqlfluff.list_rules()
+    assert isinstance(rules, list)
+    assert (
+        RuleTuple(
+            code="LT01",
+            name="layout.spacing",
+            description="Inappropriate Spacing.",
+            groups=("all", "core", "layout"),
+            aliases=(
+                "L001",
+                "L005",
+                "L006",
+                "L008",
+                "L023",
+                "L024",
+                "L039",
+                "L048",
+                "L071",
+            ),
+        )
+        in rules
+    )
+
+
+
+### File: test/utils/testing/conditional_imports_test.py
+"""Test conditional import paths when pytest is not available."""
+
+import builtins
+import sys
+from unittest.mock import MagicMock, patch
+
+import pytest
+
+
+def test_testing_rules_error_message():
+    """Test that _ensure_pytest gives helpful error message."""
+    import sqlfluff.utils.testing.rules
+    from sqlfluff.utils.testing.rules import _ensure_pytest
+
+    original_pytest = sqlfluff.utils.testing.rules.pytest
+    try:
+        # Temporarily set pytest to None to simulate ImportError path
+        sqlfluff.utils.testing.rules.pytest = None
+        with pytest.raises(ImportError, match="testutils") as exc_info:
+            _ensure_pytest()
+        assert "pytest is required" in str(exc_info.value)
+    finally:
+        # Restore original pytest
+        sqlfluff.utils.testing.rules.pytest = original_pytest
+
+
+def test_testing_logging_error_message():
+    """Test that _ensure_pytest_logging gives helpful error message."""
+    import sqlfluff.utils.testing.logging
+    from sqlfluff.utils.testing.logging import (
+        LogCaptureHandler,
+        _ensure_pytest_logging,
+        _remove_ansi_escape_sequences,
+    )
+
+    try:
+        # Simulate ImportError path by setting to None
+        sqlfluff.utils.testing.logging.LogCaptureHandler = None
+        sqlfluff.utils.testing.logging._remove_ansi_escape_sequences = None
+        with pytest.raises(ImportError, match="testutils") as exc_info:
+            _ensure_pytest_logging()
+        assert "pytest is required" in str(exc_info.value)
+    finally:
+        # Restore original values
+        sqlfluff.utils.testing.logging.LogCaptureHandler = LogCaptureHandler
+        sqlfluff.utils.testing.logging._remove_ansi_escape_sequences = (
+            _remove_ansi_escape_sequences
+        )
+
+
+def test_sqlfluff_init_registers_assert_rewrite_when_pytest_available():
+    """sqlfluff.__init__ calls pytest.register_assert_rewrite when pytest is importable."""
+    mock_pytest = MagicMock()
+    saved = sys.modules.pop("sqlfluff", None)
+    try:
+        with patch.dict(sys.modules, {"pytest": mock_pytest}):
+            import sqlfluff  # noqa: F401
+        mock_pytest.register_assert_rewrite.assert_called_once_with(
+            "sqlfluff.utils.testing"
+        )
+    finally:
+        if saved is not None:
+            sys.modules["sqlfluff"] = saved
+        elif "sqlfluff" in sys.modules:
+            del sys.modules["sqlfluff"]
+
+
+def test_sqlfluff_init_handles_missing_pytest():
+    """Importing sqlfluff when pytest is unavailable does not raise an error."""
+    real_import = builtins.__import__
+
+    def import_without_pytest(name, *args, **kwargs):  # type: ignore[no-untyped-def]
+        if name == "pytest":
+            raise ImportError("No module named 'pytest'")
+        return real_import(name, *args, **kwargs)
+
+    saved = sys.modules.pop("sqlfluff", None)
+    try:
+        with patch("builtins.__import__", side_effect=import_without_pytest):
+            import sqlfluff  # noqa: F401
+    finally:
+        if saved is not None:
+            sys.modules["sqlfluff"] = saved
+        elif "sqlfluff" in sys.modules:
+            del sys.modules["sqlfluff"]
+
+
+def test_ensure_pytest_does_not_raise_when_pytest_available():
+    """_ensure_pytest() succeeds without raising when pytest is importable."""
+    from sqlfluff.utils.testing.rules import _ensure_pytest
+
+    _ensure_pytest()  # Should not raise
+
+
+def test_ensure_pytest_logging_does_not_raise_when_pytest_available():
+    """_ensure_pytest_logging() succeeds without raising when pytest is importable."""
+    from sqlfluff.utils.testing.logging import _ensure_pytest_logging
+
+    _ensure_pytest_logging()  # Should not raise
+
+
+
+### File: test/utils/reflow/depthmap_test.py
+"""Tests for the depthmap object."""
+
+from sqlfluff.core import Linter
+from sqlfluff.utils.reflow.depthmap import DepthMap, StackPosition
+
+
+def parse_ansi_string(sql, config):
+    """Parse an ansi sql string for testing."""
+    linter = Linter(config=config)
+    return linter.parse_string(sql).tree
+
+
+def test_reflow_depthmap_from_parent(default_config):
+    """Test map construction from a root segment."""
+    sql = "SELECT 1"
+    root = parse_ansi_string(sql, default_config)
+
+    dm = DepthMap.from_parent(root)
+
+    # We use UUIDS in the depth map so we can't assert their value.
+    # What we can do is use them.
+
+    # Check that we get the right depths.
+    assert [dm.depth_info[seg.uuid].stack_depth for seg in root.raw_segments] == [
+        4,
+        4,
+        4,
+        5,
+        4,
+        1,
+    ]
+    # Check they all share the same first three hash and
+    # class type elements (except the end of file marker at the end).
+    # These should be the file, statement and select statement.
+    expected = ({"file", "base"}, {"statement", "base"}, {"select_statement", "base"})
+    assert all(
+        dm.depth_info[seg.uuid].stack_class_types[:3] == expected
+        for seg in root.raw_segments[:-1]
+    )
+    first_hashes = dm.depth_info[root.raw_segments[0].uuid].stack_hashes[:3]
+    assert all(
+        dm.depth_info[seg.uuid].stack_hashes[:3] == first_hashes
+        for seg in root.raw_segments[:-1]
+    )
+
+    # While we're here, test the DepthInfo.common_with method
+    select_keyword_di = dm.depth_info[root.raw_segments[0].uuid]
+    numeric_one_di = dm.depth_info[root.raw_segments[3].uuid]
+    assert len(select_keyword_di.common_with(numeric_one_di)) == 4
+
+
+def test_reflow_depthmap_from_raws_and_root(default_config):
+    """Test that the indirect route is equivalent to the direct route."""
+    sql = "SELECT 1"
+    root = parse_ansi_string(sql, default_config)
+
+    # Direct route
+    dm_direct = DepthMap.from_parent(root)
+
+    # Indirect route.
+    dm_indirect = DepthMap.from_raws_and_root(root.raw_segments, root)
+
+    # The depth info dict depends on the sequence so we only need
+    # to check those are equal.
+    assert dm_direct.depth_info == dm_indirect.depth_info
+
+
+def test_reflow_depthmap_order_by(default_config):
+    """Test depth mapping of an order by clause."""
+    sql = "SELECT * FROM foo ORDER BY bar DESC\n"
+    root = parse_ansi_string(sql, default_config)
+    # Get the `ORDER` and `DESC` segments.
+    order_seg = None
+    desc_seg = None
+    for raw in root.raw_segments:
+        if raw.raw_upper == "ORDER":
+            order_seg = raw
+        elif raw.raw_upper == "DESC":
+            desc_seg = raw
+    # Make sure we find them
+    assert order_seg
+    assert desc_seg
+
+    # Generate a depth map
+    depth_map = DepthMap.from_parent(root)
+    # Check their depth info
+    order_seg_di = depth_map.get_depth_info(order_seg)
+    desc_seg_di = depth_map.get_depth_info(desc_seg)
+    # Make sure they both contain an order by clause.
+    assert frozenset({"base", "orderby_clause"}) in order_seg_di.stack_class_types
+    assert frozenset({"base", "orderby_clause"}) in desc_seg_di.stack_class_types
+    # Get the ID of one and make sure it's in the other
+    order_by_hash = order_seg_di.stack_hashes[
+        order_seg_di.stack_class_types.index(frozenset({"base", "orderby_clause"}))
+    ]
+    assert order_by_hash in order_seg_di.stack_hashes
+    assert order_by_hash in desc_seg_di.stack_hashes
+    # Get the position information
+    order_stack_pos = order_seg_di.stack_positions[order_by_hash]
+    desc_stack_pos = desc_seg_di.stack_positions[order_by_hash]
+    # Make sure the position information is correct
+    print(order_stack_pos)
+    print(desc_stack_pos)
+    assert order_stack_pos == StackPosition(idx=0, len=9, type="start")
+    # NOTE: Even though idx 7 is not the end, the _type_ of this location
+    # is still an "end" because the following elements are non-code.
+    assert desc_stack_pos == StackPosition(idx=7, len=9, type="end")
+
+
+
+### File: test/utils/reflow/conftest.py
+"""Common test fixtures for reflow modules."""
+
+import pytest
+
+from sqlfluff.core import FluffConfig
+
+
+@pytest.fixture()
+def default_config():
+    """Return the default config for reflow tests."""
+    return FluffConfig(overrides={"dialect": "ansi"})
+
+
+
+### File: test/utils/reflow/rebreak_test.py
+"""Tests for rebreak methods.
+
+Specifically:
+- ReflowSequence.rebreak()
+"""
+
+import logging
+
+import pytest
+
+from sqlfluff.core import Linter
+from sqlfluff.utils.reflow.sequence import ReflowSequence
+
+
+def parse_ansi_string(sql, config):
+    """Parse an ansi sql string for testing."""
+    linter = Linter(config=config)
+    return linter.parse_string(sql).tree
+
+
+@pytest.mark.parametrize(
+    "raw_sql_in,raw_sql_out",
+    [
+        # Trivial Case
+        ("select 1", "select 1"),
+        # These rely on the default config being for leading operators
+        ("select 1\n+2", "select 1\n+2"),
+        ("select 1+\n2", "select 1\n+ 2"),  # NOTE: Implicit respace.
+        ("select\n  1 +\n  2", "select\n  1\n  + 2"),
+        ("select\n  1 +\n  -- comment\n  2", "select\n  1\n  -- comment\n  + 2"),
+        # These rely on the default config being for trailing commas
+        ("select a,b", "select a,b"),
+        ("select a\n,b", "select a,\nb"),
+        ("select\n  a\n  , b", "select\n  a,\n  b"),
+        ("select\n    a\n    , b", "select\n    a,\n    b"),
+        ("select\n  a\n    , b", "select\n  a,\n    b"),
+        ("select\n  a\n  -- comment\n  , b", "select\n  a,\n  -- comment\n  b"),
+    ],
+)
+def test_reflow__sequence_rebreak_root(raw_sql_in, raw_sql_out, default_config, caplog):
+    """Test the ReflowSequence.rebreak() method directly.
+
+    Focused around a whole segment.
+    """
+    root = parse_ansi_string(raw_sql_in, default_config)
+    print(root.stringify())
+    seq = ReflowSequence.from_root(root, config=default_config)
+    for idx, elem in enumerate(seq.elements):
+        print(idx, elem)
+
+    with caplog.at_level(logging.DEBUG, logger="sqlfluff.rules.reflow"):
+        new_seq = seq.rebreak()
+
+    print(new_seq.get_fixes())
+    assert new_seq.get_raw() == raw_sql_out
+
+
+@pytest.mark.parametrize(
+    "raw_sql_in,target_idx,seq_sql_in,seq_sql_out",
+    [
+        ("select 1+\n(2+3)", 4, "1+\n(", "1\n+ ("),
+        ("select a,\n(b+c)", 4, "a,\n(", "a,\n("),
+        ("select a\n  , (b+c)", 6, "a\n  , (", "a,\n  ("),
+        # Here we don't have enough context to rebreak it so
+        # it should be left unaltered.
+        ("select a,\n(b+c)", 6, ",\n(b", ",\n(b"),
+        # This intentionally targets an incomplete span.
+        ("select a<=b", 4, "a<=", "a<="),
+    ],
+)
+def test_reflow__sequence_rebreak_target(
+    raw_sql_in, target_idx, seq_sql_in, seq_sql_out, default_config, caplog
+):
+    """Test the ReflowSequence.rebreak() method directly.
+
+    Focused around a target segment. This intentionally
+    stretches some of the span logic.
+    """
+    root = parse_ansi_string(raw_sql_in, default_config)
+    print(root.stringify())
+    target = root.raw_segments[target_idx]
+    print("Target: ", target)
+    seq = ReflowSequence.from_around_target(target, root, config=default_config)
+    for idx, elem in enumerate(seq.elements):
+        print(idx, elem)
+    assert seq.get_raw() == seq_sql_in
+
+    with caplog.at_level(logging.DEBUG, logger="sqlfluff.rules.reflow"):
+        new_seq = seq.rebreak()
+
+    print(new_seq.get_fixes())
+    assert new_seq.get_raw() == seq_sql_out
+
+
+
+### File: test/utils/reflow/respace_test.py
+"""Tests for respacing methods.
+
+These are mostly on the ReflowPoint class.
+"""
+
+import logging
+
+import pytest
+
+from sqlfluff.core import Linter
+from sqlfluff.utils.reflow.elements import ReflowPoint
+from sqlfluff.utils.reflow.helpers import fixes_from_results
+from sqlfluff.utils.reflow.sequence import ReflowSequence
+
+
+def parse_ansi_string(sql, config):
+    """Parse an ansi sql string for testing."""
+    linter = Linter(config=config)
+    return linter.parse_string(sql).tree
+
+
+@pytest.mark.parametrize(
+    "raw_sql_in,kwargs,raw_sql_out",
+    [
+        # Basic cases
+        ("select 1+2", {}, "select 1 + 2"),
+        ("select    1   +   2    ", {}, "select 1 + 2"),
+        # Check newline handling
+        ("select\n    1   +   2", {}, "select\n    1 + 2"),
+        ("select\n  1   +   2", {}, "select\n  1 + 2"),
+        ("select\n  1   +   2", {"strip_newlines": True}, "select 1 + 2"),
+        # Check filtering
+        ("select  \n  1   +   2 \n ", {}, "select\n  1 + 2\n"),
+        ("select  \n  1   +   2 \n ", {"filter": "all"}, "select\n  1 + 2\n"),
+        ("select  \n  1   +   2 \n ", {"filter": "inline"}, "select  \n  1 + 2 \n "),
+        ("select  \n  1   +   2 \n ", {"filter": "newline"}, "select\n  1   +   2\n"),
+    ],
+)
+def test_reflow__sequence_respace(
+    raw_sql_in, kwargs, raw_sql_out, default_config, caplog
+):
+    """Test the ReflowSequence.respace() method directly."""
+    root = parse_ansi_string(raw_sql_in, default_config)
+    seq = ReflowSequence.from_root(root, config=default_config)
+
+    with caplog.at_level(logging.DEBUG, logger="sqlfluff.rules.reflow"):
+        new_seq = seq.respace(**kwargs)
+
+    assert new_seq.get_raw() == raw_sql_out
+
+
+@pytest.mark.parametrize(
+    "raw_sql_in,point_idx,kwargs,raw_point_sql_out,fixes_out",
+    [
+        # Basic cases
+        ("select    1", 1, {}, " ", {("replace", "    ")}),
+        ("select 1+2", 3, {}, " ", {("create_after", "1")}),
+        ("select (1+2)", 3, {}, "", set()),
+        ("select (  1+2)", 3, {}, "", {("delete", "  ")}),
+        # Newline handling
+        ("select\n1", 1, {}, "\n", set()),
+        ("select\n  1", 1, {}, "\n  ", set()),
+        ("select  \n  1", 1, {}, "\n  ", {("delete", "  ")}),
+        (
+            "select  \n 1",
+            1,
+            {"strip_newlines": True},
+            " ",
+            {("delete", "\n"), ("delete", " "), ("replace", "  ")},
+        ),
+        (
+            "select ( \n  1)",
+            3,
+            {"strip_newlines": True},
+            "",
+            {("delete", "\n"), ("delete", " "), ("delete", "  ")},
+        ),
+    ],
+)
+def test_reflow__point_respace_point(
+    raw_sql_in, point_idx, kwargs, raw_point_sql_out, fixes_out, default_config, caplog
+):
+    """Test the ReflowPoint.respace_point() method directly.
+
+    NOTE: This doesn't check any pre-existing fixes.
+    That should be a separate more specific test.
+    """
+    root = parse_ansi_string(raw_sql_in, default_config)
+    seq = ReflowSequence.from_root(root, config=default_config)
+    pnt = seq.elements[point_idx]
+    assert isinstance(pnt, ReflowPoint)
+
+    with caplog.at_level(logging.DEBUG, logger="sqlfluff.rules.reflow"):
+        results, new_pnt = pnt.respace_point(
+            prev_block=seq.elements[point_idx - 1],
+            next_block=seq.elements[point_idx + 1],
+            root_segment=root,
+            lint_results=[],
+            **kwargs,
+        )
+
+    assert new_pnt.raw == raw_point_sql_out
+    # NOTE: We use set comparison, because ordering isn't important for fixes.
+    assert {
+        (fix.edit_type, fix.anchor.raw) for fix in fixes_from_results(results)
+    } == fixes_out
+
+
+
+### File: test/utils/reflow/reindent_test.py
+"""Tests for reindenting methods.
+
+Specifically:
+- ReflowPoint.indent_to()
+- ReflowPoint.get_indent()
+- deduce_line_indent()
+"""
+
+import logging
+import sys
+from typing import Callable
+
+import pytest
+
+from sqlfluff.core import FluffConfig, Linter
+from sqlfluff.core.linter.fix import apply_fixes, compute_anchor_edit_info
+from sqlfluff.core.plugin import hookimpl
+from sqlfluff.core.plugin.host import get_plugin_manager, purge_plugin_manager
+from sqlfluff.core.templaters import RawTemplater
+from sqlfluff.core.templaters.base import RawFileSlice, TemplatedFileSlice
+from sqlfluff.core.templaters.jinja import JinjaTemplater
+from sqlfluff.utils.reflow.helpers import deduce_line_indent, fixes_from_results
+from sqlfluff.utils.reflow.reindent import (
+    _crawl_indent_points,
+    _IndentLine,
+    _IndentPoint,
+    lint_indent_points,
+)
+from sqlfluff.utils.reflow.sequence import ReflowSequence
+
+
+def parse_ansi_string(sql, config):
+    """Parse an ansi sql string for testing."""
+    linter = Linter(config=config)
+    return linter.parse_string(sql).tree
+
+
+class SpecialMarkerInserter(JinjaTemplater):
+    """Inserts special marker slices in a sliced file.
+
+    Some templater plugins might insert custom marker slices that are of zero source
+    string length, including an empty source string.  This mock templater simulates
+    this behavior by adding a marker slice like this after every block_start slice.
+    """
+
+    name = "special_marker_inserter"
+
+    def slice_file(
+        self, raw_str: str, render_func: Callable[[str], str], config=None
+    ) -> tuple[list[RawFileSlice], list[TemplatedFileSlice], str]:
+        """Patch a sliced file returned by the superclass."""
+        raw_sliced, sliced_file, templated_str = super().slice_file(
+            raw_str, render_func, config
+        )
+
+        patched_sliced_file = []
+        for templated_slice in sliced_file:
+            patched_sliced_file.append(templated_slice)
+            # Add an EMPTY special_marker slice after every block_start.
+            if templated_slice.slice_type == "block_start":
+                # Note that both the source_slice AND the templated_slice are empty.
+                source_pos = templated_slice.source_slice.stop
+                templated_pos = templated_slice.templated_slice.stop
+                patched_sliced_file.append(
+                    TemplatedFileSlice(
+                        "special_marker",
+                        slice(source_pos, source_pos),
+                        slice(templated_pos, templated_pos),
+                    )
+                )
+
+        return raw_sliced, patched_sliced_file, templated_str
+
+
+@hookimpl
+def get_templaters() -> list[type[RawTemplater]]:
+    """Return templaters provided by this test module."""
+    return [SpecialMarkerInserter]
+
+
+@pytest.mark.parametrize(
+    "raw_sql_in,elem_idx,indent_to,point_sql_out",
+    [
+        # Trivial Case
+        ("select\n  1", 1, "  ", "\n  "),
+        # Change existing indents
+        ("select\n  1", 1, "    ", "\n    "),
+        ("select\n  1", 1, " ", "\n "),
+        ("select\n1", 1, "  ", "\n  "),
+        ("select\n  1", 1, "", "\n"),
+        # Create new indents
+        ("select 1", 1, "  ", "\n  "),
+        ("select 1", 1, " ", "\n "),
+        ("select 1", 1, "", "\n"),
+        ("select      1", 1, "  ", "\n  "),
+    ],
+)
+def test_reflow__point_indent_to(
+    raw_sql_in, elem_idx, indent_to, point_sql_out, default_config, caplog
+):
+    """Test the ReflowPoint.indent_to() method directly."""
+    root = parse_ansi_string(raw_sql_in, default_config)
+    print(root.stringify())
+    seq = ReflowSequence.from_root(root, config=default_config)
+    elem = seq.elements[elem_idx]
+    print("Element: ", elem)
+
+    with caplog.at_level(logging.DEBUG, logger="sqlfluff.rules.reflow"):
+        new_fixes, new_point = elem.indent_to(
+            indent_to,
+            before=seq.elements[elem_idx - 1].segments[-1],
+            after=seq.elements[elem_idx + 1].segments[0],
+        )
+
+    print(new_fixes)
+    assert new_point.raw == point_sql_out
+
+
+@pytest.mark.parametrize(
+    "raw_sql_in,elem_idx,indent_out",
+    [
+        # Null case
+        ("select 1", 1, None),
+        # Trivial Case
+        ("select\n  1", 1, "  "),
+        # Harder Case (i.e. take the last indent)
+        ("select\n \n  \n   1", 1, "   "),
+    ],
+)
+def test_reflow__point_get_indent(
+    raw_sql_in, elem_idx, indent_out, default_config, caplog
+):
+    """Test the ReflowPoint.get_indent() method directly."""
+    root = parse_ansi_string(raw_sql_in, default_config)
+    print(root.stringify())
+    seq = ReflowSequence.from_root(root, config=default_config)
+    elem = seq.elements[elem_idx]
+    print("Element: ", elem)
+
+    with caplog.at_level(logging.DEBUG, logger="sqlfluff.rules.reflow"):
+        result = elem.get_indent()
+
+    assert result == indent_out
+
+
+@pytest.mark.parametrize(
+    "raw_sql_in,target_raw,indent_out",
+    [
+        # Trivial case
+        ("select 1", "select", ""),
+        ("select 1", "1", ""),
+        # Easy Case
+        ("select\n  1", "1", "  "),
+        # Harder Cases (i.e. take the last indent)
+        ("select\n \n  \n   1", "1", "   "),
+        ("select\n \n  \n   1+2+3+4", "4", "   "),
+        ("select\n   1 + 2", "2", "   "),
+    ],
+)
+def test_reflow__deduce_line_indent(
+    raw_sql_in, target_raw, indent_out, default_config, caplog
+):
+    """Test the deduce_line_indent() method directly."""
+    root = parse_ansi_string(raw_sql_in, default_config)
+    print(root.stringify())
+
+    for target_seg in root.raw_segments:
+        if target_seg.raw == target_raw:
+            break
+    else:
+        raise ValueError("Target Raw Not Found")
+    print("Target: ", target_seg)
+
+    with caplog.at_level(logging.DEBUG, logger="sqlfluff.rules.reflow"):
+        result = deduce_line_indent(target_seg, root)
+
+    assert result == indent_out
+
+
+@pytest.mark.parametrize(
+    "raw_sql_in,templater,points_out",
+    [
+        # Trivial
+        (
+            "select 1",
+            "raw",
+            [
+                # No point at the start.
+                # Point after select (not newline)
+                _IndentPoint(
+                    idx=1,
+                    indent_impulse=1,
+                    indent_trough=0,
+                    initial_indent_balance=0,
+                    last_line_break_idx=None,
+                    is_line_break=False,
+                    untaken_indents=(),
+                ),
+                # Point after 1 (not newline either)
+                _IndentPoint(
+                    idx=3,
+                    indent_impulse=-1,
+                    indent_trough=-1,
+                    initial_indent_balance=1,
+                    last_line_break_idx=None,
+                    is_line_break=False,
+                    untaken_indents=(1,),
+                ),
+            ],
+        ),
+        (
+            "\nselect 1\n",
+            "raw",
+            [
+                # Start point
+                _IndentPoint(
+                    idx=0,
+                    indent_impulse=0,
+                    indent_trough=0,
+                    initial_indent_balance=0,
+                    last_line_break_idx=None,
+                    is_line_break=True,
+                    untaken_indents=(),
+                ),
+                # Point after select (not newline)
+                _IndentPoint(
+                    idx=2,
+                    indent_impulse=1,
+                    indent_trough=0,
+                    initial_indent_balance=0,
+                    last_line_break_idx=0,
+                    is_line_break=False,
+                    untaken_indents=(),
+                ),
+                # Point after 1 (is newline)
+                _IndentPoint(
+                    idx=4,
+                    indent_impulse=-1,
+                    indent_trough=-1,
+                    initial_indent_balance=1,
+                    last_line_break_idx=0,
+                    is_line_break=True,
+                    untaken_indents=(1,),
+                ),
+            ],
+        ),
+        (
+            "select\n1",
+            "raw",
+            [
+                # No point at the start.
+                # Point after select (not newline)
+                _IndentPoint(
+                    idx=1,
+                    indent_impulse=1,
+                    indent_trough=0,
+                    initial_indent_balance=0,
+                    last_line_break_idx=None,
+                    is_line_break=True,
+                    untaken_indents=(),
+                ),
+                # Point after 1 (is not newline)
+                _IndentPoint(
+                    idx=3,
+                    indent_impulse=-1,
+                    indent_trough=-1,
+                    initial_indent_balance=1,
+                    last_line_break_idx=1,
+                    is_line_break=False,
+                    untaken_indents=(),
+                ),
+            ],
+        ),
+        # More stretching cases.
+        (
+            "SELECT\n    r.a,\n    s.b\nFROM r\nJOIN s\n    "
+            "ON\n        r.a = s.a\n        AND true",
+            "raw",
+            [
+                # No point at the start.
+                # After SELECT
+                _IndentPoint(
+                    idx=1,
+                    indent_impulse=1,
+                    indent_trough=0,
+                    initial_indent_balance=0,
+                    last_line_break_idx=None,
+                    is_line_break=True,
+                    untaken_indents=(),
+                ),
+                _IndentPoint(
+                    idx=9,
+                    indent_impulse=0,
+                    indent_trough=0,
+                    initial_indent_balance=1,
+                    last_line_break_idx=1,
+                    is_line_break=True,
+                    untaken_indents=(),
+                ),
+                # Before FROM
+                _IndentPoint(
+                    idx=15,
+                    indent_impulse=-1,
+                    indent_trough=-1,
+          
+
+
+### File: test/utils/reflow/sequence_test.py
+"""Tests for the reflow module."""
+
+import logging
+
+import pytest
+
+from sqlfluff.core import Linter
+from sqlfluff.core.rules.base import LintFix
+from sqlfluff.utils.reflow.elements import ReflowBlock, ReflowPoint
+from sqlfluff.utils.reflow.sequence import ReflowSequence
+
+
+def parse_ansi_string(sql, config):
+    """Parse an ansi sql string for testing."""
+    linter = Linter(config=config)
+    return linter.parse_string(sql).tree
+
+
+def assert_reflow_structure(sequence, StartClass, raw_elems):
+    """Assert a ReflowSequence has the defined structure."""
+    assert [
+        [seg.raw for seg in elem.segments] for elem in sequence.elements
+    ] == raw_elems
+    # We can assert all the classes just by knowing which we should start with
+    assert all(type(elem) is StartClass for elem in sequence.elements[::2])
+    OtherClass = ReflowBlock if StartClass is ReflowPoint else ReflowPoint
+    assert all(type(elem) is OtherClass for elem in sequence.elements[1::2])
+
+
+@pytest.mark.parametrize(
+    "raw_sql,StartClass,raw_elems",
+    [
+        (
+            "select 1 +2",
+            ReflowBlock,
+            [
+                ["select"],
+                # NOTE: The empty strings are indents and dedents
+                ["", " "],
+                ["1"],
+                [" "],
+                ["+"],
+                [],
+                ["2"],
+                # indent (as point)
+                [""],
+                # end_of_file (as block)
+                [""],
+            ],
+        )
+    ],
+)
+def test_reflow_sequence_from_segments(
+    raw_sql, StartClass, raw_elems, default_config, caplog
+):
+    """Test direct sequence construction from segments."""
+    root = parse_ansi_string(raw_sql, default_config)
+    with caplog.at_level(logging.DEBUG, logger="sqlfluff.rules.reflow"):
+        result = ReflowSequence.from_raw_segments(
+            root.raw_segments, root, config=default_config
+        )
+    assert_reflow_structure(result, StartClass, raw_elems)
+
+
+@pytest.mark.parametrize(
+    "raw_sql,sides,target_idx,target_raw,StartClass,raw_elems",
+    [
+        (
+            "select 1 +2",
+            "both",
+            5,
+            "+",
+            ReflowBlock,
+            [
+                # We should have expanded as far as the blocks either side
+                ["1"],
+                [" "],
+                ["+"],
+                [],
+                ["2"],
+            ],
+        ),
+        (
+            "select 1 +2",
+            "before",
+            5,
+            "+",
+            ReflowBlock,
+            [
+                ["1"],
+                [" "],
+                ["+"],
+            ],
+        ),
+        (
+            "select 1 +2",
+            "after",
+            5,
+            "+",
+            ReflowBlock,
+            [
+                ["+"],
+                [],
+                ["2"],
+            ],
+        ),
+        (
+            "select 1 +2",
+            "before",
+            6,
+            "2",
+            ReflowBlock,
+            [
+                ["+"],
+                [],
+                ["2"],
+            ],
+        ),
+        (
+            "select 1 +2",
+            "both",
+            4,
+            " ",
+            ReflowBlock,
+            [
+                # Even targeting whitespace, we should get points either side.
+                ["1"],
+                [" "],
+                ["+"],
+            ],
+        ),
+        (
+            "select (1+2)",
+            "both",
+            5,
+            "1",
+            ReflowBlock,
+            [
+                # NOTE: We don't just stop at the indent, we go as far as code.
+                ["("],
+                # The indent sits in the point.
+                [""],
+                ["1"],
+                [],
+                ["+"],
+            ],
+        ),
+        (
+            "     SELECT 1     ",
+            "both",
+            1,
+            "SELECT",
+            ReflowPoint,
+            [
+                # We'll hit the edge of the file so start with a point.
+                ["     "],
+                ["SELECT"],
+                ["", " "],
+                ["1"],
+            ],
+        ),
+    ],
+)
+def test_reflow_sequence_from_around_target(
+    raw_sql,
+    sides,
+    target_idx,
+    target_raw,
+    StartClass,
+    raw_elems,
+    default_config,
+    caplog,
+):
+    """Test direct sequence construction from a target."""
+    root = parse_ansi_string(raw_sql, default_config)
+    print("Raw Segments:", root.raw_segments)
+    target = root.raw_segments[target_idx]
+    # Check we're aiming at the right place
+    assert target.raw == target_raw
+    with caplog.at_level(logging.DEBUG, logger="sqlfluff.rules.reflow"):
+        result = ReflowSequence.from_around_target(
+            target, root, config=default_config, sides=sides
+        )
+    assert_reflow_structure(result, StartClass, raw_elems)
+
+
+def test_reflow_sequence_from_around_target_non_raw(default_config, caplog):
+    """Test direct sequence construction from a target.
+
+    This time we use a target which isn't a RawSegment.
+    """
+    sql = "     SELECT 1     "
+    root = parse_ansi_string(sql, default_config)
+    # We should have a statement as a first level child.
+    statement = root.segments[1]
+    assert statement.is_type("statement")
+    assert statement.raw == "SELECT 1"
+    with caplog.at_level(logging.DEBUG, logger="sqlfluff.rules.reflow"):
+        result = ReflowSequence.from_around_target(
+            statement, root, config=default_config
+        )
+    # We should start with a point, because we hit the start of the file.
+    # It should also hit the end of the file and effectively cover all
+    # the raw segments of the file.
+    assert_reflow_structure(
+        result,
+        ReflowPoint,
+        [
+            ["     "],
+            ["SELECT"],
+            ["", " "],
+            ["1"],
+            # dedent - ws
+            ["", "     "],
+            # end of file
+            [""],
+        ],
+    )
+
+
+@pytest.mark.parametrize(
+    "raw_sql,filter,delete_indices,edit_indices",
+    [
+        # NOTE: These tests rely on the position of code *and non code* elements
+        # in the parsed sequence, so may need to be altered if the parse structure
+        # changes.
+        ("SELECT      \n   4", "all", [2], []),
+        ("SELECT \n 4, \n 6", "all", [2, 7], []),
+        ("SELECT \n 4, \n 6  ", "all", [2, 7, 12], []),
+        ("SELECT \n 4, 5,  6   ,    7 \n 6  ", "newline", [2, 17, 21], []),
+        ("SELECT \n 4, 5,  6   ,    7 \n 6  ", "inline", [12], [10, 14]),
+        ("SELECT \n 4, 5,  6    ,    7 \n 6  ", "all", [2, 12, 17, 21], [10, 14]),
+    ],
+)
+def test_reflow_sequence_respace_filter(
+    raw_sql, filter, delete_indices, edit_indices, default_config, caplog
+):
+    """Test iteration of trailing whitespace fixes."""
+    root = parse_ansi_string(raw_sql, default_config)
+    with caplog.at_level(logging.DEBUG, logger="sqlfluff.rules.reflow"):
+        sequence = ReflowSequence.from_root(root, config=default_config)
+    fixes = sequence.respace(filter=filter).get_fixes()
+
+    # assert deletes
+    assert [fix for fix in fixes if fix.edit_type == "delete"] == [
+        LintFix("delete", root.raw_segments[idx]) for idx in delete_indices
+    ]
+    # assert edits (with slightly less detail)
+    assert [
+        root.raw_segments.index(fix.anchor)
+        for fix in fixes
+        if fix.edit_type == "replace"
+    ] == edit_indices
+
+
+
+### File: test/utils/analysis/query_test.py
+"""Test the select_crawler module."""
+
+import pytest
+
+from sqlfluff.core.linter.linter import Linter
+from sqlfluff.utils.analysis.query import Query
+
+
+def _parse_and_crawl_outer(sql):
+    """Helper function for select crawlers.
+
+    Given a SQL statement this crawls the SQL and instantiates
+    a Query on the outer relevant segment.
+    """
+    linter = Linter(dialect="ansi")
+    parsed = linter.parse_string(sql)
+    # Make sure it's fully parsable.
+    assert "unparsable" not in parsed.tree.descendant_type_set
+    # Create a crawler from the root segment.
+    query = Query.from_root(parsed.tree, linter.dialect)
+    # Analyse the segment.
+    return query, linter
+
+
+@pytest.mark.parametrize(
+    "sql, expected_json",
+    [
+        (
+            # Test trivial query.
+            "select 1",
+            {"selectables": ["select 1"]},
+        ),
+        (
+            # Test set expression.
+            "select 1 union select 2",
+            {"selectables": ["select 1", "select 2"]},
+        ),
+        (
+            # Test multiple CTEs.
+            "with cte1 as (select 1 as x), cte2 as (select 2 as y) "
+            "select * from cte1 join cte2 using (x)",
+            {
+                "ctes": {
+                    "CTE1": {"selectables": ["select 1 as x"]},
+                    "CTE2": {"selectables": ["select 2 as y"]},
+                },
+                "query_type": "WithCompound",
+                "selectables": ["select * from cte1 join cte2 using (x)"],
+            },
+        ),
+        (
+            # Nested CTEs (from AM04 test suite)
+            """
+        with a as (
+            with b as (select 1 from c)
+            select * from b
+        )
+        select * from a
+        """,
+            {
+                "ctes": {
+                    "A": {
+                        "ctes": {"B": {"selectables": ["select 1 from c"]}},
+                        "query_type": "WithCompound",
+                        "selectables": ["select * from b"],
+                    }
+                },
+                "query_type": "WithCompound",
+                "selectables": ["select * from a"],
+            },
+        ),
+        (
+            # Nested CTEs (from AM04 test suite)
+            """
+        with b as (select 1 from c)
+        select * from (
+            with a as (select * from b)
+            select * from a
+        )
+        """,
+            {
+                "ctes": {"B": {"selectables": ["select 1 from c"]}},
+                "query_type": "WithCompound",
+                "selectables": [
+                    "select * from (\n"
+                    "            with a as (select * from b)\n"
+                    "            select * from a\n"
+                    "        )"
+                ],
+                "subqueries": [
+                    # NOTE: Subquery from the FROM clause.
+                    {
+                        "ctes": {"A": {"selectables": ["select * from b"]}},
+                        "query_type": "WithCompound",
+                        "selectables": ["select * from a"],
+                    },
+                ],
+            },
+        ),
+        (
+            # Test that subquery in "from" not included.
+            "select a.x from (select z from b)",
+            {
+                "selectables": ["select a.x from (select z from b)"],
+                "subqueries": [{"selectables": ["select z from b"]}],
+            },
+        ),
+        (
+            # Test that subquery in "from" / "join" not included.
+            "select a.x from a join (select z from b) as b on (a.x = b.x)",
+            {
+                "selectables": [
+                    "select a.x from a join (select z from b) as b on (a.x = b.x)"
+                ],
+                "subqueries": [{"selectables": ["select z from b"]}],
+            },
+        ),
+        (
+            # In CTE main query, test that subquery in "from" not included.
+            "with prep as (select 1) select a.x from (select z from b)",
+            {
+                "ctes": {"PREP": {"selectables": ["select 1"]}},
+                "query_type": "WithCompound",
+                "selectables": ["select a.x from (select z from b)"],
+                "subqueries": [{"selectables": ["select z from b"]}],
+            },
+        ),
+        (
+            # In CTE main query, test that subquery in "from" / "join" not included.
+            "with prep as (select 1) "
+            "select a.x from a join (select z from b) as b on (a.x = b.x)",
+            {
+                "ctes": {"PREP": {"selectables": ["select 1"]}},
+                "query_type": "WithCompound",
+                "selectables": [
+                    "select a.x from a join (select z from b) as b on (a.x = b.x)"
+                ],
+                "subqueries": [{"selectables": ["select z from b"]}],
+            },
+        ),
+        (
+            """with prep_1 as (
+    with d as (
+        select x, z from b
+    )
+    select * from d
+)
+select
+    a.x, a.y, b.z
+from a
+join prep_1 using (x)
+""",
+            {
+                "ctes": {
+                    "PREP_1": {
+                        "ctes": {
+                            "D": {"selectables": ["select x, z from b"]},
+                        },
+                        "query_type": "WithCompound",
+                        "selectables": ["select * from d"],
+                    }
+                },
+                "query_type": "WithCompound",
+                "selectables": [
+                    "select\n    a.x, a.y, b.z\nfrom a\njoin prep_1 using (x)"
+                ],
+            },
+        ),
+        # Test with a UNION as the main selectable of a WITH
+        (
+            "with a as (select 1), b as (select 2) "
+            "select * from a union select * from b\n",
+            {
+                "ctes": {
+                    "A": {"selectables": ["select 1"]},
+                    "B": {"selectables": ["select 2"]},
+                },
+                "query_type": "WithCompound",
+                "selectables": [
+                    "select * from a",
+                    "select * from b",
+                ],
+            },
+        ),
+        # Test with a VALUES clause in a WITH
+        (
+            "WITH txt AS ( VALUES (1, 'foo') ) SELECT * FROM txt\n",
+            {
+                "ctes": {
+                    "TXT": {"selectables": ["VALUES (1, 'foo')"]},
+                },
+                "query_type": "WithCompound",
+                "selectables": [
+                    "SELECT * FROM txt",
+                ],
+            },
+        ),
+        # Test with Subqueries
+        (
+            "SELECT (\n"
+            "    SELECT other_table.other_table_field_1 FROM other_table\n"
+            "    WHERE other_table.id = field_2\n"
+            ") FROM\n"
+            "(SELECT * FROM some_table) AS my_alias\n",
+            {
+                "selectables": [
+                    "SELECT (\n"
+                    "    SELECT other_table.other_table_field_1 FROM other_table\n"
+                    "    WHERE other_table.id = field_2\n"
+                    ") FROM\n"
+                    "(SELECT * FROM some_table) AS my_alias",
+                ],
+                "subqueries": [
+                    {
+                        "selectables": [
+                            "SELECT other_table.other_table_field_1 FROM other_table\n"
+                            "    WHERE other_table.id = field_2",
+                        ]
+                    },
+                    {"selectables": ["SELECT * FROM some_table"]},
+                ],
+            },
+        ),
+        # Test a MERGE
+        (
+            """MERGE INTO t USING (SELECT * FROM u) AS u ON (a = b)
+WHEN MATCHED THEN
+UPDATE SET a = b
+WHEN NOT MATCHED THEN
+INSERT (b) VALUES (c);""",
+            {
+                "selectables": [
+                    """MERGE INTO t USING (SELECT * FROM u) AS u ON (a = b)
+WHEN MATCHED THEN
+UPDATE SET a = b
+WHEN NOT MATCHED THEN
+INSERT (b) VALUES (c)"""  # NOTE: No trailing semicolon
+                ],
+                "subqueries": [{"selectables": ["SELECT * FROM u"]}],
+            },
+        ),
+        # Test a DELETE
+        (
+            """DELETE FROM agent1
+WHERE EXISTS(
+    SELECT customer.cust_id FROM customer
+    WHERE agent1.agent_code <> customer.agent_code);""",
+            {
+                "selectables": [
+                    """SELECT customer.cust_id FROM customer
+    WHERE agent1.agent_code <> customer.agent_code"""
+                ]
+            },
+        ),
+        # Test an UPDATE
+        (
+            """UPDATE my_table
+SET row_sum = (
+    SELECT COUNT(*) AS row_sum
+    FROM
+        another_table
+    WHERE
+        another_table.id = my_tableeee.id
+)""",
+            {
+                "selectables": [
+                    """SELECT COUNT(*) AS row_sum
+    FROM
+        another_table
+    WHERE
+        another_table.id = my_tableeee.id"""
+                ]
+            },
+        ),
+    ],
+)
+def test_select_crawler_constructor(sql, expected_json):
+    """Test Query when created using constructor."""
+    query, _ = _parse_and_crawl_outer(sql)
+    assert all(cte.cte_definition_segment is not None for cte in query.ctes.values())
+    query_dict = query.as_dict()
+    assert expected_json == query_dict
+
+
+def test_select_crawler_nested():
+    """Test invoking with an outer from_expression_segment."""
+    sql = """
+select
+    a.x, a.y, b.z
+from a
+join (
+    with d as (
+        select x, z from b
+    )
+    select * from d
+) using (x)
+    """
+    query, linter = _parse_and_crawl_outer(sql)
+
+    inner_from = (
+        query.selectables[0].select_info.table_aliases[1].from_expression_element
+    )
+    inner_select = next(inner_from.recursive_crawl("with_compound_statement"))
+    inner_query = Query.from_segment(inner_select, linter.dialect)
+    assert inner_query.as_dict() == {
+        "selectables": [
+            "select * from d",
+        ],
+        "ctes": {"D": {"selectables": ["select x, z from b"]}},
+        "query_type": "WithCompound",
+    }
+
+
+
+### File: test/dialects/__init__.py
+"""Tests for sqlfluff.dialects."""
+
+
+
+### File: test/dialects/snowflake_test.py
+"""Tests specific to the snowflake dialect."""
+
+import pytest
+
+from sqlfluff.core import Linter
+from sqlfluff.core.dialects import dialect_selector
+
+
+# Deprecated: All new tests should be added as .sql and .yml files under
+# `test/fixtures/dialects/snowflake`.
+# See test/fixtures/dialects/README.md for more details.
+@pytest.mark.parametrize(
+    "segment_cls,raw",
+    [
+        (
+            "CreateCloneStatementSegment",
+            "create table orders_clone_restore clone orders at (timestamp => "
+            "to_timestamp_tz('04/05/2013 01:02:03', 'mm/dd/yyyy hh24:mi:ss'));",
+        ),
+        ("ShowStatementSegment", "SHOW GRANTS ON ACCOUNT;"),
+        ("ShowStatementSegment", "show tables history in tpch.public;"),
+        ("ShowStatementSegment", "show future grants in schema sales.public;"),
+        (
+            "ShowStatementSegment",
+            "show replication databases with primary aws_us_west_2.myaccount1.mydb1;",
+        ),
+        (
+            "ShowStatementSegment",
+            "SHOW TERSE SCHEMAS HISTORY LIKE '%META%' IN DATABASE MYDB STARTS WITH "
+            "'INT' LIMIT 10 FROM 'LAST_SCHEMA';",
+        ),
+        ("ShowStatementSegment", "SHOW GRANTS TO ROLE SECURITYADMIN;"),
+        ("ShowStatementSegment", "SHOW GRANTS OF SHARE MY_SHARE;"),
+        # Testing https://github.com/sqlfluff/sqlfluff/issues/634
+        (
+            "SemiStructuredAccessorSegment",
+            "SELECT ID :: VARCHAR as id, OBJ : userId :: VARCHAR as user_id from x",
+        ),
+        ("DropUserStatementSegment", "DROP USER my_user;"),
+        ("AlterSessionStatementSegment", "ALTER SESSION SET TIMEZONE = 'UTC'"),
+        (
+            "AlterSessionStatementSegment",
+            "ALTER SESSION SET ABORT_DETACHED_QUERY = FALSE",
+        ),
+        ("AlterSessionStatementSegment", "ALTER SESSION SET JSON_INDENT = 5"),
+        (
+            "AlterSessionStatementSegment",
+            "ALTER SESSION UNSET ERROR_ON_NONDETERMINISTIC_MERGE;",
+        ),
+        (
+            "AlterSessionStatementSegment",
+            "ALTER SESSION UNSET TIME_OUTPUT_FORMAT, TWO_DIGIT_CENTURY_START;",
+        ),
+    ],
+)
+def test_snowflake_queries(segment_cls, raw, caplog):
+    """Test snowflake specific queries parse."""
+    lnt = Linter(dialect="snowflake")
+    parsed = lnt.parse_string(raw)
+    print(parsed.violations)
+    assert len(parsed.violations) == 0
+
+    # Find any unparsable statements
+    typs = parsed.tree.type_set()
+    assert "unparsable" not in typs
+
+    # Find the expected type in the parsed segment
+    seg_type = dialect_selector("snowflake").get_segment(segment_cls).type
+    child_segments = [seg for seg in parsed.tree.recursive_crawl(seg_type)]
+    assert len(child_segments) > 0
+    # If we get here the raw statement was parsed as expected
+

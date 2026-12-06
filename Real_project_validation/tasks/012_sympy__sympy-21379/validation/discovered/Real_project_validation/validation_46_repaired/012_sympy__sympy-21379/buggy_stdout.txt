@@ -1,0 +1,155 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______________________________ test_issue_21379 _______________________________
+
+self = sinh(z**(-1.0)*Piecewise((x, x < y), (y, True)))
+
+    def getit(self):
+        try:
+>           return self._assumptions[fact]
+E           KeyError: 'zero'
+
+sympy/core/assumptions.py:454: KeyError
+
+During handling of the above exception, another exception occurred:
+
+    def test_issue_21379():
+        # Scenario 1: Basic case with real symbols
+        x, y, z = symbols('x y z', real=True)
+        expr = exp(sinh(Piecewise((x, y > x), (y, True)) / z))
+        # Should not raise PolynomialError
+>       expr.subs({1: 1.0})
+
+tests/testcopilot_generated/test_generated.py:9: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+sympy/core/basic.py:949: in subs
+    rv = rv._subs(old, new, **kwargs)
+sympy/core/cache.py:72: in wrapper
+    retval = cfunc(*args, **kwargs)
+sympy/core/basic.py:1063: in _subs
+    rv = fallback(self, old, new)
+sympy/core/basic.py:1040: in fallback
+    rv = self.func(*args)
+sympy/core/cache.py:72: in wrapper
+    retval = cfunc(*args, **kwargs)
+sympy/core/function.py:473: in __new__
+    result = super().__new__(cls, *args, **options)
+sympy/core/cache.py:72: in wrapper
+    retval = cfunc(*args, **kwargs)
+sympy/core/function.py:285: in __new__
+    evaluated = cls.eval(*args)
+sympy/functions/elementary/exponential.py:369: in eval
+    if arg.is_zero:
+sympy/core/assumptions.py:458: in getit
+    return _ask(fact, self)
+sympy/core/assumptions.py:513: in _ask
+    _ask(pk, obj)
+sympy/core/assumptions.py:513: in _ask
+    _ask(pk, obj)
+sympy/core/assumptions.py:513: in _ask
+    _ask(pk, obj)
+sympy/core/assumptions.py:513: in _ask
+    _ask(pk, obj)
+sympy/core/assumptions.py:501: in _ask
+    a = evaluate(obj)
+sympy/functions/elementary/hyperbolic.py:251: in _eval_is_real
+    return (im%pi).is_zero
+sympy/core/decorators.py:266: in _func
+    return func(self, other)
+sympy/core/decorators.py:136: in binary_op_wrapper
+    return func(self, other)
+sympy/core/expr.py:280: in __mod__
+    return Mod(self, other)
+sympy/core/cache.py:72: in wrapper
+    retval = cfunc(*args, **kwargs)
+sympy/core/function.py:473: in __new__
+    result = super().__new__(cls, *args, **options)
+sympy/core/cache.py:72: in wrapper
+    retval = cfunc(*args, **kwargs)
+sympy/core/function.py:285: in __new__
+    evaluated = cls.eval(*args)
+sympy/core/mod.py:169: in eval
+    G = gcd(p, q)
+sympy/polys/polytools.py:5306: in gcd
+    (F, G), opt = parallel_poly_from_expr((f, g), *gens, **args)
+sympy/polys/polytools.py:4340: in parallel_poly_from_expr
+    return _parallel_poly_from_expr(exprs, opt)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+exprs = [Piecewise((x, x < y), (y, True))*im(z**(-1.0)), pi]
+opt = {'gens': (Piecewise((x, x < y), (y, True)), im(z**(-1.0)), pi)}
+
+    def _parallel_poly_from_expr(exprs, opt):
+        """Construct polynomials from expressions. """
+        from sympy.functions.elementary.piecewise import Piecewise
+    
+        if len(exprs) == 2:
+            f, g = exprs
+    
+            if isinstance(f, Poly) and isinstance(g, Poly):
+                f = f.__class__._from_poly(f, opt)
+                g = g.__class__._from_poly(g, opt)
+    
+                f, g = f.unify(g)
+    
+                opt.gens = f.gens
+                opt.domain = f.domain
+    
+                if opt.polys is None:
+                    opt.polys = True
+    
+                return [f, g], opt
+    
+        origs, exprs = list(exprs), []
+        _exprs, _polys = [], []
+    
+        failed = False
+    
+        for i, expr in enumerate(origs):
+            expr = sympify(expr)
+    
+            if isinstance(expr, Basic):
+                if expr.is_Poly:
+                    _polys.append(i)
+                else:
+                    _exprs.append(i)
+    
+                    if opt.expand:
+                        expr = expr.expand()
+            else:
+                failed = True
+    
+            exprs.append(expr)
+    
+        if failed:
+            raise PolificationFailed(opt, origs, exprs, True)
+    
+        if _polys:
+            # XXX: this is a temporary solution
+            for i in _polys:
+                exprs[i] = exprs[i].as_expr()
+    
+        reps, opt = _parallel_dict_from_expr(exprs, opt)
+        if not opt.gens:
+            raise PolificationFailed(opt, origs, exprs, True)
+    
+        for k in opt.gens:
+            if isinstance(k, Piecewise):
+>               raise PolynomialError("Piecewise generators do not make sense")
+E               sympy.polys.polyerrors.PolynomialError: Piecewise generators do not make sense
+
+sympy/polys/polytools.py:4399: PolynomialError
+=============================== warnings summary ===============================
+sympy/external/importtools.py:158
+  [LOCAL_PATH_OMITTED] DeprecationWarning: distutils Version classes are deprecated. Use packaging.version instead.
+    if LooseVersion(modversion) < LooseVersion(min_module_version):
+
+../../../../miniconda3/envs/furqan_env/lib/python3.10/site-packages/_pytest/config/__init__.py:1373
+  [LOCAL_PATH_OMITTED] PytestConfigWarning: Unknown config option: doctestplus
+  
+    self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/testcopilot_generated/test_generated.py::test_issue_21379 - symp...
+1 failed, 2 warnings in 0.96s
