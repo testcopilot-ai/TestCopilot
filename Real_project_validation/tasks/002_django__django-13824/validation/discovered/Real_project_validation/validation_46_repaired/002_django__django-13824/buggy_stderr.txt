@@ -1,0 +1,48 @@
+test_static_url_absolute_path (testcopilot_generated.test_generated.MediaURLStaticURLPrefixTest) ... ok
+test_static_url_http_ip_address (testcopilot_generated.test_generated.MediaURLStaticURLPrefixTest) ... ok
+test_static_url_http_localhost_port (testcopilot_generated.test_generated.MediaURLStaticURLPrefixTest) ... ok
+test_static_url_http_server_no_trailing_slash (testcopilot_generated.test_generated.MediaURLStaticURLPrefixTest) ... FAIL
+test_static_url_http_server_trailing_slash (testcopilot_generated.test_generated.MediaURLStaticURLPrefixTest) ... FAIL
+test_static_url_https_minio_no_tld (testcopilot_generated.test_generated.MediaURLStaticURLPrefixTest) ... FAIL
+test_static_url_none (testcopilot_generated.test_generated.MediaURLStaticURLPrefixTest) ... ok
+
+======================================================================
+FAIL: test_static_url_http_server_no_trailing_slash (testcopilot_generated.test_generated.MediaURLStaticURLPrefixTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "[LOCAL_PATH_OMITTED]", line 43, in test_static_url_http_server_no_trailing_slash
+    self.assertEqual(value, 'http://server')
+AssertionError: '/subpath/http://server' != 'http://server'
+- /subpath/http://server
+? ---------
++ http://server
+
+
+======================================================================
+FAIL: test_static_url_http_server_trailing_slash (testcopilot_generated.test_generated.MediaURLStaticURLPrefixTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "[LOCAL_PATH_OMITTED]", line 18, in test_static_url_http_server_trailing_slash
+    self.assertEqual(value, 'http://server/')
+AssertionError: '/subpath/http://server/' != 'http://server/'
+- /subpath/http://server/
+? ---------
++ http://server/
+
+
+======================================================================
+FAIL: test_static_url_https_minio_no_tld (testcopilot_generated.test_generated.MediaURLStaticURLPrefixTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "[LOCAL_PATH_OMITTED]", line 23, in test_static_url_https_minio_no_tld
+    self.assertEqual(value, 'https://minio/static/')
+AssertionError: '/subpath/https://minio/static/' != 'https://minio/static/'
+- /subpath/https://minio/static/
+? ---------
++ https://minio/static/
+
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.043s
+
+FAILED (failures=3)

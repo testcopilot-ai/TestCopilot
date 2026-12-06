@@ -1,0 +1,58 @@
+test_static_url_absolute_path (testcopilot_generated.test_generated.MediaURLStaticURLPrefixTest)
+STATIC_URL='/absolute/path/' should not get a '/' prefix. ... ok
+test_static_url_http_with_path (testcopilot_generated.test_generated.MediaURLStaticURLPrefixTest)
+STATIC_URL='http://minio/static/' should not get a '/' prefix. ... FAIL
+test_static_url_http_with_port (testcopilot_generated.test_generated.MediaURLStaticURLPrefixTest)
+STATIC_URL='http://localhost:8000/static/' should not get a '/' prefix. ... ok
+test_static_url_http_with_trailing_slash_no_path (testcopilot_generated.test_generated.MediaURLStaticURLPrefixTest)
+STATIC_URL='http://server/' should not get a '/' prefix. ... FAIL
+test_static_url_http_without_trailing_slash (testcopilot_generated.test_generated.MediaURLStaticURLPrefixTest)
+STATIC_URL='http://server' should not get a '/' prefix. ... FAIL
+test_static_url_https_with_path (testcopilot_generated.test_generated.MediaURLStaticURLPrefixTest)
+STATIC_URL='https://cdn.example.com/assets/' should not get a '/' prefix. ... ok
+test_static_url_none (testcopilot_generated.test_generated.MediaURLStaticURLPrefixTest)
+STATIC_URL=None should remain None. ... ok
+
+======================================================================
+FAIL: test_static_url_http_with_path (testcopilot_generated.test_generated.MediaURLStaticURLPrefixTest)
+STATIC_URL='http://minio/static/' should not get a '/' prefix.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "[LOCAL_PATH_OMITTED]", line 14, in test_static_url_http_with_path
+    self.assertEqual(settings.STATIC_URL, 'http://minio/static/')
+AssertionError: '/http://minio/static/' != 'http://minio/static/'
+- /http://minio/static/
+? -
++ http://minio/static/
+
+
+======================================================================
+FAIL: test_static_url_http_with_trailing_slash_no_path (testcopilot_generated.test_generated.MediaURLStaticURLPrefixTest)
+STATIC_URL='http://server/' should not get a '/' prefix.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "[LOCAL_PATH_OMITTED]", line 9, in test_static_url_http_with_trailing_slash_no_path
+    self.assertEqual(settings.STATIC_URL, 'http://server/')
+AssertionError: '/http://server/' != 'http://server/'
+- /http://server/
+? -
++ http://server/
+
+
+======================================================================
+FAIL: test_static_url_http_without_trailing_slash (testcopilot_generated.test_generated.MediaURLStaticURLPrefixTest)
+STATIC_URL='http://server' should not get a '/' prefix.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "[LOCAL_PATH_OMITTED]", line 39, in test_static_url_http_without_trailing_slash
+    self.assertEqual(settings.STATIC_URL, 'http://server')
+AssertionError: '/http://server' != 'http://server'
+- /http://server
+? -
++ http://server
+
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.051s
+
+FAILED (failures=3)

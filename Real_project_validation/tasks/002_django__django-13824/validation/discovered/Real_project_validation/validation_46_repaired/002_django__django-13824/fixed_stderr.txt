@@ -1,0 +1,12 @@
+test_static_url_absolute_path (testcopilot_generated.test_generated.MediaURLStaticURLPrefixTest) ... ok
+test_static_url_http_ip_address (testcopilot_generated.test_generated.MediaURLStaticURLPrefixTest) ... ok
+test_static_url_http_localhost_port (testcopilot_generated.test_generated.MediaURLStaticURLPrefixTest) ... ok
+test_static_url_http_server_no_trailing_slash (testcopilot_generated.test_generated.MediaURLStaticURLPrefixTest) ... ok
+test_static_url_http_server_trailing_slash (testcopilot_generated.test_generated.MediaURLStaticURLPrefixTest) ... ok
+test_static_url_https_minio_no_tld (testcopilot_generated.test_generated.MediaURLStaticURLPrefixTest) ... ok
+test_static_url_none (testcopilot_generated.test_generated.MediaURLStaticURLPrefixTest) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.004s
+
+OK

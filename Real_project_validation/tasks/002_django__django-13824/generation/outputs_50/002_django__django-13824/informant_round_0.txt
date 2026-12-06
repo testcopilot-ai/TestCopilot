@@ -1,0 +1,9 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The test assumes that HttpResponseRedirect has a 'preserve_request' attribute, which is not part of Django's current codebase. This would require a production-code patch to add that attribute, violating criterion 3 and 4.",
+  "violations": [
+    "3. The test must not require fixed code.",
+    "4. The test must not contain a production-code patch.",
+    "5. The test must contain meaningful assertions. (Assertions on non-existent attributes are not meaningful.)"
+  ]
+}
