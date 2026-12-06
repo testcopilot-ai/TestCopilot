@@ -1,0 +1,8 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The test imports from 'celery' and 'unittest' which are not part of Django's testing framework; it uses TestCase instead of Django's TestCase; it does not follow Django regression-test methodology (e.g., no use of django.test.TestCase, no test client setup via Django).",
+  "violations": [
+    "The test must be consistent with Django regression-test methodology.",
+    "The test must be executable Python syntax (imports from non-Django packages may not be available in the Django test environment)."
+  ]
+}
