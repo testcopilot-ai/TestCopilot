@@ -1,0 +1,76 @@
+.....                                                                    [100%]
+=============================== warnings summary ===============================
+requests/packages/urllib3/connectionpool.py:383
+  [LOCAL_PATH_OMITTED] DeprecationWarning: invalid escape sequence '\*'
+    """
+
+requests/packages/urllib3/connectionpool.py:651
+  [LOCAL_PATH_OMITTED] DeprecationWarning: invalid escape sequence '\*'
+    """
+
+requests/packages/urllib3/poolmanager.py:36
+  [LOCAL_PATH_OMITTED] DeprecationWarning: invalid escape sequence '\*'
+    """
+
+requests/models.py:681
+  [LOCAL_PATH_OMITTED] DeprecationWarning: invalid escape sequence '\*'
+    """Returns the json-encoded content of a response, if any.
+
+requests/api.py:48
+  [LOCAL_PATH_OMITTED] DeprecationWarning: invalid escape sequence '\*'
+    """Sends a GET request. Returns :class:`Response` object.
+
+requests/api.py:59
+  [LOCAL_PATH_OMITTED] DeprecationWarning: invalid escape sequence '\*'
+    """Sends a OPTIONS request. Returns :class:`Response` object.
+
+requests/api.py:70
+  [LOCAL_PATH_OMITTED] DeprecationWarning: invalid escape sequence '\*'
+    """Sends a HEAD request. Returns :class:`Response` object.
+
+requests/api.py:81
+  [LOCAL_PATH_OMITTED] DeprecationWarning: invalid escape sequence '\*'
+    """Sends a POST request. Returns :class:`Response` object.
+
+requests/api.py:92
+  [LOCAL_PATH_OMITTED] DeprecationWarning: invalid escape sequence '\*'
+    """Sends a PUT request. Returns :class:`Response` object.
+
+requests/api.py:103
+  [LOCAL_PATH_OMITTED] DeprecationWarning: invalid escape sequence '\*'
+    """Sends a PATCH request. Returns :class:`Response` object.
+
+requests/api.py:114
+  [LOCAL_PATH_OMITTED] DeprecationWarning: invalid escape sequence '\*'
+    """Sends a DELETE request. Returns :class:`Response` object.
+
+requests/sessions.py:366
+  [LOCAL_PATH_OMITTED] DeprecationWarning: invalid escape sequence '\*'
+    """Sends a GET request. Returns :class:`Response` object.
+
+requests/sessions.py:376
+  [LOCAL_PATH_OMITTED] DeprecationWarning: invalid escape sequence '\*'
+    """Sends a OPTIONS request. Returns :class:`Response` object.
+
+requests/sessions.py:386
+  [LOCAL_PATH_OMITTED] DeprecationWarning: invalid escape sequence '\*'
+    """Sends a HEAD request. Returns :class:`Response` object.
+
+requests/sessions.py:396
+  [LOCAL_PATH_OMITTED] DeprecationWarning: invalid escape sequence '\*'
+    """Sends a POST request. Returns :class:`Response` object.
+
+requests/sessions.py:406
+  [LOCAL_PATH_OMITTED] DeprecationWarning: invalid escape sequence '\*'
+    """Sends a PUT request. Returns :class:`Response` object.
+
+requests/sessions.py:416
+  [LOCAL_PATH_OMITTED] DeprecationWarning: invalid escape sequence '\*'
+    """Sends a PATCH request. Returns :class:`Response` object.
+
+requests/sessions.py:426
+  [LOCAL_PATH_OMITTED] DeprecationWarning: invalid escape sequence '\*'
+    """Sends a DELETE request. Returns :class:`Response` object.
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+5 passed, 18 warnings in 0.22s
