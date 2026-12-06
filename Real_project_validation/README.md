@@ -64,11 +64,12 @@ Real_project_validation/
 
 Task directories contain available issue descriptions, repository metadata, scenario outputs, generated tests, repair artifacts and validation evidence. Artifact availability varies by task. For the three Django replacement tasks, `generation/canonical_generated_test.py` is the test suite to replay, `input/task_metadata_public.json` records source revisions, and `validation/paired_validation.json` records the paired outcome.
 
-The following files are authoritative for the final evaluation:
+The following files provide the dataset composition and
+experimental results:
 
-- [Final cohort](Real_world_projects/selection/swebench_balanced_50_LOCAL.csv)
-- [Per-task validation results](Real_world_projects/selection/final_replaced_50_validation_results.csv)
-- [Aggregate validation summary](Real_world_projects/selection/final_replaced_50_validation_summary.json)
+- [Selected real-world tasks](selection/swebench_balanced_50_LOCAL.csv)
+- [Task-level validation results](selection/final_replaced_50_validation_results.csv)
+- [Overall evaluation results](selection/final_replaced_50_validation_summary.json)
 
 Historical audits and intermediate outputs, where included, are supporting records rather than alternative definitions of the final cohort.
 
