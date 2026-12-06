@@ -1,0 +1,17 @@
+Scenarios:
+
+1. Condition: Minor tick locations that exactly coincide with major tick locations (e.g., 00:00 hours on a day boundary) are tested. Expected behavior: The minor tick labels at those positions should be visible and displayed. This scenario exposes the reported issue because the bug causes minor tick labels at major tick positions to be missing, whereas they should appear.
+
+2. Condition: The `remove_overlapping_locs` property is set to `False` on an axis. Expected behavior: All minor tick locations, including those overlapping with major tick locations, are retained and their labels are displayed. This scenario exposes the issue because the buggy version always removes overlapping minor ticks, but the fix introduces a toggle to control this behavior.
+
+3. Condition: The `remove_overlapping_locs` property is set to `True` (the default) on an axis. Expected behavior: Minor tick locations that overlap with major tick locations are removed, and their labels are not displayed. This scenario exposes the issue because the buggy version incorrectly removes overlapping minor ticks even when they should be shown, and the fix makes this behavior configurable.
+
+4. Condition: The `get_minorticklocs()` method is called after setting `remove_overlapping_locs` to `False`. Expected behavior: The returned list of minor tick locations includes all locations, including those that coincide with major tick locations. This scenario exposes the issue because the buggy version always filters out overlapping locations, but the fix allows the filtering to be disabled.
+
+5. Condition: The `get_minorticklocs()` method is called after setting `remove_overlapping_locs` to `True`. Expected behavior: The returned list of minor tick locations excludes those that coincide with major tick locations. This scenario exposes the issue because the buggy version always performs this filtering, and the fix makes it conditional on the property.
+
+6. Condition: The `get_minor_ticks()` method is called after setting `remove_overlapping_locs` to `False`. Expected behavior: The number of minor tick instances returned matches the total number of minor tick locations, including overlapping ones. This scenario exposes the issue because the buggy version would return fewer ticks due to the filtering, but the fix allows the full set when overlapping is allowed.
+
+7. Condition: The `get_minorticklabels()` method is called after setting `remove_overlapping_locs` to `False`. Expected behavior: The number of minor tick labels returned matches the total number of minor tick locations, including overlapping ones. This scenario exposes the issue because the buggy version would return fewer labels, causing missing labels at major tick positions.
+
+8. Condition: The `get_minorticklines()` method is called after setting `remove_overlapping_locs` to `False`. Expected behavior: The number of minor tick lines returned is twice the total number of minor tick locations (since each tick has two lines), including overlapping ones. This scenario exposes the issue because the buggy version would return fewer lines, indicating that overlapping minor ticks are incorrectly suppressed.
