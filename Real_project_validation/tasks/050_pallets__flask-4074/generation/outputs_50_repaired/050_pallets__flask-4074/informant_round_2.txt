@@ -1,0 +1,5 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The test 'test_unique_blueprint_names' expects a ValueError when registering the same blueprint twice with the same name, but the fixed version (2.0.1) issues a UserWarning instead of raising an error. This violates the requirement that the test must pass on the fixed checkout.",
+  "violations": ["2", "7"]
+}
