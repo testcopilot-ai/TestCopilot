@@ -1,0 +1,8 @@
+........                                                                 [100%]
+=============================== warnings summary ===============================
+tests/testcopilot_generated/test_generated.py: 20 warnings
+  [LOCAL_PATH_OMITTED] FutureWarning: use_inf_as_na option is deprecated and will be removed in a future version. Convert inf values to NaN before operating instead.
+    with pd.option_context('mode.use_inf_as_na', True):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+8 passed, 20 warnings in 6.88s

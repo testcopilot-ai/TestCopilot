@@ -1,0 +1,5 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The test uses a custom class TestPairGridMultiIndex instead of the existing TestPairGrid class, violating Django/seaborn regression-test methodology. Also, the test does not align with the provided test_patch which adds a method to TestPairGrid.",
+  "violations": ["6", "1"]
+}

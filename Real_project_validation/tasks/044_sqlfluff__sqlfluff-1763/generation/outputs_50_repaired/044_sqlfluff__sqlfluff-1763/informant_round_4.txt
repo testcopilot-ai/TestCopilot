@@ -1,0 +1,8 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The test imports from 'sqlfluff.util' which is not a valid module path; the function '_extract_whats_changed_section' is not part of the public API and likely resides in a different module. This violates criterion 3 (test must not require fixed code) and criterion 6 (consistency with Django regression-test methodology).",
+  "violations": [
+    "3. The test must not require fixed code.",
+    "6. The test must be consistent with Django regression-test methodology."
+  ]
+}

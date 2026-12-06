@@ -1,0 +1,8 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The test for modifier letter apostrophe (U+02BC) expects the function to return the entire body, but the issue is that the function should handle this variant correctly. The test contradicts the requirement.",
+  "violations": [
+    "1. The test must align with the issue / functional requirement.",
+    "5. The test must contain meaningful assertions."
+  ]
+}
