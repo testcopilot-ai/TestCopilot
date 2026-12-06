@@ -1,0 +1,8 @@
+{
+  "verdict": "FAIL",
+  "feedback": "Test uses 'self.temporary_migration_module()' which is not available in the test class; it is a method of the existing MakeMigrationsTests class. The test must be a method of MakeMigrationsTests or use a proper migration module setup.",
+  "violations": [
+    "The test must be consistent with Django regression-test methodology.",
+    "The test must be executable Python syntax."
+  ]
+}

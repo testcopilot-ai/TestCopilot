@@ -1,0 +1,10 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The generated test file contains a production-code patch (the diff block at the top) and includes test methods that are not derived from the provided scenarios (e.g., test_makemigrations_consistency_check_normal, test_makemigrations_inconsistent_history_db_failure_with_conflicts). Additionally, the test file uses 'self.captureOutput()' which is not a standard Django TestCase method, and the test for non-default database alias uses '--database' option which is not part of the makemigrations command.",
+  "violations": [
+    "The test must not contain a production-code patch.",
+    "The test must be derived from the generated scenarios.",
+    "The test must be consistent with Django regression-test methodology.",
+    "The test must be executable Python syntax."
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The generated testcases include a patch-like diff block that is not part of the test code, violating the requirement that tests must not contain a production-code patch. Additionally, the test file contains a diff header and patch content that should not be present in a standalone test.",
+  "violations": [
+    "The test must not contain a production-code patch.",
+    "The test must be executable Python syntax."
+  ]
+}
