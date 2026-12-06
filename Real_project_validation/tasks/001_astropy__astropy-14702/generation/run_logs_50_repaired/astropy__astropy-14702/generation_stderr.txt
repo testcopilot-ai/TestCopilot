@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "[LOCAL_PATH_OMITTED]", line 835, in <module>
+    main()
+  File "[LOCAL_PATH_OMITTED]", line 622, in main
+    raise FileNotFoundError(f"Missing issue file: {issue_path}")
+FileNotFoundError: Missing issue file: [LOCAL_PATH_OMITTED]

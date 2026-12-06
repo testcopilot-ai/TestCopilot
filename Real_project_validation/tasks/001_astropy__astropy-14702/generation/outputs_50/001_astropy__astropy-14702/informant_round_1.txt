@@ -1,0 +1,8 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The test uses Django's SimpleTestCase but the project is astropy, not Django. Also, the test contains a patch or production-code change (e.g., writing mock files to build_lib).",
+  "violations": [
+    "The test must be consistent with Django regression-test methodology.",
+    "The test must not contain a production-code patch."
+  ]
+}

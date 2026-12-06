@@ -1,0 +1,12 @@
+{
+  "index": 1,
+  "instance_id": "astropy__astropy-14702",
+  "repo": "astropy/astropy",
+  "returncode": 1,
+  "status": "GEN_FAIL",
+  "generated_test": "[LOCAL_PATH_OMITTED]",
+  "generated_tests": 0,
+  "stdout": "[LOCAL_PATH_OMITTED]",
+  "stderr": "[LOCAL_PATH_OMITTED]",
+  "elapsed_seconds": 0.17
+}

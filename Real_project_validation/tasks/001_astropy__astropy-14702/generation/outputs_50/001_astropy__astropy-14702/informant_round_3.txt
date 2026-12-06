@@ -1,0 +1,9 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The test file contains a patch (production-code change) in the form of mock astropy package files written to disk, which violates criterion 4. Additionally, the tests import from 'setup' which is not a standard Django/astropy test pattern and may not be executable in the regression test suite.",
+  "violations": [
+    "4. The test must not contain a production-code patch.",
+    "6. The test must be consistent with Django regression-test methodology.",
+    "7. The test must be executable Python syntax."
+  ]
+}

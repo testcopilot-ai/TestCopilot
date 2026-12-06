@@ -1,0 +1,3240 @@
+### File: setup.py
+#!/usr/bin/env python
+# Licensed under a 3-clause BSD style license - see LICENSE.rst
+
+# NOTE: The configuration for the package, including the name, version, and
+# other information are set in the setup.cfg file.
+
+import sys
+
+# First provide helpful messages if contributors try and run legacy commands
+# for tests or docs.
+
+TEST_HELP = """
+Note: running tests is no longer done using 'python setup.py test'. Instead
+you will need to run:
+
+    tox -e test
+
+If you don't already have tox installed, you can install it with:
+
+    pip install tox
+
+If you only want to run part of the test suite, you can also use pytest
+directly with::
+
+    pip install -e .[test]
+    pytest
+
+For more information, see:
+
+  https://docs.astropy.org/en/latest/development/testguide.html#running-tests
+"""
+
+if 'test' in sys.argv:
+    print(TEST_HELP)
+    sys.exit(1)
+
+DOCS_HELP = """
+Note: building the documentation is no longer done using
+'python setup.py build_docs'. Instead you will need to run:
+
+    tox -e build_docs
+
+If you don't already have tox installed, you can install it with:
+
+    pip install tox
+
+You can also build the documentation with Sphinx directly using::
+
+    pip install -e .[docs]
+    cd docs
+    make html
+
+For more information, see:
+
+  https://docs.astropy.org/en/latest/install.html#builddocs
+"""
+
+if 'build_docs' in sys.argv or 'build_sphinx' in sys.argv:
+    print(DOCS_HELP)
+    sys.exit(1)
+
+
+# Only import these if the above checks are okay
+# to avoid masking the real problem with import error.
+from setuptools import setup  # noqa
+from extension_helpers import get_extensions  # noqa
+
+setup(ext_modules=get_extensions())
+
+
+
+### File: conftest.py
+# Licensed under a 3-clause BSD style license - see LICENSE.rst
+
+# This file is the main file used when running tests with pytest directly,
+# in particular if running e.g. ``pytest docs/``.
+
+import os
+import tempfile
+
+import hypothesis
+
+from astropy import __version__
+
+try:
+    from pytest_astropy_header.display import PYTEST_HEADER_MODULES, TESTED_VERSIONS
+except ImportError:
+    PYTEST_HEADER_MODULES = {}
+    TESTED_VERSIONS = {}
+
+
+# This has to be in the root dir or it will not display in CI.
+def pytest_configure(config):
+    PYTEST_HEADER_MODULES['PyERFA'] = 'erfa'
+    PYTEST_HEADER_MODULES['Cython'] = 'cython'
+    PYTEST_HEADER_MODULES['Scikit-image'] = 'skimage'
+    PYTEST_HEADER_MODULES['asdf'] = 'asdf'
+    PYTEST_HEADER_MODULES['pyarrow'] = 'pyarrow'
+    TESTED_VERSIONS['Astropy'] = __version__
+
+
+# This has to be in the root dir or it will not display in CI.
+def pytest_report_header(config):
+    # This gets added after the pytest-astropy-header output.
+    return (f'ARCH_ON_CI: {os.environ.get("ARCH_ON_CI", "undefined")}\n'
+            f'IS_CRON: {os.environ.get("IS_CRON", "undefined")}\n')
+
+
+# Tell Hypothesis that we might be running slow tests, to print the seed blob
+# so we can easily reproduce failures from CI, and derive a fuzzing profile
+# to try many more inputs when we detect a scheduled build or when specifically
+# requested using the HYPOTHESIS_PROFILE=fuzz environment variable or
+# `pytest --hypothesis-profile=fuzz ...` argument.
+
+hypothesis.settings.register_profile(
+    'ci', deadline=None, print_blob=True, derandomize=True
+)
+hypothesis.settings.register_profile(
+    'fuzzing', deadline=None, print_blob=True, max_examples=1000
+)
+default = 'fuzzing' if (os.environ.get('IS_CRON') == 'true' and os.environ.get('ARCH_ON_CI') not in ('aarch64', 'ppc64le')) else 'ci'  # noqa: E501
+hypothesis.settings.load_profile(os.environ.get('HYPOTHESIS_PROFILE', default))
+
+# Make sure we use temporary directories for the config and cache
+# so that the tests are insensitive to local configuration.
+
+os.environ['XDG_CONFIG_HOME'] = tempfile.mkdtemp('astropy_config')
+os.environ['XDG_CACHE_HOME'] = tempfile.mkdtemp('astropy_cache')
+
+os.mkdir(os.path.join(os.environ['XDG_CONFIG_HOME'], 'astropy'))
+os.mkdir(os.path.join(os.environ['XDG_CACHE_HOME'], 'astropy'))
+
+# Note that we don't need to change the environment variables back or remove
+# them after testing, because they are only changed for the duration of the
+# Python process, and this configuration only matters if running pytest
+# directly, not from e.g. an IPython session.
+
+
+
+### File: .pyinstaller/run_astropy_tests.py
+import os
+import shutil
+import sys
+
+import erfa  # noqa
+import matplotlib
+import pytest
+
+import astropy  # noqa
+
+if len(sys.argv) == 3 and sys.argv[1] == '--astropy-root':
+    ROOT = sys.argv[2]
+else:
+    # Make sure we don't allow any arguments to be passed - some tests call
+    # sys.executable which becomes this script when producing a pyinstaller
+    # bundle, but we should just error in this case since this is not the
+    # regular Python interpreter.
+    if len(sys.argv) > 1:
+        print("Extra arguments passed, exiting early")
+        sys.exit(1)
+
+for root, dirnames, files in os.walk(os.path.join(ROOT, 'astropy')):
+
+    # NOTE: we can't simply use
+    # test_root = root.replace('astropy', 'astropy_tests')
+    # as we only want to change the one which is for the module, so instead
+    # we search for the last occurrence and replace that.
+    pos = root.rfind('astropy')
+    test_root = root[:pos] + 'astropy_tests' + root[pos + 7:]
+
+    # Copy over the astropy 'tests' directories and their contents
+    for dirname in dirnames:
+        final_dir = os.path.relpath(os.path.join(test_root, dirname), ROOT)
+        # We only copy over 'tests' directories, but not astropy/tests (only
+        # astropy/tests/tests) since that is not just a directory with tests.
+        if dirname == 'tests' and not root.endswith('astropy'):
+            shutil.copytree(os.path.join(root, dirname), final_dir, dirs_exist_ok=True)
+        else:
+            # Create empty __init__.py files so that 'astropy_tests' still
+            # behaves like a single package, otherwise pytest gets confused
+            # by the different conftest.py files.
+            init_filename = os.path.join(final_dir, '__init__.py')
+            if not os.path.exists(os.path.join(final_dir, '__init__.py')):
+                os.makedirs(final_dir, exist_ok=True)
+                with open(os.path.join(final_dir, '__init__.py'), 'w') as f:
+                    f.write("#")
+    # Copy over all conftest.py files
+    for file in files:
+        if file == 'conftest.py':
+            final_file = os.path.relpath(os.path.join(test_root, file), ROOT)
+            shutil.copy2(os.path.join(root, file), final_file)
+
+# Add the top-level __init__.py file
+with open(os.path.join('astropy_tests', '__init__.py'), 'w') as f:
+    f.write("#")
+
+# Remove test file that tries to import all sub-packages at collection time
+os.remove(os.path.join('astropy_tests', 'utils', 'iers', 'tests', 'test_leap_second.py'))
+
+# Remove convolution tests for now as there are issues with the loading of the C extension.
+# FIXME: one way to fix this would be to migrate the convolution C extension away from using
+# ctypes and using the regular extension mechanism instead.
+shutil.rmtree(os.path.join('astropy_tests', 'convolution'))
+os.remove(os.path.join('astropy_tests', 'modeling', 'tests', 'test_convolution.py'))
+os.remove(os.path.join('astropy_tests', 'modeling', 'tests', 'test_core.py'))
+os.remove(os.path.join('astropy_tests', 'visualization', 'tests', 'test_lupton_rgb.py'))
+
+# FIXME: PIL minversion check does not work
+os.remove(os.path.join('astropy_tests', 'visualization', 'wcsaxes', 'tests', 'test_misc.py'))
+os.remove(os.path.join('astropy_tests', 'visualization', 'wcsaxes', 'tests', 'test_wcsapi.py'))
+
+# FIXME: The following tests rely on the fully qualified name of classes which
+# don't seem to be the same.
+os.remove(os.path.join('astropy_tests', 'table', 'mixins', 'tests', 'test_registry.py'))
+
+# Copy the top-level conftest.py
+shutil.copy2(os.path.join(ROOT, 'astropy', 'conftest.py'),
+             os.path.join('astropy_tests', 'conftest.py'))
+
+# matplotlib hook in pyinstaller 5.0 and later no longer collects every backend, see
+# https://github.com/pyinstaller/pyinstaller/issues/6760
+matplotlib.use('svg')
+
+# We skip a few tests, which are generally ones that rely on explicitly
+# checking the name of the current module (which ends up starting with
+# astropy_tests rather than astropy).
+
+SKIP_TESTS = ['test_exception_logging_origin',
+              'test_log',
+              'test_configitem',
+              'test_config_noastropy_fallback',
+              'test_no_home',
+              'test_path',
+              'test_rename_path',
+              'test_data_name_third_party_package',
+              'test_pkg_finder',
+              'test_wcsapi_extension',
+              'test_find_current_module_bundle',
+              'test_minversion',
+              'test_imports',
+              'test_generate_config',
+              'test_generate_config2',
+              'test_create_config_file',
+              'test_download_parallel_fills_cache']
+
+# Run the tests!
+sys.exit(pytest.main(['astropy_tests',
+                      '-k ' + ' and '.join('not ' + test for test in SKIP_TESTS)],
+                     plugins=['pytest_astropy.plugin',
+                              'pytest_doctestplus.plugin',
+                              'pytest_openfiles.plugin',
+                              'pytest_remotedata.plugin',
+                              'pytest_astropy_header.display']))
+
+
+
+### File: .pyinstaller/hooks/hook-skyfield.py
+# NOTE: this hook should be added to
+# https://github.com/pyinstaller/pyinstaller-hooks-contrib
+# once that repository is ready for pull requests
+from PyInstaller.utils.hooks import collect_data_files
+
+datas = collect_data_files('skyfield')
+
+
+
+### File: astropy/__init__.py
+# Licensed under a 3-clause BSD style license - see LICENSE.rst
+"""
+Astropy is a package intended to contain core functionality and some
+common tools needed for performing astronomy and astrophysics research with
+Python. It also provides an index for other astronomy packages and tools for
+managing them.
+"""
+
+import os
+import sys
+
+from .version import version as __version__
+
+
+def _is_astropy_source(path=None):
+    """
+    Returns whether the source for this module is directly in an astropy
+    source distribution or checkout.
+    """
+
+    # If this __init__.py file is in ./astropy/ then import is within a source
+    # dir .astropy-root is a file distributed with the source, but that should
+    # not installed
+    if path is None:
+        path = os.path.join(os.path.dirname(__file__), os.pardir)
+    elif os.path.isfile(path):
+        path = os.path.dirname(path)
+
+    source_dir = os.path.abspath(path)
+    return os.path.exists(os.path.join(source_dir, '.astropy-root'))
+
+
+# The location of the online documentation for astropy
+# This location will normally point to the current released version of astropy
+if 'dev' in __version__:
+    online_docs_root = 'https://docs.astropy.org/en/latest/'
+else:
+    online_docs_root = f'https://docs.astropy.org/en/{__version__}/'
+
+
+from . import config as _config  # noqa: E402
+
+
+class Conf(_config.ConfigNamespace):
+    """
+    Configuration parameters for `astropy`.
+    """
+
+    unicode_output = _config.ConfigItem(
+        False,
+        'When True, use Unicode characters when outputting values, and '
+        'displaying widgets at the console.')
+    use_color = _config.ConfigItem(
+        sys.platform != 'win32',
+        'When True, use ANSI color escape sequences when writing to the console.',
+        aliases=['astropy.utils.console.USE_COLOR', 'astropy.logger.USE_COLOR'])
+    max_lines = _config.ConfigItem(
+        None,
+        description='Maximum number of lines in the display of pretty-printed '
+        'objects. If not provided, try to determine automatically from the '
+        'terminal size.  Negative numbers mean no limit.',
+        cfgtype='integer(default=None)',
+        aliases=['astropy.table.pprint.max_lines'])
+    max_width = _config.ConfigItem(
+        None,
+        description='Maximum number of characters per line in the display of '
+        'pretty-printed objects.  If not provided, try to determine '
+        'automatically from the terminal size. Negative numbers mean no '
+        'limit.',
+        cfgtype='integer(default=None)',
+        aliases=['astropy.table.pprint.max_width'])
+
+
+conf = Conf()
+
+
+# Define a base ScienceState for configuring constants and units
+from .utils.state import ScienceState  # noqa: E402
+
+
+class base_constants_version(ScienceState):
+    """
+    Base class for the real version-setters below
+    """
+    _value = 'test'
+
+    _versions = dict(test='test')
+
+    @classmethod
+    def validate(cls, value):
+        if value not in cls._versions:
+            raise ValueError(f'Must be one of {list(cls._versions.keys())}')
+        return cls._versions[value]
+
+    @classmethod
+    def set(cls, value):
+        """
+        Set the current constants value.
+        """
+        import sys
+        if 'astropy.units' in sys.modules:
+            raise RuntimeError('astropy.units is already imported')
+        if 'astropy.constants' in sys.modules:
+            raise RuntimeError('astropy.constants is already imported')
+
+        return super().set(value)
+
+
+class physical_constants(base_constants_version):
+    """
+    The version of physical constants to use
+    """
+    # Maintainers: update when new constants are added
+    _value = 'codata2018'
+
+    _versions = dict(codata2018='codata2018', codata2014='codata2014',
+                     codata2010='codata2010', astropyconst40='codata2018',
+                     astropyconst20='codata2014', astropyconst13='codata2010')
+
+
+class astronomical_constants(base_constants_version):
+    """
+    The version of astronomical constants to use
+    """
+    # Maintainers: update when new constants are added
+    _value = 'iau2015'
+
+    _versions = dict(iau2015='iau2015', iau2012='iau2012',
+                     astropyconst40='iau2015', astropyconst20='iau2015',
+                     astropyconst13='iau2012')
+
+
+# Create the test() function
+from .tests.runner import TestRunner  # noqa: E402
+
+test = TestRunner.make_test_runner_in(__path__[0])  # noqa: F821
+
+
+# if we are *not* in setup mode, import the logger and possibly populate the
+# configuration file with the defaults
+def _initialize_astropy():
+    try:
+        from .utils import _compiler  # noqa: F401
+    except ImportError:
+        if _is_astropy_source():
+            raise ImportError('You appear to be trying to import astropy from '
+                              'within a source checkout or from an editable '
+                              'installation without building the extension '
+                              'modules first. Either run:\n\n'
+                              '  pip install -e .\n\nor\n\n'
+                              '  python setup.py build_ext --inplace\n\n'
+                              'to make sure the extension modules are built ')
+        else:
+            # Outright broken installation, just raise standard error
+            raise
+
+
+# Set the bibtex entry to the article referenced in CITATION.
+def _get_bibtex():
+    citation_file = os.path.join(os.path.dirname(__file__), 'CITATION')
+
+    with open(citation_file, 'r') as citation:
+        refs = citation.read().split('@ARTICLE')[1:]
+        if len(refs) == 0:
+            return ''
+        bibtexreference = f'@ARTICLE{refs[0]}'
+    return bibtexreference
+
+
+__citation__ = __bibtex__ = _get_bibtex()
+
+from .logger import _init_log, _teardown_log  # noqa: E402, F401
+
+log = _init_log()
+
+_initialize_astropy()
+
+from .utils.misc import find_api_page  # noqa: E402, F401
+
+
+def online_help(query):
+    """
+    Search the online Astropy documentation for the given query.
+    Opens the results in the default web browser.  Requires an active
+    Internet connection.
+
+    Parameters
+    ----------
+    query : str
+        The search query.
+    """
+    import webbrowser
+    from urllib.parse import urlencode
+
+    version = __version__
+    if 'dev' in version:
+        version = 'latest'
+    else:
+        version = 'v' + version
+
+    url = f"https://docs.astropy.org/en/{version}/search.html?{urlencode({'q': query})}"
+    webbrowser.open(url)
+
+
+__dir_inc__ = ['__version__', '__githash__',
+               '__bibtex__', 'test', 'log', 'find_api_page', 'online_help',
+               'online_docs_root', 'conf', 'physical_constants',
+               'astronomical_constants']
+
+
+from types import ModuleType as __module_type__  # noqa: E402
+
+# Clean up top-level namespace--delete everything that isn't in __dir_inc__
+# or is a magic attribute, and that isn't a submodule of this package
+for varname in dir():
+    if not ((varname.startswith('__') and varname.endswith('__')) or
+            varname in __dir_inc__ or
+            (varname[0] != '_' and
+                isinstance(locals()[varname], __module_type__) and
+                locals()[varname].__name__.startswith(__name__ + '.'))):
+        # The last clause in the the above disjunction deserves explanation:
+        # When using relative imports like ``from .. import config``, the
+        # ``config`` variable is automatically created in the namespace of
+        # whatever module ``..`` resolves to (in this case astropy).  This
+        # happens a few times just in the module setup above.  This allows
+        # the cleanup to keep any public submodules of the astropy package
+        del locals()[varname]
+
+del varname, __module_type__
+
+
+
+### File: astropy/conftest.py
+# Licensed under a 3-clause BSD style license - see LICENSE.rst
+"""
+This file contains pytest configuration settings that are astropy-specific
+(i.e.  those that would not necessarily be shared by affiliated packages
+making use of astropy's test runner).
+"""
+import builtins
+import os
+import sys
+import tempfile
+import warnings
+
+try:
+    from pytest_astropy_header.display import PYTEST_HEADER_MODULES, TESTED_VERSIONS
+except ImportError:
+    PYTEST_HEADER_MODULES = {}
+    TESTED_VERSIONS = {}
+
+import pytest
+
+from astropy import __version__
+
+# This is needed to silence a warning from matplotlib caused by
+# PyInstaller's matplotlib runtime hook.  This can be removed once the
+# issue is fixed upstream in PyInstaller, and only impacts us when running
+# the tests from a PyInstaller bundle.
+# See https://github.com/astropy/astropy/issues/10785
+if getattr(sys, 'frozen', False) and hasattr(sys, '_MEIPASS'):
+    # The above checks whether we are running in a PyInstaller bundle.
+    warnings.filterwarnings("ignore", "(?s).*MATPLOTLIBDATA.*",
+                            category=UserWarning)
+
+# Note: while the filterwarnings is required, this import has to come after the
+# filterwarnings above, because this attempts to import matplotlib:
+from astropy.utils.compat.optional_deps import HAS_MATPLOTLIB  # noqa: E402
+
+if HAS_MATPLOTLIB:
+    import matplotlib
+
+matplotlibrc_cache = {}
+
+
+@pytest.fixture
+def ignore_matplotlibrc():
+    # This is a fixture for tests that use matplotlib but not pytest-mpl
+    # (which already handles rcParams)
+    from matplotlib import pyplot as plt
+    with plt.style.context({}, after_reset=True):
+        yield
+
+
+@pytest.fixture
+def fast_thread_switching():
+    """Fixture that reduces thread switching interval.
+
+    This makes it easier to provoke race conditions.
+    """
+    old = sys.getswitchinterval()
+    sys.setswitchinterval(1e-6)
+    yield
+    sys.setswitchinterval(old)
+
+
+def pytest_configure(config):
+    from astropy.utils.iers import conf as iers_conf
+
+    # Disable IERS auto download for testing
+    iers_conf.auto_download = False
+
+    builtins._pytest_running = True
+    # do not assign to matplotlibrc_cache in function scope
+    if HAS_MATPLOTLIB:
+        with warnings.catch_warnings():
+            warnings.simplefilter('ignore')
+            matplotlibrc_cache.update(matplotlib.rcParams)
+            matplotlib.rcdefaults()
+            matplotlib.use('Agg')
+
+    # Make sure we use temporary directories for the config and cache
+    # so that the tests are insensitive to local configuration. Note that this
+    # is also set in the test runner, but we need to also set it here for
+    # things to work properly in parallel mode
+
+    builtins._xdg_config_home_orig = os.environ.get('XDG_CONFIG_HOME')
+    builtins._xdg_cache_home_orig = os.environ.get('XDG_CACHE_HOME')
+
+    os.environ['XDG_CONFIG_HOME'] = tempfile.mkdtemp('astropy_config')
+    os.environ['XDG_CACHE_HOME'] = tempfile.mkdtemp('astropy_cache')
+
+    os.mkdir(os.path.join(os.environ['XDG_CONFIG_HOME'], 'astropy'))
+    os.mkdir(os.path.join(os.environ['XDG_CACHE_HOME'], 'astropy'))
+
+    config.option.astropy_header = True
+    PYTEST_HEADER_MODULES['PyERFA'] = 'erfa'
+    PYTEST_HEADER_MODULES['Cython'] = 'cython'
+    PYTEST_HEADER_MODULES['Scikit-image'] = 'skimage'
+    PYTEST_HEADER_MODULES['asdf'] = 'asdf'
+    TESTED_VERSIONS['Astropy'] = __version__
+
+
+def pytest_unconfigure(config):
+    from astropy.utils.iers import conf as iers_conf
+
+    # Undo IERS auto download setting for testing
+    iers_conf.reset('auto_download')
+
+    builtins._pytest_running = False
+    # do not assign to matplotlibrc_cache in function scope
+    if HAS_MATPLOTLIB:
+        with warnings.catch_warnings():
+            warnings.simplefilter('ignore')
+            matplotlib.rcParams.update(matplotlibrc_cache)
+            matplotlibrc_cache.clear()
+
+    if builtins._xdg_config_home_orig is None:
+        os.environ.pop('XDG_CONFIG_HOME')
+    else:
+        os.environ['XDG_CONFIG_HOME'] = builtins._xdg_config_home_orig
+
+    if builtins._xdg_cache_home_orig is None:
+        os.environ.pop('XDG_CACHE_HOME')
+    else:
+        os.environ['XDG_CACHE_HOME'] = builtins._xdg_cache_home_orig
+
+
+def pytest_terminal_summary(terminalreporter):
+    """Output a warning to IPython users in case any tests failed."""
+
+    try:
+        get_ipython()
+    except NameError:
+        return
+
+    if not terminalreporter.stats.get('failed'):
+        # Only issue the warning when there are actually failures
+        return
+
+    terminalreporter.ensure_newline()
+    terminalreporter.write_line(
+        'Some tests may fail when run from the IPython prompt; '
+        'especially, but not limited to tests involving logging and warning '
+        'handling.  Unless you are certain as to the cause of the failure, '
+        'please check that the failure occurs outside IPython as well.  See '
+        'https://docs.astropy.org/en/stable/known_issues.html#failing-logging-'
+        'tests-when-running-the-tests-in-ipython for more information.',
+        yellow=True, bold=True)
+
+
+
+### File: astropy/version.py
+# NOTE: First try _dev.scm_version if it exists and setuptools_scm is installed
+# This file is not included in astropy wheels/tarballs, so otherwise it will
+# fall back on the generated _version module.
+try:
+    try:
+        from ._dev.scm_version import version
+    except ImportError:
+        from ._version import version
+except Exception:
+    import warnings
+    warnings.warn(
+        f'could not determine {__name__.split(".")[0]} package version; '
+        f'this indicates a broken installation')
+    del warnings
+
+    version = '0.0.0'
+
+
+# We use Version to define major, minor, micro, but ignore any suffixes.
+def split_version(version):
+    pieces = [0, 0, 0]
+
+    try:
+        from packaging.version import Version
+
+        v = Version(version)
+        pieces = [v.major, v.minor, v.micro]
+
+    except Exception:
+        pass
+
+    return pieces
+
+
+major, minor, bugfix = split_version(version)
+
+del split_version  # clean up namespace.
+
+release = 'dev' not in version
+
+
+
+### File: astropy/logger.py
+# Licensed under a 3-clause BSD style license - see LICENSE.rst
+"""This module defines a logging class based on the built-in logging module.
+
+.. note::
+
+    This module is meant for internal ``astropy`` usage. For use in other
+    packages, we recommend implementing your own logger instead.
+
+"""
+
+import inspect
+import os
+import sys
+import logging
+import warnings
+from contextlib import contextmanager
+
+from . import config as _config
+from . import conf as _conf
+from .utils import find_current_module
+from .utils.exceptions import AstropyWarning, AstropyUserWarning
+
+__all__ = ['Conf', 'conf', 'log', 'AstropyLogger', 'LoggingError']
+
+# import the logging levels from logging so that one can do:
+# log.setLevel(log.DEBUG), for example
+logging_levels = ['NOTSET', 'DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL',
+                  'FATAL', ]
+for level in logging_levels:
+    globals()[level] = getattr(logging, level)
+__all__ += logging_levels
+
+
+# Initialize by calling _init_log()
+log = None
+
+
+class LoggingError(Exception):
+    """
+    This exception is for various errors that occur in the astropy logger,
+    typically when activating or deactivating logger-related features.
+    """
+
+
+class _AstLogIPYExc(Exception):
+    """
+    An exception that is used only as a placeholder to indicate to the
+    IPython exception-catching mechanism that the astropy
+    exception-capturing is activated. It should not actually be used as
+    an exception anywhere.
+    """
+
+
+class Conf(_config.ConfigNamespace):
+    """
+    Configuration parameters for `astropy.logger`.
+    """
+    log_level = _config.ConfigItem(
+        'INFO',
+        "Threshold for the logging messages. Logging "
+        "messages that are less severe than this level "
+        "will be ignored. The levels are ``'DEBUG'``, "
+        "``'INFO'``, ``'WARNING'``, ``'ERROR'``.")
+    log_warnings = _config.ConfigItem(
+        True,
+        "Whether to log `warnings.warn` calls.")
+    log_exceptions = _config.ConfigItem(
+        False,
+        "Whether to log exceptions before raising "
+        "them.")
+    log_to_file = _config.ConfigItem(
+        False,
+        "Whether to always log messages to a log "
+        "file.")
+    log_file_path = _config.ConfigItem(
+        '',
+        "The file to log messages to.  If empty string is given, "
+        "it defaults to a file ``'astropy.log'`` in "
+        "the astropy config directory.")
+    log_file_level = _config.ConfigItem(
+        'INFO',
+        "Threshold for logging messages to "
+        "`log_file_path`.")
+    log_file_format = _config.ConfigItem(
+        "%(asctime)r, "
+        "%(origin)r, %(levelname)r, %(message)r",
+        "Format for log file entries.")
+    log_file_encoding = _config.ConfigItem(
+        '',
+        "The encoding (e.g., UTF-8) to use for the log file.  If empty string "
+        "is given, it defaults to the platform-preferred encoding.")
+
+
+conf = Conf()
+
+
+def _init_log():
+    """Initializes the Astropy log--in most circumstances this is called
+    automatically when importing astropy.
+    """
+
+    global log
+
+    orig_logger_cls = logging.getLoggerClass()
+    logging.setLoggerClass(AstropyLogger)
+    try:
+        log = logging.getLogger('astropy')
+        log._set_defaults()
+    finally:
+        logging.setLoggerClass(orig_logger_cls)
+
+    return log
+
+
+def _teardown_log():
+    """Shut down exception and warning logging (if enabled) and clear all
+    Astropy loggers from the logging module's cache.
+
+    This involves poking some logging module internals, so much if it is 'at
+    your own risk' and is allowed to pass silently if any exceptions occur.
+    """
+
+    global log
+
+    if log.exception_logging_enabled():
+        log.disable_exception_logging()
+
+    if log.warnings_logging_enabled():
+        log.disable_warnings_logging()
+
+    del log
+
+    # Now for the fun stuff...
+    try:
+        logging._acquireLock()
+        try:
+            loggerDict = logging.Logger.manager.loggerDict
+            for key in loggerDict.keys():
+                if key == 'astropy' or key.startswith('astropy.'):
+                    del loggerDict[key]
+        finally:
+            logging._releaseLock()
+    except Exception:
+        pass
+
+
+Logger = logging.getLoggerClass()
+
+
+class AstropyLogger(Logger):
+    '''
+    This class is used to set up the Astropy logging.
+
+    The main functionality added by this class over the built-in
+    logging.Logger class is the ability to keep track of the origin of the
+    messages, the ability to enable logging of warnings.warn calls and
+    exceptions, and the addition of colorized output and context managers to
+    easily capture messages to a file or list.
+    '''
+
+    def makeRecord(self, name, level, pathname, lineno, msg, args, exc_info,
+                   func=None, extra=None, sinfo=None):
+        if extra is None:
+            extra = {}
+        if 'origin' not in extra:
+            current_module = find_current_module(1, finddiff=[True, 'logging'])
+            if current_module is not None:
+                extra['origin'] = current_module.__name__
+            else:
+                extra['origin'] = 'unknown'
+        return Logger.makeRecord(self, name, level, pathname, lineno, msg,
+                                 args, exc_info, func=func, extra=extra,
+                                 sinfo=sinfo)
+
+    _showwarning_orig = None
+
+    def _showwarning(self, *args, **kwargs):
+
+        # Bail out if we are not catching a warning from Astropy
+        if not isinstance(args[0], AstropyWarning):
+            return self._showwarning_orig(*args, **kwargs)
+
+        warning = args[0]
+        # Deliberately not using isinstance here: We want to display
+        # the class name only when it's not the default class,
+        # AstropyWarning.  The name of subclasses of AstropyWarning should
+        # be displayed.
+        if type(warning) not in (AstropyWarning, AstropyUserWarning):
+            message = f'{warning.__class__.__name__}: {args[0]}'
+        else:
+            message = str(args[0])
+
+        mod_path = args[2]
+        # Now that we have the module's path, we look through sys.modules to
+        # find the module object and thus the fully-package-specified module
+        # name.  The module.__file__ is the original source file name.
+        mod_name = None
+        mod_path, ext = os.path.splitext(mod_path)
+        for name, mod in list(sys.modules.items()):
+            try:
+                # Believe it or not this can fail in some cases:
+                # https://github.com/astropy/astropy/issues/2671
+                path = os.path.splitext(getattr(mod, '__file__', ''))[0]
+            except Exception:
+                continue
+            if path == mod_path:
+                mod_name = mod.__name__
+                break
+
+        if mod_name is not None:
+            self.warning(message, extra={'origin': mod_name})
+        else:
+            self.warning(message)
+
+    def warnings_logging_enabled(self):
+        return self._showwarning_orig is not None
+
+    def enable_warnings_logging(self):
+        '''
+        Enable logging of warnings.warn() calls
+
+        Once called, any subsequent calls to ``warnings.warn()`` are
+        redirected to this logger and emitted with level ``WARN``. Note that
+        this replaces the output from ``warnings.warn``.
+
+        This can be disabled with ``disable_warnings_logging``.
+        '''
+        if self.warnings_logging_enabled():
+            raise LoggingError("Warnings logging has already been enabled")
+        self._showwarning_orig = warnings.showwarning
+        warnings.showwarning = self._showwarning
+
+    def disable_warnings_logging(self):
+        '''
+        Disable logging of warnings.warn() calls
+
+        Once called, any subsequent calls to ``warnings.warn()`` are no longer
+        redirected to this logger.
+
+        This can be re-enabled with ``enable_warnings_logging``.
+        '''
+        if not self.warnings_logging_enabled():
+            raise LoggingError("Warnings logging has not been enabled")
+        if warnings.showwarning != self._showwarning:
+            raise LoggingError("Cannot disable warnings logging: "
+                               "warnings.showwarning was not set by this "
+                               "logger, or has been overridden")
+        warnings.showwarning = self._showwarning_orig
+        self._showwarning_orig = None
+
+    _excepthook_orig = None
+
+    def _excepthook(self, etype, value, traceback):
+
+        if traceback is None:
+            mod = None
+        else:
+            tb = traceback
+            while tb.tb_next is not None:
+                tb = tb.tb_next
+            mod = inspect.getmodule(tb)
+
+        # include the the error type in the message.
+        if len(value.args) > 0:
+            message = f'{etype.__name__}: {str(value)}'
+        else:
+            message = str(etype.__name__)
+
+        if mod is not None:
+            self.error(message, extra={'origin': mod.__name__})
+        else:
+            self.error(message)
+        self._excepthook_orig(etype, value, traceback)
+
+    def exception_logging_enabled(self):
+        '''
+        Determine if the exception-logging mechanism is enabled.
+
+        Returns
+        -------
+        exclog : bool
+            True if exception logging is on, False if not.
+        '''
+        try:
+            ip = get_ipython()
+        except NameError:
+            ip = None
+
+        if ip is None:
+            return self._excepthook_orig is not None
+        else:
+            return _AstLogIPYExc in ip.custom_exceptions
+
+    def enable_exception_logging(self):
+        '''
+        Enable logging of exceptions
+
+        Once called, any uncaught exceptions will be emitted with level
+        ``ERROR`` by this logger, before being raised.
+
+        This can be disabled with ``disable_exception_logging``.
+        '''
+        try:
+            ip = get_ipython()
+        except NameError:
+            ip = None
+
+        if self.exception_logging_enabled():
+            raise Log
+
+
+### File: astropy/cosmology/__init__.py
+# Licensed under a 3-clause BSD style license - see LICENSE.rst
+""" astropy.cosmology contains classes and functions for cosmological
+distance measures and other cosmology-related calculations.
+
+See the `Astropy documentation
+<https://docs.astropy.org/en/latest/cosmology/index.html>`_ for more
+detailed usage examples and references.
+
+"""
+
+from . import core, flrw, funcs, parameter, units, utils  # noqa F401
+
+from . import io  # needed before 'realizations'  # noqa: F401  # isort: split
+from . import realizations
+from .core import *  # noqa F401, F403
+from .flrw import *  # noqa F401, F403
+from .funcs import *  # noqa F401, F403
+from .parameter import *  # noqa F401, F403
+from .realizations import available, default_cosmology  # noqa F401, F403
+from .utils import *  # noqa F401, F403
+
+__all__ = (core.__all__ + flrw.__all__       # cosmology classes
+           + realizations.__all__            # instances thereof
+           + ["units"]
+           + funcs.__all__ + parameter.__all__ + utils.__all__)  # utils
+
+
+def __getattr__(name):
+    """Get realizations using lazy import from
+    `PEP 562 <https://www.python.org/dev/peps/pep-0562/>`_.
+
+    Raises
+    ------
+    AttributeError
+        If "name" is not in :mod:`astropy.cosmology.realizations`
+    """
+    if name not in available:
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}.")
+
+    return getattr(realizations, name)
+
+
+def __dir__():
+    """Directory, including lazily-imported objects."""
+    return __all__
+
+
+
+### File: astropy/cosmology/connect.py
+# Licensed under a 3-clause BSD style license - see LICENSE.rst
+
+from astropy.cosmology import units as cu
+from astropy.io import registry as io_registry
+from astropy.units import add_enabled_units
+
+__all__ = ["CosmologyRead", "CosmologyWrite",
+           "CosmologyFromFormat", "CosmologyToFormat"]
+__doctest_skip__ = __all__
+
+
+# ==============================================================================
+# Read / Write
+
+readwrite_registry = io_registry.UnifiedIORegistry()
+
+
+class CosmologyRead(io_registry.UnifiedReadWrite):
+    """Read and parse data to a `~astropy.cosmology.Cosmology`.
+
+    This function provides the Cosmology interface to the Astropy unified I/O
+    layer. This allows easily reading a file in supported data formats using
+    syntax such as::
+
+        >>> from astropy.cosmology import Cosmology
+        >>> cosmo1 = Cosmology.read('<file name>')
+
+    When the ``read`` method is called from a subclass the subclass will
+    provide a keyword argument ``cosmology=<class>`` to the registered read
+    method. The method uses this cosmology class, regardless of the class
+    indicated in the file, and sets parameters' default values from the class'
+    signature.
+
+    Get help on the available readers using the ``help()`` method::
+
+      >>> Cosmology.read.help()  # Get help reading and list supported formats
+      >>> Cosmology.read.help(format='<format>')  # Get detailed help on a format
+      >>> Cosmology.read.list_formats()  # Print list of available formats
+
+    See also: https://docs.astropy.org/en/stable/io/unified.html
+
+    Parameters
+    ----------
+    *args
+        Positional arguments passed through to data reader. If supplied the
+        first argument is typically the input filename.
+    format : str (optional, keyword-only)
+        File format specifier.
+    **kwargs
+        Keyword arguments passed through to data reader.
+
+    Returns
+    -------
+    out : `~astropy.cosmology.Cosmology` subclass instance
+        `~astropy.cosmology.Cosmology` corresponding to file contents.
+
+    Notes
+    -----
+    """
+
+    def __init__(self, instance, cosmo_cls):
+        super().__init__(instance, cosmo_cls, "read", registry=readwrite_registry)
+
+    def __call__(self, *args, **kwargs):
+        from astropy.cosmology.core import Cosmology
+
+        # so subclasses can override, also pass the class as a kwarg.
+        # allows for `FlatLambdaCDM.read` and
+        # `Cosmology.read(..., cosmology=FlatLambdaCDM)`
+        if self._cls is not Cosmology:
+            kwargs.setdefault("cosmology", self._cls)  # set, if not present
+            # check that it is the correct cosmology, can be wrong if user
+            # passes in e.g. `w0wzCDM.read(..., cosmology=FlatLambdaCDM)`
+            valid = (self._cls, self._cls.__qualname__)
+            if kwargs["cosmology"] not in valid:
+                raise ValueError(
+                    "keyword argument `cosmology` must be either the class "
+                    f"{valid[0]} or its qualified name '{valid[1]}'")
+
+        with add_enabled_units(cu):
+            cosmo = self.registry.read(self._cls, *args, **kwargs)
+
+        return cosmo
+
+
+class CosmologyWrite(io_registry.UnifiedReadWrite):
+    """Write this Cosmology object out in the specified format.
+
+    This function provides the Cosmology interface to the astropy unified I/O
+    layer. This allows easily writing a file in supported data formats
+    using syntax such as::
+
+      >>> from astropy.cosmology import Planck18
+      >>> Planck18.write('<file name>')
+
+    Get help on the available writers for ``Cosmology`` using the ``help()``
+    method::
+
+      >>> Cosmology.write.help()  # Get help writing and list supported formats
+      >>> Cosmology.write.help(format='<format>')  # Get detailed help on format
+      >>> Cosmology.write.list_formats()  # Print list of available formats
+
+    Parameters
+    ----------
+    *args
+        Positional arguments passed through to data writer. If supplied the
+        first argument is the output filename.
+    format : str (optional, keyword-only)
+        File format specifier.
+    **kwargs
+        Keyword arguments passed through to data writer.
+
+    Notes
+    -----
+    """
+
+    def __init__(self, instance, cls):
+        super().__init__(instance, cls, "write", registry=readwrite_registry)
+
+    def __call__(self, *args, **kwargs):
+        self.registry.write(self._instance, *args, **kwargs)
+
+
+# ==============================================================================
+# Format Interchange
+# for transforming instances, e.g. Cosmology <-> dict
+
+convert_registry = io_registry.UnifiedIORegistry()
+
+
+class CosmologyFromFormat(io_registry.UnifiedReadWrite):
+    """Transform object to a `~astropy.cosmology.Cosmology`.
+
+    This function provides the Cosmology interface to the Astropy unified I/O
+    layer. This allows easily parsing supported data formats using
+    syntax such as::
+
+      >>> from astropy.cosmology import Cosmology
+      >>> cosmo1 = Cosmology.from_format(cosmo_mapping, format='mapping')
+
+    When the ``from_format`` method is called from a subclass the subclass will
+    provide a keyword argument ``cosmology=<class>`` to the registered parser.
+    The method uses this cosmology class, regardless of the class indicated in
+    the data, and sets parameters' default values from the class' signature.
+
+    Get help on the available readers using the ``help()`` method::
+
+      >>> Cosmology.from_format.help()  # Get help and list supported formats
+      >>> Cosmology.from_format.help('<format>')  # Get detailed help on a format
+      >>> Cosmology.from_format.list_formats()  # Print list of available formats
+
+    See also: https://docs.astropy.org/en/stable/io/unified.html
+
+    Parameters
+    ----------
+    obj : object
+        The object to parse according to 'format'
+    *args
+        Positional arguments passed through to data parser.
+    format : str or None, optional keyword-only
+        Object format specifier. For `None` (default) CosmologyFromFormat tries
+        to identify the correct format.
+    **kwargs
+        Keyword arguments passed through to data parser.
+        Parsers should accept the following keyword arguments:
+
+        - cosmology : the class (or string name thereof) to use / check when
+                      constructing the cosmology instance.
+
+    Returns
+    -------
+    out : `~astropy.cosmology.Cosmology` subclass instance
+        `~astropy.cosmology.Cosmology` corresponding to ``obj`` contents.
+
+    """
+
+    def __init__(self, instance, cosmo_cls):
+        super().__init__(instance, cosmo_cls, "read", registry=convert_registry)
+
+    def __call__(self, obj, *args, format=None, **kwargs):
+        from astropy.cosmology.core import Cosmology
+
+        # so subclasses can override, also pass the class as a kwarg.
+        # allows for `FlatLambdaCDM.read` and
+        # `Cosmology.read(..., cosmology=FlatLambdaCDM)`
+        if self._cls is not Cosmology:
+            kwargs.setdefault("cosmology", self._cls)  # set, if not present
+            # check that it is the correct cosmology, can be wrong if user
+            # passes in e.g. `w0wzCDM.read(..., cosmology=FlatLambdaCDM)`
+            valid = (self._cls, self._cls.__qualname__)
+            if kwargs["cosmology"] not in valid:
+                raise ValueError(
+                    "keyword argument `cosmology` must be either the class "
+                    f"{valid[0]} or its qualified name '{valid[1]}'")
+
+        with add_enabled_units(cu):
+            cosmo = self.registry.read(self._cls, obj, *args, format=format, **kwargs)
+
+        return cosmo
+
+
+class CosmologyToFormat(io_registry.UnifiedReadWrite):
+    """Transform this Cosmology to another format.
+
+    This function provides the Cosmology interface to the astropy unified I/O
+    layer. This allows easily transforming to supported data formats
+    using syntax such as::
+
+      >>> from astropy.cosmology import Planck18
+      >>> Planck18.to_format("mapping")
+      {'cosmology': astropy.cosmology.core.FlatLambdaCDM,
+       'name': 'Planck18',
+       'H0': <Quantity 67.66 km / (Mpc s)>,
+       'Om0': 0.30966,
+       ...
+
+    Get help on the available representations for ``Cosmology`` using the
+    ``help()`` method::
+
+      >>> Cosmology.to_format.help()  # Get help and list supported formats
+      >>> Cosmology.to_format.help('<format>')  # Get detailed help on format
+      >>> Cosmology.to_format.list_formats()  # Print list of available formats
+
+    Parameters
+    ----------
+    format : str
+        Format specifier.
+    *args
+        Positional arguments passed through to data writer. If supplied the
+        first argument is the output filename.
+    **kwargs
+        Keyword arguments passed through to data writer.
+
+    """
+
+    def __init__(self, instance, cls):
+        super().__init__(instance, cls, "write", registry=convert_registry)
+
+    def __call__(self, format, *args, **kwargs):
+        return self.registry.write(self._instance, None, *args, format=format, **kwargs)
+
+
+
+### File: astropy/cosmology/parameter.py
+# Licensed under a 3-clause BSD style license - see LICENSE.rst
+
+import copy
+
+import astropy.units as u
+from astropy.utils.decorators import deprecated_attribute, deprecated_renamed_argument
+
+__all__ = ["Parameter"]
+
+
+class Parameter:
+    r"""Cosmological parameter (descriptor).
+
+    Should only be used with a :class:`~astropy.cosmology.Cosmology` subclass.
+
+    Parameters
+    ----------
+    derived : bool (optional, keyword-only)
+        Whether the Parameter is 'derived', default `False`.
+        Derived parameters behave similarly to normal parameters, but are not
+        sorted by the |Cosmology| signature (probably not there) and are not
+        included in all methods. For reference, see ``Ode0`` in
+        ``FlatFLRWMixin``, which removes :math:`\Omega_{de,0}`` as an
+        independent parameter (:math:`\Omega_{de,0} \equiv 1 - \Omega_{tot}`).
+    unit : unit-like or None (optional, keyword-only)
+        The `~astropy.units.Unit` for the Parameter. If None (default) no
+        unit as assumed.
+    equivalencies : `~astropy.units.Equivalency` or sequence thereof
+        Unit equivalencies for this Parameter.
+    fvalidate : callable[[object, object, Any], Any] or str (optional, keyword-only)
+        Function to validate the Parameter value from instances of the
+        cosmology class. If "default", uses default validator to assign units
+        (with equivalencies), if Parameter has units.
+        For other valid string options, see ``Parameter._registry_validators``.
+        'fvalidate' can also be set through a decorator with
+        :meth:`~astropy.cosmology.Parameter.validator`.
+    fmt : str (optional, keyword-only)
+        `format` specification, used when making string representation
+        of the containing Cosmology.
+        See https://docs.python.org/3/library/string.html#formatspec
+
+        .. deprecated::  5.1
+
+    doc : str or None (optional, keyword-only)
+        Parameter description.
+
+    Examples
+    --------
+    For worked examples see :class:`~astropy.cosmology.FLRW`.
+    """
+
+    _registry_validators = {}
+
+    @deprecated_renamed_argument("fmt", None, since="5.1")
+    def __init__(self, *, derived=False, unit=None, equivalencies=[],
+                 fvalidate="default", fmt="", doc=None):
+        # attribute name on container cosmology class.
+        # really set in __set_name__, but if Parameter is not init'ed as a
+        # descriptor this ensures that the attributes exist.
+        self._attr_name = self._attr_name_private = None
+
+        self._derived = derived
+        self._format_spec = str(fmt)  # deprecated.
+        self.__doc__ = doc
+
+        # units stuff
+        self._unit = u.Unit(unit) if unit is not None else None
+        self._equivalencies = equivalencies
+
+        # Parse registered `fvalidate`
+        self._fvalidate_in = fvalidate  # Always store input fvalidate.
+        if callable(fvalidate):
+            pass
+        elif fvalidate in self._registry_validators:
+            fvalidate = self._registry_validators[fvalidate]
+        elif isinstance(fvalidate, str):
+            raise ValueError("`fvalidate`, if str, must be in "
+                             f"{self._registry_validators.keys()}")
+        else:
+            raise TypeError("`fvalidate` must be a function or "
+                            f"{self._registry_validators.keys()}")
+        self._fvalidate = fvalidate
+
+    def __set_name__(self, cosmo_cls, name):
+        # attribute name on container cosmology class
+        self._attr_name = name
+        self._attr_name_private = "_" + name
+
+    @property
+    def name(self):
+        """Parameter name."""
+        return self._attr_name
+
+    @property
+    def unit(self):
+        """Parameter unit."""
+        return self._unit
+
+    @property
+    def equivalencies(self):
+        """Equivalencies used when initializing Parameter."""
+        return self._equivalencies
+
+    format_spec = deprecated_attribute("format_spec", since="5.1")
+
+    @property
+    def derived(self):
+        """Whether the Parameter is derived; true parameters are not."""
+        return self._derived
+
+    # -------------------------------------------
+    # descriptor and property-like methods
+
+    def __get__(self, cosmology, cosmo_cls=None):
+        # Get from class
+        if cosmology is None:
+            return self
+        # Get from instance
+        return getattr(cosmology, self._attr_name_private)
+
+    def __set__(self, cosmology, value):
+        """Allows attribute setting once. Raises AttributeError subsequently."""
+        # Raise error if setting 2nd time.
+        if hasattr(cosmology, self._attr_name_private):
+            raise AttributeError(f"can't set attribute {self._attr_name} again")
+
+        # Validate value, generally setting units if present
+        value = self.validate(cosmology, copy.deepcopy(value))
+
+        # Make the value read-only, if ndarray-like
+        if hasattr(value, "setflags"):
+            value.setflags(write=False)
+
+        # Set the value on the cosmology
+        setattr(cosmology, self._attr_name_private, value)
+
+    # -------------------------------------------
+    # validate value
+
+    @property
+    def fvalidate(self):
+        """Function to validate a potential value of this Parameter."""
+        return self._fvalidate
+
+    def validator(self, fvalidate):
+        """Make new Parameter with custom ``fvalidate``.
+
+        Note: ``Parameter.fvalidator`` must be the top-most descriptor decorator.
+
+        Parameters
+        ----------
+        fvalidate : callable[[type, type, Any], Any]
+
+        Returns
+        -------
+        `~astropy.cosmology.Parameter`
+            Copy of this Parameter but with custom ``fvalidate``.
+        """
+        return self.clone(fvalidate=fvalidate)
+
+    def validate(self, cosmology, value):
+        """Run the validator on this Parameter.
+
+        Parameters
+        ----------
+        cosmology : `~astropy.cosmology.Cosmology` instance
+        value : Any
+            The object to validate.
+
+        Returns
+        -------
+        Any
+            The output of calling ``fvalidate(cosmology, self, value)``
+            (yes, that parameter order).
+        """
+        return self.fvalidate(cosmology, self, value)
+
+    @classmethod
+    def register_validator(cls, key, fvalidate=None):
+        """Decorator to register a new kind of validator function.
+
+        Parameters
+        ----------
+        key : str
+        fvalidate : callable[[object, object, Any], Any] or None, optional
+            Value validation function.
+
+        Returns
+        -------
+        ``validator`` or callable[``validator``]
+            if validator is None returns a function that takes and registers a
+            validator. This allows ``register_validator`` to be used as a
+            decorator.
+        """
+        if key in cls._registry_validators:
+            raise KeyError(f"validator {key!r} already registered with Parameter.")
+
+        # fvalidate directly passed
+        if fvalidate is not None:
+            cls._registry_validators[key] = fvalidate
+            return fvalidate
+
+        # for use as a decorator
+        def register(fvalidate):
+            """Register validator function.
+
+            Parameters
+            ----------
+            fvalidate : callable[[object, object, Any], Any]
+                Validation function.
+
+            Returns
+            -------
+            ``validator``
+            """
+            cls._registry_validators[key] = fvalidate
+            return fvalidate
+
+        return register
+
+    # -------------------------------------------
+
+    def _get_init_arguments(self, processed=False):
+        """Initialization arguments.
+
+        Parameters
+        ----------
+        processed : bool
+            Whether to more closely reproduce the input arguments (`False`,
+            default) or the processed arguments (`True`). The former is better
+            for string representations and round-tripping with ``eval(repr())``.
+
+        Returns
+        -------
+        dict[str, Any]
+        """
+        # The keys are added in this order because `repr` prints them in order.
+        kw = {"derived": self.derived,
+              "unit": self.unit,
+              "equivalencies": self.equivalencies,
+              # Validator is always turned into a function, but for ``repr`` it's nice
+              # to know if it was originally a string.
+              "fvalidate": self.fvalidate if processed else self._fvalidate_in,
+              "doc": self.__doc__}
+        # fmt will issue a deprecation warning if passed, so only passed if
+        # it's not the default.
+        if self._format_spec:
+            kw["fmt"] = self._format_spec
+        return kw
+
+    def clone(self, **kw):
+        """Clone this `Parameter`, changing any constructor argument.
+
+        Parameters
+        ----------
+        **kw
+            Passed to constructor. The current values, eg. ``fvalidate`` are
+            used as the default values, so an empty ``**kw`` is an exact copy.
+
+        Examples
+        --------
+        >>> p = Parameter()
+        >>> p
+        Parameter(derived=False, unit=None, equivalencies=[],
+                  fvalidate='default', doc=None)
+
+        >>> p.clone(unit="km")
+        Parameter(derived=False, unit=Unit("km"), equivalencies=[],
+                  fvalidate='default', doc=None)
+        """
+        # Start with defaults, update from kw.
+        kwargs = {**self._get_init_arguments(), **kw}
+        # All initialization failures, like incorrect input are handled by init
+        cloned = type(self)(**kwargs)
+        # Transfer over the __set_name__ stuff. If `clone` is used to make a
+        # new descriptor, __set_name__ will be called again, overwriting this.
+        cloned._attr_name = self._attr_name
+        cloned._attr_name_private = self._attr_name_private
+
+        return cloned
+
+    def __eq__(self, other):
+        """Check Parameter equality. Only equal to other Parameter objects.
+
+        Returns
+        -------
+        NotImp
+
+
+### File: astropy/cosmology/realizations.py
+# Licensed under a 3-clause BSD style license - see LICENSE.rst
+
+# STDLIB
+import pathlib
+import sys
+from typing import Optional, Union
+
+# LOCAL
+from astropy.utils.data import get_pkg_data_path
+from astropy.utils.decorators import deprecated
+from astropy.utils.state import ScienceState
+
+from .core import Cosmology
+
+_COSMOLOGY_DATA_DIR = pathlib.Path(get_pkg_data_path("cosmology", "data", package="astropy"))
+available = tuple(sorted([p.stem for p in _COSMOLOGY_DATA_DIR.glob("*.ecsv")]))
+
+
+__all__ = ["available", "default_cosmology"] + list(available)
+
+__doctest_requires__ = {"*": ["scipy"]}
+
+
+def __getattr__(name):
+    """Make specific realizations from data files with lazy import from
+    `PEP 562 <https://www.python.org/dev/peps/pep-0562/>`_.
+
+    Raises
+    ------
+    AttributeError
+        If "name" is not in :mod:`astropy.cosmology.realizations`
+    """
+    if name not in available:
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}.")
+
+    cosmo = Cosmology.read(str(_COSMOLOGY_DATA_DIR / name) + ".ecsv", format="ascii.ecsv")
+    cosmo.__doc__ = (f"{name} instance of {cosmo.__class__.__qualname__} "
+                     f"cosmology\n(from {cosmo.meta['reference']})")
+
+    # Cache in this module so `__getattr__` is only called once per `name`.
+    setattr(sys.modules[__name__], name, cosmo)
+
+    return cosmo
+
+
+def __dir__():
+    """Directory, including lazily-imported objects."""
+    return __all__
+
+
+#########################################################################
+# The science state below contains the current cosmology.
+#########################################################################
+
+
+class default_cosmology(ScienceState):
+    """The default cosmology to use.
+
+    To change it::
+
+        >>> from astropy.cosmology import default_cosmology, WMAP7
+        >>> with default_cosmology.set(WMAP7):
+        ...     # WMAP7 cosmology in effect
+        ...     pass
+
+    Or, you may use a string::
+
+        >>> with default_cosmology.set('WMAP7'):
+        ...     # WMAP7 cosmology in effect
+        ...     pass
+
+    To get the default cosmology:
+
+        >>> default_cosmology.get()
+        FlatLambdaCDM(name="Planck18", H0=67.66 km / (Mpc s), Om0=0.30966, ...
+    """
+
+    _default_value = "Planck18"
+    _value = "Planck18"
+
+    @deprecated("5.0", alternative="get")
+    @classmethod
+    def get_cosmology_from_string(cls, arg):
+        """Return a cosmology instance from a string."""
+        if arg == "no_default":
+            value = None
+        else:
+            value = cls._get_from_registry(arg)
+        return value
+
+    @classmethod
+    def validate(cls, value: Union[Cosmology, str, None]) -> Optional[Cosmology]:
+        """Return a Cosmology given a value.
+
+        Parameters
+        ----------
+        value : None, str, or `~astropy.cosmology.Cosmology`
+
+        Returns
+        -------
+        `~astropy.cosmology.Cosmology` instance
+
+        Raises
+        ------
+        TypeError
+            If ``value`` is not a string or |Cosmology|.
+        """
+        # None -> default
+        if value is None:
+            value = cls._default_value
+
+        # Parse to Cosmology. Error if cannot.
+        if isinstance(value, str):
+            # special-case one string
+            if value == "no_default":
+                value = None
+            else:
+                value = cls._get_from_registry(value)
+        elif not isinstance(value, Cosmology):
+            raise TypeError("default_cosmology must be a string or Cosmology instance, "
+                            f"not {value}.")
+
+        return value
+
+    @classmethod
+    def _get_from_registry(cls, name: str) -> Cosmology:
+        """Get a registered Cosmology realization.
+
+        Parameters
+        ----------
+        name : str
+            The built-in |Cosmology| realization to retrieve.
+
+        Returns
+        -------
+        `astropy.cosmology.Cosmology`
+            The cosmology realization of `name`.
+
+        Raises
+        ------
+        ValueError
+            If ``name`` is a str, but not for a built-in Cosmology.
+        TypeError
+            If ``name`` is for a non-Cosmology object.
+        """
+        try:
+            value = getattr(sys.modules[__name__], name)
+        except AttributeError:
+            raise ValueError(f"Unknown cosmology {name!r}. "
+                             f"Valid cosmologies:\n{available}")
+
+        if not isinstance(value, Cosmology):
+            raise TypeError(f"cannot find a Cosmology realization called {name}.")
+
+        return value
+
+
+
+### File: astropy/cosmology/utils.py
+# Licensed under a 3-clause BSD style license - see LICENSE.rst
+
+import functools
+from math import inf
+from numbers import Number
+
+import numpy as np
+
+from astropy.units import Quantity
+from astropy.utils import isiterable
+from astropy.utils.decorators import deprecated
+
+from . import units as cu
+
+__all__ = []  # nothing is publicly scoped
+
+__doctest_skip__ = ["inf_like", "vectorize_if_needed"]
+
+
+def vectorize_redshift_method(func=None, nin=1):
+    """Vectorize a method of redshift(s).
+
+    Parameters
+    ----------
+    func : callable or None
+        method to wrap. If `None` returns a :func:`functools.partial`
+        with ``nin`` loaded.
+    nin : int
+        Number of positional redshift arguments.
+
+    Returns
+    -------
+    wrapper : callable
+        :func:`functools.wraps` of ``func`` where the first ``nin``
+        arguments are converted from |Quantity| to :class:`numpy.ndarray`.
+    """
+    # allow for pie-syntax & setting nin
+    if func is None:
+        return functools.partial(vectorize_redshift_method, nin=nin)
+
+    @functools.wraps(func)
+    def wrapper(self, *args, **kwargs):
+        """
+        :func:`functools.wraps` of ``func`` where the first ``nin``
+        arguments are converted from |Quantity| to `numpy.ndarray` or scalar.
+        """
+        # process inputs
+        # TODO! quantity-aware vectorization can simplify this.
+        zs = [z if not isinstance(z, Quantity) else z.to_value(cu.redshift)
+              for z in args[:nin]]
+        # scalar inputs
+        if all(isinstance(z, (Number, np.generic)) for z in zs):
+            return func(self, *zs, *args[nin:], **kwargs)
+        # non-scalar. use vectorized func
+        return wrapper.__vectorized__(self, *zs, *args[nin:], **kwargs)
+
+    wrapper.__vectorized__ = np.vectorize(func)  # attach vectorized function
+    # TODO! use frompyfunc when can solve return type errors
+
+    return wrapper
+
+
+@deprecated(
+    since="5.0",
+    message="vectorize_if_needed has been removed because it constructs a new ufunc on each call",
+    alternative="use a pre-vectorized function instead for a target array 'z'"
+)
+def vectorize_if_needed(f, *x, **vkw):
+    """Helper function to vectorize scalar functions on array inputs.
+
+    Parameters
+    ----------
+    f : callable
+        'f' must accept positional arguments and no mandatory keyword
+        arguments.
+    *x
+        Arguments into ``f``.
+    **vkw
+        Keyword arguments into :class:`numpy.vectorize`.
+
+    Examples
+    --------
+    >>> func = lambda x: x ** 2
+    >>> vectorize_if_needed(func, 2)
+    4
+    >>> vectorize_if_needed(func, [2, 3])
+    array([4, 9])
+    """
+    return np.vectorize(f, **vkw)(*x) if any(map(isiterable, x)) else f(*x)
+
+
+@deprecated(
+    since="5.0",
+    message=("inf_like has been removed because it duplicates "
+             "functionality provided by numpy.full_like()"),
+    alternative="Use numpy.full_like(z, numpy.inf) instead for a target array 'z'"
+)
+def inf_like(x):
+    """Return the shape of x with value infinity and dtype='float'.
+
+    Preserves 'shape' for both array and scalar inputs.
+    But always returns a float array, even if x is of integer type.
+
+    Parameters
+    ----------
+    x : scalar or array-like
+        Must work with functions `numpy.isscalar` and `numpy.full_like` (if `x`
+        is not a scalar`
+
+    Returns
+    -------
+    `math.inf` or ndarray[float] thereof
+        Returns a scalar `~math.inf` if `x` is a scalar, an array of floats
+        otherwise.
+
+    Examples
+    --------
+    >>> inf_like(0.)  # float scalar
+    inf
+    >>> inf_like(1)  # integer scalar should give float output
+    inf
+    >>> inf_like([0., 1., 2., 3.])  # float list
+    array([inf, inf, inf, inf])
+    >>> inf_like([0, 1, 2, 3])  # integer list should give float output
+    array([inf, inf, inf, inf])
+    """
+    return inf if np.isscalar(x) else np.full_like(x, inf, dtype=float)
+
+
+def aszarr(z):
+    """
+    Redshift as a `~numbers.Number` or `~numpy.ndarray` / |Quantity| / |Column|.
+    Allows for any ndarray ducktype by checking for attribute "shape".
+    """
+    if isinstance(z, (Number, np.generic)):  # scalars
+        return z
+    elif hasattr(z, "shape"):  # ducktypes NumPy array
+        if hasattr(z, "unit"):  # Quantity Column
+            return (z << cu.redshift).value  # for speed only use enabled equivs
+        return z
+    # not one of the preferred types: Number / array ducktype
+    return Quantity(z, cu.redshift).value
+
+
+
+### File: astropy/cosmology/parameters.py
+# Licensed under a 3-clause BSD style license - see LICENSE.rst
+"""This module contains dictionaries with sets of parameters for a
+given cosmology.
+
+Each cosmology has the following parameters defined:
+
+    ==========  =====================================
+    Oc0         Omega cold dark matter at z=0
+    Ob0         Omega baryon at z=0
+    Om0         Omega matter at z=0
+    flat        Is this assumed flat?  If not, Ode0 must be specified
+    Ode0        Omega dark energy at z=0 if flat is False
+    H0          Hubble parameter at z=0 in km/s/Mpc
+    n           Density perturbation spectral index
+    Tcmb0       Current temperature of the CMB
+    Neff        Effective number of neutrino species
+    m_nu        Assumed mass of neutrino species, in eV.
+    sigma8      Density perturbation amplitude
+    tau         Ionisation optical depth
+    z_reion     Redshift of hydrogen reionisation
+    t0          Age of the universe in Gyr
+    reference   Reference for the parameters
+    ==========  =====================================
+
+The list of cosmologies available are given by the tuple
+`available`. Current cosmologies available:
+
+Planck 2018 (Planck18) parameters from Planck Collaboration 2020,
+ A&A, 641, A6 (Paper VI), Table 2 (TT, TE, EE + lowE + lensing + BAO)
+
+Planck 2015 (Planck15) parameters from Planck Collaboration 2016, A&A, 594, A13
+ (Paper XIII), Table 4 (TT, TE, EE + lowP + lensing + ext)
+
+Planck 2013 (Planck13) parameters from Planck Collaboration 2014, A&A, 571, A16
+ (Paper XVI), Table 5 (Planck + WP + highL + BAO)
+
+WMAP 9 year (WMAP9) parameters from Hinshaw et al. 2013, ApJS, 208, 19,
+doi: 10.1088/0067-0049/208/2/19. Table 4 (WMAP9 + eCMB + BAO + H0)
+
+WMAP 7 year (WMAP7) parameters from Komatsu et al. 2011, ApJS, 192, 18,
+doi: 10.1088/0067-0049/192/2/18. Table 1 (WMAP + BAO + H0 ML).
+
+WMAP 5 year (WMAP5) parameters from Komatsu et al. 2009, ApJS, 180, 330,
+doi: 10.1088/0067-0049/180/2/330. Table 1 (WMAP + BAO + SN ML).
+
+WMAP 3 year (WMAP3) parameters from Spergel et al. 2007, ApJS, 170, 377,
+doi:  10.1086/513700. Table 6. (WMAP + SNGold) Obtained from
+https://lambda.gsfc.nasa.gov/product/map/dr2/params/lcdm_wmap_sngold.cfm
+Tcmb0 and Neff are the standard values as also used for WMAP5, 7, 9.
+Pending WMAP team approval and subject to change.
+
+WMAP 1 year (WMAP1) parameters from Spergel et al. 2003, ApJS, 148, 175,
+doi:  10.1086/377226. Table 7 (WMAP + CBI + ACBAR + 2dFGRS + Lya)
+Tcmb0 and Neff are the standard values as also used for WMAP5, 7, 9.
+Pending WMAP team approval and subject to change.
+
+"""
+
+# STDLIB
+import sys
+from types import MappingProxyType
+
+# LOCAL
+from .realizations import available
+
+__all__ = ["available"] + list(available)
+
+
+def __getattr__(name):
+    """Get parameters of cosmology representations with lazy import from
+    `PEP 562 <https://www.python.org/dev/peps/pep-0562/>`_.
+    """
+    from astropy.cosmology import realizations
+
+    cosmo = getattr(realizations, name)
+    m = cosmo.to_format("mapping", cosmology_as_str=True, move_from_meta=True)
+    proxy = MappingProxyType(m)
+
+    # Cache in this module so `__getattr__` is only called once per `name`.
+    setattr(sys.modules[__name__], name, proxy)
+
+    return proxy
+
+
+def __dir__():
+    """Directory, including lazily-imported objects."""
+    return __all__
+
+
+
+### File: astropy/cosmology/units.py
+# -*- coding: utf-8 -*-
+# Licensed under a 3-clause BSD style license - see LICENSE.rst
+
+"""Cosmological units and equivalencies.
+"""  # (newline needed for unit summary)
+
+import astropy.units as u
+from astropy.units.utils import generate_unit_summary as _generate_unit_summary
+
+__all__ = ["littleh", "redshift",
+           # redshift equivalencies
+           "dimensionless_redshift", "with_redshift",
+           "redshift_distance", "redshift_hubble", "redshift_temperature",
+           # other equivalencies
+           "with_H0"]
+
+__doctest_requires__ = {('with_redshift', 'redshift_distance'): ['scipy']}
+
+_ns = globals()
+
+
+###############################################################################
+# Cosmological Units
+
+# This is not formally a unit, but is used in that way in many contexts, and
+# an appropriate equivalency is only possible if it's treated as a unit.
+redshift = u.def_unit(['redshift'], prefixes=False, namespace=_ns,
+                      doc="Cosmological redshift.", format={'latex': r''})
+
+# This is not formally a unit, but is used in that way in many contexts, and
+# an appropriate equivalency is only possible if it's treated as a unit (see
+# https://arxiv.org/pdf/1308.4150.pdf for more)
+# Also note that h or h100 or h_100 would be a better name, but they either
+# conflict or have numbers in them, which is disallowed
+littleh = u.def_unit(['littleh'], namespace=_ns, prefixes=False,
+                     doc='Reduced/"dimensionless" Hubble constant',
+                     format={'latex': r'h_{100}'})
+
+
+###############################################################################
+# Equivalencies
+
+
+def dimensionless_redshift():
+    """Allow redshift to be 1-to-1 equivalent to dimensionless.
+
+    It is special compared to other equivalency pairs in that it
+    allows this independent of the power to which the redshift is raised,
+    and independent of whether it is part of a more complicated unit.
+    It is similar to u.dimensionless_angles() in this respect.
+    """
+    return u.Equivalency([(redshift, None)], "dimensionless_redshift")
+
+
+def redshift_distance(cosmology=None, kind="comoving", **atzkw):
+    """Convert quantities between redshift and distance.
+
+    Care should be taken to not misinterpret a relativistic, gravitational, etc
+    redshift as a cosmological one.
+
+    Parameters
+    ----------
+    cosmology : `~astropy.cosmology.Cosmology`, str, or None, optional
+        A cosmology realization or built-in cosmology's name (e.g. 'Planck18').
+        If None, will use the default cosmology
+        (controlled by :class:`~astropy.cosmology.default_cosmology`).
+    kind : {'comoving', 'lookback', 'luminosity'} or None, optional
+        The distance type for the Equivalency.
+        Note this does NOT include the angular diameter distance as this
+        distance measure is not monotonic.
+    **atzkw
+        keyword arguments for :func:`~astropy.cosmology.z_at_value`
+
+    Returns
+    -------
+    `~astropy.units.equivalencies.Equivalency`
+        Equivalency between redshift and temperature.
+
+    Examples
+    --------
+    >>> import astropy.units as u
+    >>> import astropy.cosmology.units as cu
+    >>> from astropy.cosmology import WMAP9
+
+    >>> z = 1100 * cu.redshift
+    >>> z.to(u.Mpc, cu.redshift_distance(WMAP9, kind="comoving"))  # doctest: +FLOAT_CMP
+    <Quantity 14004.03157418 Mpc>
+    """
+    from astropy.cosmology import default_cosmology, z_at_value
+
+    # get cosmology: None -> default and process str / class
+    cosmology = cosmology if cosmology is not None else default_cosmology.get()
+    with default_cosmology.set(cosmology):  # if already cosmo, passes through
+        cosmology = default_cosmology.get()
+
+    allowed_kinds = ('comoving', 'lookback', 'luminosity')
+    if kind not in allowed_kinds:
+        raise ValueError(f"`kind` is not one of {allowed_kinds}")
+
+    method = getattr(cosmology, kind + "_distance")
+
+    def z_to_distance(z):
+        """Redshift to distance."""
+        return method(z)
+
+    def distance_to_z(d):
+        """Distance to redshift."""
+        return z_at_value(method, d << u.Mpc, **atzkw)
+
+    return u.Equivalency([(redshift, u.Mpc, z_to_distance, distance_to_z)],
+                         "redshift_distance",
+                         {'cosmology': cosmology, "distance": kind})
+
+
+def redshift_hubble(cosmology=None, **atzkw):
+    """Convert quantities between redshift and Hubble parameter and little-h.
+
+    Care should be taken to not misinterpret a relativistic, gravitational, etc
+    redshift as a cosmological one.
+
+    Parameters
+    ----------
+    cosmology : `~astropy.cosmology.Cosmology`, str, or None, optional
+        A cosmology realization or built-in cosmology's name (e.g. 'Planck18').
+        If None, will use the default cosmology
+        (controlled by :class:`~astropy.cosmology.default_cosmology`).
+    **atzkw
+        keyword arguments for :func:`~astropy.cosmology.z_at_value`
+
+    Returns
+    -------
+    `~astropy.units.equivalencies.Equivalency`
+        Equivalency between redshift and Hubble parameter and little-h unit.
+
+    Examples
+    --------
+    >>> import astropy.units as u
+    >>> import astropy.cosmology.units as cu
+    >>> from astropy.cosmology import WMAP9
+
+    >>> z = 1100 * cu.redshift
+    >>> equivalency = cu.redshift_hubble(WMAP9)  # construct equivalency
+
+    >>> z.to(u.km / u.s / u.Mpc, equivalency)  # doctest: +FLOAT_CMP
+    <Quantity 1565637.40154275 km / (Mpc s)>
+
+    >>> z.to(cu.littleh, equivalency)  # doctest: +FLOAT_CMP
+    <Quantity 15656.37401543 littleh>
+    """
+    from astropy.cosmology import default_cosmology, z_at_value
+
+    # get cosmology: None -> default and process str / class
+    cosmology = cosmology if cosmology is not None else default_cosmology.get()
+    with default_cosmology.set(cosmology):  # if already cosmo, passes through
+        cosmology = default_cosmology.get()
+
+    def z_to_hubble(z):
+        """Redshift to Hubble parameter."""
+        return cosmology.H(z)
+
+    def hubble_to_z(H):
+        """Hubble parameter to redshift."""
+        return z_at_value(cosmology.H, H << (u.km / u.s / u.Mpc), **atzkw)
+
+    def z_to_littleh(z):
+        """Redshift to :math:`h`-unit Quantity."""
+        return z_to_hubble(z).to_value(u.km / u.s / u.Mpc) / 100 * littleh
+
+    def littleh_to_z(h):
+        """:math:`h`-unit Quantity to redshift."""
+        return hubble_to_z(h * 100)
+
+    return u.Equivalency([(redshift, u.km / u.s / u.Mpc, z_to_hubble, hubble_to_z),
+                          (redshift, littleh, z_to_littleh, littleh_to_z)],
+                         "redshift_hubble",
+                         {'cosmology': cosmology})
+
+
+def redshift_temperature(cosmology=None, **atzkw):
+    """Convert quantities between redshift and CMB temperature.
+
+    Care should be taken to not misinterpret a relativistic, gravitational, etc
+    redshift as a cosmological one.
+
+    Parameters
+    ----------
+    cosmology : `~astropy.cosmology.Cosmology`, str, or None, optional
+        A cosmology realization or built-in cosmology's name (e.g. 'Planck18').
+        If None, will use the default cosmology
+        (controlled by :class:`~astropy.cosmology.default_cosmology`).
+    **atzkw
+        keyword arguments for :func:`~astropy.cosmology.z_at_value`
+
+    Returns
+    -------
+    `~astropy.units.equivalencies.Equivalency`
+        Equivalency between redshift and temperature.
+
+    Examples
+    --------
+    >>> import astropy.units as u
+    >>> import astropy.cosmology.units as cu
+    >>> from astropy.cosmology import WMAP9
+
+    >>> z = 1100 * cu.redshift
+    >>> z.to(u.K, cu.redshift_temperature(WMAP9))
+    <Quantity 3000.225 K>
+    """
+    from astropy.cosmology import default_cosmology, z_at_value
+
+    # get cosmology: None -> default and process str / class
+    cosmology = cosmology if cosmology is not None else default_cosmology.get()
+    with default_cosmology.set(cosmology):  # if already cosmo, passes through
+        cosmology = default_cosmology.get()
+
+    def z_to_Tcmb(z):
+        return cosmology.Tcmb(z)
+
+    def Tcmb_to_z(T):
+        return z_at_value(cosmology.Tcmb, T << u.K, **atzkw)
+
+    return u.Equivalency([(redshift, u.K, z_to_Tcmb, Tcmb_to_z)],
+                         "redshift_temperature",
+                         {'cosmology': cosmology})
+
+
+def with_redshift(cosmology=None, *,
+                  distance="comoving", hubble=True, Tcmb=True,
+                  atzkw=None):
+    """Convert quantities between measures of cosmological distance.
+
+    Note: by default all equivalencies are on and must be explicitly turned off.
+    Care should be taken to not misinterpret a relativistic, gravitational, etc
+    redshift as a cosmological one.
+
+    Parameters
+    ----------
+    cosmology : `~astropy.cosmology.Cosmology`, str, or None, optional
+        A cosmology realization or built-in cosmology's name (e.g. 'Planck18').
+        If `None`, will use the default cosmology
+        (controlled by :class:`~astropy.cosmology.default_cosmology`).
+
+    distance : {'comoving', 'lookback', 'luminosity'} or None (optional, keyword-only)
+        The type of distance equivalency to create or `None`.
+        Default is 'comoving'.
+    hubble : bool (optional, keyword-only)
+        Whether to create a Hubble parameter <-> redshift equivalency, using
+        ``Cosmology.H``. Default is `True`.
+    Tcmb : bool (optional, keyword-only)
+        Whether to create a CMB temperature <-> redshift equivalency, using
+        ``Cosmology.Tcmb``. Default is `True`.
+
+    atzkw : dict or None (optional, keyword-only)
+        keyword arguments for :func:`~astropy.cosmology.z_at_value`
+
+    Returns
+    -------
+    `~astropy.units.equivalencies.Equivalency`
+        With equivalencies between redshift and distance / Hubble / temperature.
+
+    Examples
+    --------
+    >>> import astropy.units as u
+    >>> import astropy.cosmology.units as cu
+    >>> from astropy.cosmology import WMAP9
+
+    >>> equivalency = cu.with_redshift(WMAP9)
+    >>> z = 1
+
+
+### File: astropy/cosmology/core.py
+# Licensed under a 3-clause BSD style license - see LICENSE.rst
+
+from __future__ import annotations
+
+import abc
+import inspect
+from typing import TYPE_CHECKING, Any, Mapping, Optional, Set, Tuple, Type, TypeVar
+
+import numpy as np
+
+from astropy.io.registry import UnifiedReadWriteMethod
+from astropy.utils.decorators import classproperty
+from astropy.utils.metadata import MetaData
+
+from .connect import CosmologyFromFormat, CosmologyRead, CosmologyToFormat, CosmologyWrite
+from .parameter import Parameter
+
+if TYPE_CHECKING:  # pragma: no cover
+    from astropy.cosmology.funcs.comparison import _FormatType
+
+# Originally authored by Andrew Becker (becker@astro.washington.edu),
+# and modified by Neil Crighton (neilcrighton@gmail.com), Roban Kramer
+# (robanhk@gmail.com), and Nathaniel Starkman (n.starkman@mail.utoronto.ca).
+
+# Many of these adapted from Hogg 1999, astro-ph/9905116
+# and Linder 2003, PRL 90, 91301
+
+__all__ = ["Cosmology", "CosmologyError", "FlatCosmologyMixin"]
+
+__doctest_requires__ = {}  # needed until __getattr__ removed
+
+
+##############################################################################
+# Parameters
+
+# registry of cosmology classes with {key=name : value=class}
+_COSMOLOGY_CLASSES = dict()
+
+# typing
+_CosmoT = TypeVar("_CosmoT", bound="Cosmology")
+_FlatCosmoT = TypeVar("_FlatCosmoT", bound="FlatCosmologyMixin")
+
+##############################################################################
+
+
+class CosmologyError(Exception):
+    pass
+
+
+class Cosmology(metaclass=abc.ABCMeta):
+    """Base-class for all Cosmologies.
+
+    Parameters
+    ----------
+    *args
+        Arguments into the cosmology; used by subclasses, not this base class.
+    name : str or None (optional, keyword-only)
+        The name of the cosmology.
+    meta : dict or None (optional, keyword-only)
+        Metadata for the cosmology, e.g., a reference.
+    **kwargs
+        Arguments into the cosmology; used by subclasses, not this base class.
+
+    Notes
+    -----
+    Class instances are static -- you cannot (and should not) change the values
+    of the parameters.  That is, all of the above attributes (except meta) are
+    read only.
+
+    For details on how to create performant custom subclasses, see the
+    documentation on :ref:`astropy-cosmology-fast-integrals`.
+    """
+
+    meta = MetaData()
+
+    # Unified I/O object interchange methods
+    from_format = UnifiedReadWriteMethod(CosmologyFromFormat)
+    to_format = UnifiedReadWriteMethod(CosmologyToFormat)
+
+    # Unified I/O read and write methods
+    read = UnifiedReadWriteMethod(CosmologyRead)
+    write = UnifiedReadWriteMethod(CosmologyWrite)
+
+    # Parameters
+    __parameters__: Tuple[str, ...]  = ()
+    __all_parameters__: Tuple[str, ...] = ()
+
+    # ---------------------------------------------------------------
+
+    def __init_subclass__(cls):
+        super().__init_subclass__()
+
+        # -------------------
+        # Parameters
+
+        # Get parameters that are still Parameters, either in this class or above.
+        parameters = []
+        derived_parameters = []
+        for n in cls.__parameters__:
+            p = getattr(cls, n)
+            if isinstance(p, Parameter):
+                derived_parameters.append(n) if p.derived else parameters.append(n)
+
+        # Add new parameter definitions
+        for n, v in cls.__dict__.items():
+            if n in parameters or n.startswith("_") or not isinstance(v, Parameter):
+                continue
+            derived_parameters.append(n) if v.derived else parameters.append(n)
+
+        # reorder to match signature
+        ordered = [parameters.pop(parameters.index(n))
+                   for n in cls._init_signature.parameters.keys()
+                   if n in parameters]
+        parameters = ordered + parameters  # place "unordered" at the end
+        cls.__parameters__ = tuple(parameters)
+        cls.__all_parameters__ = cls.__parameters__ + tuple(derived_parameters)
+
+        # -------------------
+        # register as a Cosmology subclass
+        _COSMOLOGY_CLASSES[cls.__qualname__] = cls
+
+    @classproperty(lazy=True)
+    def _init_signature(cls):
+        """Initialization signature (without 'self')."""
+        # get signature, dropping "self" by taking arguments [1:]
+        sig = inspect.signature(cls.__init__)
+        sig = sig.replace(parameters=list(sig.parameters.values())[1:])
+        return sig
+
+    # ---------------------------------------------------------------
+
+    def __init__(self, name=None, meta=None):
+        self._name = str(name) if name is not None else name
+        self.meta.update(meta or {})
+
+    @property
+    def name(self):
+        """The name of the Cosmology instance."""
+        return self._name
+
+    @property
+    @abc.abstractmethod
+    def is_flat(self):
+        """
+        Return bool; `True` if the cosmology is flat.
+        This is abstract and must be defined in subclasses.
+        """
+        raise NotImplementedError("is_flat is not implemented")
+
+    def clone(self, *, meta=None, **kwargs):
+        """Returns a copy of this object with updated parameters, as specified.
+
+        This cannot be used to change the type of the cosmology, so ``clone()``
+        cannot be used to change between flat and non-flat cosmologies.
+
+        Parameters
+        ----------
+        meta : mapping or None (optional, keyword-only)
+            Metadata that will update the current metadata.
+        **kwargs
+            Cosmology parameter (and name) modifications. If any parameter is
+            changed and a new name is not given, the name will be set to "[old
+            name] (modified)".
+
+        Returns
+        -------
+        newcosmo : `~astropy.cosmology.Cosmology` subclass instance
+            A new instance of this class with updated parameters as specified.
+            If no arguments are given, then a reference to this object is
+            returned instead of copy.
+
+        Examples
+        --------
+        To make a copy of the ``Planck13`` cosmology with a different matter
+        density (``Om0``), and a new name:
+
+            >>> from astropy.cosmology import Planck13
+            >>> Planck13.clone(name="Modified Planck 2013", Om0=0.35)
+            FlatLambdaCDM(name="Modified Planck 2013", H0=67.77 km / (Mpc s),
+                          Om0=0.35, ...
+
+        If no name is specified, the new name will note the modification.
+
+            >>> Planck13.clone(Om0=0.35).name
+            'Planck13 (modified)'
+        """
+        # Quick return check, taking advantage of the Cosmology immutability.
+        if meta is None and not kwargs:
+            return self
+
+        # There are changed parameter or metadata values.
+        # The name needs to be changed accordingly, if it wasn't already.
+        _modname = self.name + " (modified)"
+        kwargs.setdefault("name", (_modname if self.name is not None else None))
+
+        # mix new meta into existing, preferring the former.
+        meta = meta if meta is not None else {}
+        new_meta = {**self.meta, **meta}
+        # Mix kwargs into initial arguments, preferring the former.
+        new_init = {**self._init_arguments, "meta": new_meta, **kwargs}
+        # Create BoundArgument to handle args versus kwargs.
+        # This also handles all errors from mismatched arguments
+        ba = self._init_signature.bind_partial(**new_init)
+        # Instantiate, respecting args vs kwargs
+        cloned = type(self)(*ba.args, **ba.kwargs)
+
+        # Check if nothing has changed.
+        # TODO! or should return self?
+        if (cloned.name == _modname) and not meta and cloned.is_equivalent(self):
+            cloned._name = self.name
+
+        return cloned
+
+    @property
+    def _init_arguments(self):
+        # parameters
+        kw = {n: getattr(self, n) for n in self.__parameters__}
+
+        # other info
+        kw["name"] = self.name
+        kw["meta"] = self.meta
+
+        return kw
+
+    # ---------------------------------------------------------------
+    # comparison methods
+
+    def is_equivalent(self, other: Any, /, *, format: _FormatType = False) -> bool:
+        r"""Check equivalence between Cosmologies.
+
+        Two cosmologies may be equivalent even if not the same class.
+        For example, an instance of ``LambdaCDM`` might have :math:`\Omega_0=1`
+        and :math:`\Omega_k=0` and therefore be flat, like ``FlatLambdaCDM``.
+
+        Parameters
+        ----------
+        other : `~astropy.cosmology.Cosmology` subclass instance, positional-only
+            The object to which to compare.
+        format : bool or None or str, optional keyword-only
+            Whether to allow, before equivalence is checked, the object to be
+            converted to a |Cosmology|. This allows, e.g. a |Table| to be
+            equivalent to a Cosmology.
+            `False` (default) will not allow conversion. `True` or `None` will,
+            and will use the auto-identification to try to infer the correct
+            format. A `str` is assumed to be the correct format to use when
+            converting.
+            ``format`` is broadcast to match the shape of ``other``.
+            Note that the cosmology arguments are not broadcast against
+            ``format``, so it cannot determine the output shape.
+
+        Returns
+        -------
+        bool
+            True if cosmologies are equivalent, False otherwise.
+
+        Examples
+        --------
+        Two cosmologies may be equivalent even if not of the same class.
+        In this examples the ``LambdaCDM`` has ``Ode0`` set to the same value
+        calculated in ``FlatLambdaCDM``.
+
+            >>> import astropy.units as u
+            >>> from astropy.cosmology import LambdaCDM, FlatLambdaCDM
+            >>> cosmo1 = LambdaCDM(70 * (u.km/u.s/u.Mpc), 0.3, 0.7)
+            >>> cosmo2 = FlatLambdaCDM(70 * (u.km/u.s/u.Mpc), 0.3)
+            >>> cosmo1.is_equivalent(cosmo2)
+            True
+
+        While in this example, the cosmologies are not equivalent.
+
+            >>> cosmo3 = FlatLambdaCDM(70 * 
+
+
+### File: astropy/cosmology/flrw/lambdacdm.py
+# Licensed under a 3-clause BSD style license - see LICENSE.rst
+
+from math import acos, cos, inf, sin, sqrt
+from numbers import Number
+
+import numpy as np
+from numpy import log
+
+import astropy.units as u
+from astropy.cosmology.utils import aszarr
+from astropy.utils.compat.optional_deps import HAS_SCIPY
+
+from . import scalar_inv_efuncs
+from .base import FLRW, FlatFLRWMixin
+
+# isort: split
+if HAS_SCIPY:
+    from scipy.special import ellipkinc, hyp2f1
+else:
+    def ellipkinc(*args, **kwargs):
+        raise ModuleNotFoundError("No module named 'scipy.special'")
+
+    def hyp2f1(*args, **kwargs):
+        raise ModuleNotFoundError("No module named 'scipy.special'")
+
+
+__all__ = ["LambdaCDM", "FlatLambdaCDM"]
+
+__doctest_requires__ = {'*': ['scipy']}
+
+
+class LambdaCDM(FLRW):
+    """FLRW cosmology with a cosmological constant and curvature.
+
+    This has no additional attributes beyond those of FLRW.
+
+    Parameters
+    ----------
+    H0 : float or scalar quantity-like ['frequency']
+        Hubble constant at z = 0.  If a float, must be in [km/sec/Mpc].
+
+    Om0 : float
+        Omega matter: density of non-relativistic matter in units of the
+        critical density at z=0.
+
+    Ode0 : float
+        Omega dark energy: density of the cosmological constant in units of
+        the critical density at z=0.
+
+    Tcmb0 : float or scalar quantity-like ['temperature'], optional
+        Temperature of the CMB z=0. If a float, must be in [K]. Default: 0 [K].
+        Setting this to zero will turn off both photons and neutrinos
+        (even massive ones).
+
+    Neff : float, optional
+        Effective number of Neutrino species. Default 3.04.
+
+    m_nu : quantity-like ['energy', 'mass'] or array-like, optional
+        Mass of each neutrino species in [eV] (mass-energy equivalency enabled).
+        If this is a scalar Quantity, then all neutrino species are assumed to
+        have that mass. Otherwise, the mass of each species. The actual number
+        of neutrino species (and hence the number of elements of m_nu if it is
+        not scalar) must be the floor of Neff. Typically this means you should
+        provide three neutrino masses unless you are considering something like
+        a sterile neutrino.
+
+    Ob0 : float or None, optional
+        Omega baryons: density of baryonic matter in units of the critical
+        density at z=0.  If this is set to None (the default), any computation
+        that requires its value will raise an exception.
+
+    name : str or None (optional, keyword-only)
+        Name for this cosmological object.
+
+    meta : mapping or None (optional, keyword-only)
+        Metadata for the cosmology, e.g., a reference.
+
+    Examples
+    --------
+    >>> from astropy.cosmology import LambdaCDM
+    >>> cosmo = LambdaCDM(H0=70, Om0=0.3, Ode0=0.7)
+
+    The comoving distance in Mpc at redshift z:
+
+    >>> z = 0.5
+    >>> dc = cosmo.comoving_distance(z)
+    """
+
+    def __init__(self, H0, Om0, Ode0, Tcmb0=0.0*u.K, Neff=3.04, m_nu=0.0*u.eV,
+                 Ob0=None, *, name=None, meta=None):
+        super().__init__(H0=H0, Om0=Om0, Ode0=Ode0, Tcmb0=Tcmb0, Neff=Neff,
+                         m_nu=m_nu, Ob0=Ob0, name=name, meta=meta)
+
+        # Please see :ref:`astropy-cosmology-fast-integrals` for discussion
+        # about what is being done here.
+        if self._Tcmb0.value == 0:
+            self._inv_efunc_scalar = scalar_inv_efuncs.lcdm_inv_efunc_norel
+            self._inv_efunc_scalar_args = (self._Om0, self._Ode0, self._Ok0)
+            if self._Ok0 == 0:
+                self._optimize_flat_norad()
+            else:
+                self._comoving_distance_z1z2 = self._elliptic_comoving_distance_z1z2
+        elif not self._massivenu:
+            self._inv_efunc_scalar = scalar_inv_efuncs.lcdm_inv_efunc_nomnu
+            self._inv_efunc_scalar_args = (self._Om0, self._Ode0, self._Ok0,
+                                           self._Ogamma0 + self._Onu0)
+        else:
+            self._inv_efunc_scalar = scalar_inv_efuncs.lcdm_inv_efunc
+            self._inv_efunc_scalar_args = (self._Om0, self._Ode0, self._Ok0,
+                                           self._Ogamma0, self._neff_per_nu,
+                                           self._nmasslessnu,
+                                           self._nu_y_list)
+
+    def _optimize_flat_norad(self):
+        """Set optimizations for flat LCDM cosmologies with no radiation."""
+        # Call out the Om0=0 (de Sitter) and Om0=1 (Einstein-de Sitter)
+        # The dS case is required because the hypergeometric case
+        #    for Omega_M=0 would lead to an infinity in its argument.
+        # The EdS case is three times faster than the hypergeometric.
+        if self._Om0 == 0:
+            self._comoving_distance_z1z2 = self._dS_comoving_distance_z1z2
+            self._age = self._dS_age
+            self._lookback_time = self._dS_lookback_time
+        elif self._Om0 == 1:
+            self._comoving_distance_z1z2 = self._EdS_comoving_distance_z1z2
+            self._age = self._EdS_age
+            self._lookback_time = self._EdS_lookback_time
+        else:
+            self._comoving_distance_z1z2 = self._hypergeometric_comoving_distance_z1z2
+            self._age = self._flat_age
+            self._lookback_time = self._flat_lookback_time
+
+    def w(self, z):
+        r"""Returns dark energy equation of state at redshift ``z``.
+
+        Parameters
+        ----------
+        z : Quantity-like ['redshift'], array-like, or `~numbers.Number`
+            Input redshift.
+
+        Returns
+        -------
+        w : ndarray or float
+            The dark energy equation of state.
+            Returns `float` if the input is scalar.
+
+        Notes
+        -----
+        The dark energy equation of state is defined as
+        :math:`w(z) = P(z)/\rho(z)`, where :math:`P(z)` is the pressure at
+        redshift z and :math:`\rho(z)` is the density at redshift z, both in
+        units where c=1. Here this is :math:`w(z) = -1`.
+        """
+        z = aszarr(z)
+        return -1.0 * (np.ones(z.shape) if hasattr(z, "shape") else 1.0)
+
+    def de_density_scale(self, z):
+        r"""Evaluates the redshift dependence of the dark energy density.
+
+        Parameters
+        ----------
+        z : Quantity-like ['redshift'], array-like, or `~numbers.Number`
+            Input redshift.
+
+        Returns
+        -------
+        I : ndarray or float
+            The scaling of the energy density of dark energy with redshift.
+            Returns `float` if the input is scalar.
+
+        Notes
+        -----
+        The scaling factor, I, is defined by :math:`\rho(z) = \rho_0 I`,
+        and in this case is given by :math:`I = 1`.
+        """
+        z = aszarr(z)
+        return np.ones(z.shape) if hasattr(z, "shape") else 1.0
+
+    def _elliptic_comoving_distance_z1z2(self, z1, z2):
+        r"""Comoving transverse distance in Mpc between two redshifts.
+
+        This value is the transverse comoving distance at redshift ``z``
+        corresponding to an angular separation of 1 radian. This is the same as
+        the comoving distance if :math:`\Omega_k` is zero.
+
+        For :math:`\Omega_{rad} = 0` the comoving distance can be directly
+        calculated as an elliptic integral [1]_.
+
+        Not valid or appropriate for flat cosmologies (Ok0=0).
+
+        Parameters
+        ----------
+        z1, z2 : Quantity-like ['redshift'], array-like, or `~numbers.Number`
+            Input redshifts.
+
+        Returns
+        -------
+        d : `~astropy.units.Quantity` ['length']
+            Comoving distance in Mpc between each input redshift.
+
+        References
+        ----------
+        .. [1] Kantowski, R., Kao, J., & Thomas, R. (2000). Distance-Redshift
+               in Inhomogeneous FLRW. arXiv e-prints, astro-ph/0002334.
+        """
+        try:
+            z1, z2 = np.broadcast_arrays(z1, z2)
+        except ValueError as e:
+            raise ValueError("z1 and z2 have different shapes") from e
+
+        # The analytic solution is not valid for any of Om0, Ode0, Ok0 == 0.
+        # Use the explicit integral solution for these cases.
+        if self._Om0 == 0 or self._Ode0 == 0 or self._Ok0 == 0:
+            return self._integral_comoving_distance_z1z2(z1, z2)
+
+        b = -(27. / 2) * self._Om0**2 * self._Ode0 / self._Ok0**3
+        kappa = b / abs(b)
+        if (b < 0) or (2 < b):
+            def phi_z(Om0, Ok0, kappa, y1, A, z):
+                return np.arccos(((z + 1.0) * Om0 / abs(Ok0) + kappa * y1 - A) /
+                                 ((z + 1.0) * Om0 / abs(Ok0) + kappa * y1 + A))
+
+            v_k = pow(kappa * (b - 1) + sqrt(b * (b - 2)), 1. / 3)
+            y1 = (-1 + kappa * (v_k + 1 / v_k)) / 3
+            A = sqrt(y1 * (3 * y1 + 2))
+            g = 1 / sqrt(A)
+            k2 = (2 * A + kappa * (1 + 3 * y1)) / (4 * A)
+
+            phi_z1 = phi_z(self._Om0, self._Ok0, kappa, y1, A, z1)
+            phi_z2 = phi_z(self._Om0, self._Ok0, kappa, y1, A, z2)
+        # Get lower-right 0<b<2 solution in Om0, Ode0 plane.
+        # Fot the upper-left 0<b<2 solution the Big Bang didn't happen.
+        elif (0 < b) and (b < 2) and self._Om0 > self._Ode0:
+            def phi_z(Om0, Ok0, y1, y2, z):
+                return np.arcsin(np.sqrt((y1 - y2) /
+                                         ((z + 1.0) * Om0 / abs(Ok0) + y1)))
+
+            yb = cos(acos(1 - b) / 3)
+            yc = sqrt(3) * sin(acos(1 - b) / 3)
+            y1 = (1. / 3) * (-1 + yb + yc)
+            y2 = (1. / 3) * (-1 - 2 * yb)
+            y3 = (1. / 3) * (-1 + yb - yc)
+            g = 2 / sqrt(y1 - y2)
+            k2 = (y1 - y3) / (y1 - y2)
+            phi_z1 = phi_z(self._Om0, self._Ok0, y1, y2, z1)
+            phi_z2 = phi_z(self._Om0, self._Ok0, y1, y2, z2)
+        else:
+            return self._integral_comoving_distance_z1z2(z1, z2)
+
+        prefactor = self._hubble_distance / sqrt(abs(self._Ok0))
+        return prefactor * g * (ellipkinc(phi_z1, k2) - ellipkinc(phi_z2, k2))
+
+    def _dS_comoving_distance_z1z2(self, z1, z2):
+        r""
+
+
+### File: astropy/cosmology/flrw/__init__.py
+# Licensed under a 3-clause BSD style license - see LICENSE.rst
+"""Astropy FLRW classes."""
+
+from . import base, lambdacdm, w0cdm, w0wacdm, w0wzcdm, wpwazpcdm
+from .base import *  # noqa: F401, F403
+from .lambdacdm import *  # noqa: F401, F403
+from .w0cdm import *  # noqa: F401, F403
+from .w0wacdm import *  # noqa: F401, F403
+from .w0wzcdm import *  # noqa: F401, F403
+from .wpwazpcdm import *  # noqa: F401, F403
+
+__all__ = (base.__all__ + lambdacdm.__all__ + w0cdm.__all__
+           + w0wacdm.__all__ + wpwazpcdm.__all__ + w0wzcdm.__all__)
+
+
+def __getattr__(attr):
+    """Lazy import deprecated private API."""
+
+    base_attrs = ("H0units_to_invs", "a_B_c2", "critdens_const", "kB_evK",
+                  "radian_in_arcmin", "radian_in_arcsec", "sec_to_Gyr")
+
+    if attr in base_attrs + ("quad", ) + ("ellipkinc", "hyp2f1"):
+        import warnings
+
+        from astropy.utils.exceptions import AstropyDeprecationWarning
+
+        from . import base, lambdacdm
+
+        msg = (f"`astropy.cosmology.flrw.{attr}` is a private variable (since "
+               "v5.1) and in future will raise an exception.")
+        warnings.warn(msg, AstropyDeprecationWarning)
+
+        if attr in base_attrs:
+            return getattr(base, "_" + attr)
+        elif attr == "quad":
+            return getattr(base, attr)
+        elif attr in ("ellipkinc", "hyp2f1"):
+            return getattr(lambdacdm, attr)
+
+    raise AttributeError(f"module {__name__!r} has no attribute {attr!r}.")
+
+
+
+### File: astropy/cosmology/flrw/w0wzcdm.py
+# Licensed under a 3-clause BSD style license - see LICENSE.rst
+
+from numpy import exp
+
+import astropy.units as u
+from astropy.cosmology.parameter import Parameter
+from astropy.cosmology.utils import aszarr
+
+from . import scalar_inv_efuncs
+from .base import FLRW
+
+__all__ = ["w0wzCDM"]
+
+__doctest_requires__ = {'*': ['scipy']}
+
+
+class w0wzCDM(FLRW):
+    """
+    FLRW cosmology with a variable dark energy equation of state and curvature.
+
+    The equation for the dark energy equation of state uses the simple form:
+    :math:`w(z) = w_0 + w_z z`.
+
+    This form is not recommended for z > 1.
+
+    Parameters
+    ----------
+    H0 : float or scalar quantity-like ['frequency']
+        Hubble constant at z = 0. If a float, must be in [km/sec/Mpc].
+
+    Om0 : float
+        Omega matter: density of non-relativistic matter in units of the
+        critical density at z=0.
+
+    Ode0 : float
+        Omega dark energy: density of dark energy in units of the critical
+        density at z=0.
+
+    w0 : float, optional
+        Dark energy equation of state at z=0. This is pressure/density for
+        dark energy in units where c=1.
+
+    wz : float, optional
+        Derivative of the dark energy equation of state with respect to z.
+        A cosmological constant has w0=-1.0 and wz=0.0.
+
+    Tcmb0 : float or scalar quantity-like ['temperature'], optional
+        Temperature of the CMB z=0. If a float, must be in [K]. Default: 0 [K].
+        Setting this to zero will turn off both photons and neutrinos
+        (even massive ones).
+
+    Neff : float, optional
+        Effective number of Neutrino species. Default 3.04.
+
+    m_nu : quantity-like ['energy', 'mass'] or array-like, optional
+        Mass of each neutrino species in [eV] (mass-energy equivalency enabled).
+        If this is a scalar Quantity, then all neutrino species are assumed to
+        have that mass. Otherwise, the mass of each species. The actual number
+        of neutrino species (and hence the number of elements of m_nu if it is
+        not scalar) must be the floor of Neff. Typically this means you should
+        provide three neutrino masses unless you are considering something like
+        a sterile neutrino.
+
+    Ob0 : float or None, optional
+        Omega baryons: density of baryonic matter in units of the critical
+        density at z=0.  If this is set to None (the default), any computation
+        that requires its value will raise an exception.
+
+    name : str or None (optional, keyword-only)
+        Name for this cosmological object.
+
+    meta : mapping or None (optional, keyword-only)
+        Metadata for the cosmology, e.g., a reference.
+
+    Examples
+    --------
+    >>> from astropy.cosmology import w0wzCDM
+    >>> cosmo = w0wzCDM(H0=70, Om0=0.3, Ode0=0.7, w0=-0.9, wz=0.2)
+
+    The comoving distance in Mpc at redshift z:
+
+    >>> z = 0.5
+    >>> dc = cosmo.comoving_distance(z)
+    """
+
+    w0 = Parameter(doc="Dark energy equation of state at z=0.", fvalidate="float")
+    wz = Parameter(doc="Derivative of the dark energy equation of state w.r.t. z.",
+                   fvalidate="float")
+
+    def __init__(self, H0, Om0, Ode0, w0=-1.0, wz=0.0, Tcmb0=0.0*u.K, Neff=3.04,
+                 m_nu=0.0*u.eV, Ob0=None, *, name=None, meta=None):
+        super().__init__(H0=H0, Om0=Om0, Ode0=Ode0, Tcmb0=Tcmb0, Neff=Neff,
+                         m_nu=m_nu, Ob0=Ob0, name=name, meta=meta)
+        self.w0 = w0
+        self.wz = wz
+
+        # Please see :ref:`astropy-cosmology-fast-integrals` for discussion
+        # about what is being done here.
+        if self._Tcmb0.value == 0:
+            self._inv_efunc_scalar = scalar_inv_efuncs.w0wzcdm_inv_efunc_norel
+            self._inv_efunc_scalar_args = (self._Om0, self._Ode0, self._Ok0,
+                                           self._w0, self._wz)
+        elif not self._massivenu:
+            self._inv_efunc_scalar = scalar_inv_efuncs.w0wzcdm_inv_efunc_nomnu
+            self._inv_efunc_scalar_args = (self._Om0, self._Ode0, self._Ok0,
+                                           self._Ogamma0 + self._Onu0,
+                                           self._w0, self._wz)
+        else:
+            self._inv_efunc_scalar = scalar_inv_efuncs.w0wzcdm_inv_efunc
+            self._inv_efunc_scalar_args = (self._Om0, self._Ode0, self._Ok0,
+                                           self._Ogamma0, self._neff_per_nu,
+                                           self._nmasslessnu,
+                                           self._nu_y_list, self._w0,
+                                           self._wz)
+
+    def w(self, z):
+        r"""Returns dark energy equation of state at redshift ``z``.
+
+        Parameters
+        ----------
+        z : Quantity-like ['redshift'], array-like, or `~numbers.Number`
+            Input redshift.
+
+        Returns
+        -------
+        w : ndarray or float
+            The dark energy equation of state.
+            Returns `float` if the input is scalar.
+
+        Notes
+        -----
+        The dark energy equation of state is defined as
+        :math:`w(z) = P(z)/\rho(z)`, where :math:`P(z)` is the pressure at
+        redshift z and :math:`\rho(z)` is the density at redshift z, both in
+        units where c=1. Here this is given by :math:`w(z) = w_0 + w_z z`.
+        """
+        return self._w0 + self._wz * aszarr(z)
+
+    def de_density_scale(self, z):
+        r"""Evaluates the redshift dependence of the dark energy density.
+
+        Parameters
+        ----------
+        z : Quantity-like ['redshift'], array-like, or `~numbers.Number`
+            Input redshift.
+
+        Returns
+        -------
+        I : ndarray or float
+            The scaling of the energy density of dark energy with redshift.
+            Returns `float` if the input is scalar.
+
+        Notes
+        -----
+        The scaling factor, I, is defined by :math:`\rho(z) = \rho_0 I`,
+        and in this case is given by
+
+        .. math::
+
+           I = \left(1 + z\right)^{3 \left(1 + w_0 - w_z\right)}
+                     \exp \left(-3 w_z z\right)
+        """
+        z = aszarr(z)
+        zp1 = z + 1.0  # (converts z [unit] -> z [dimensionless])
+        return zp1 ** (3. * (1. + self._w0 - self._wz)) * exp(-3. * self._wz * z)
+
+
+
+### File: astropy/cosmology/flrw/base.py
+# Licensed under a 3-clause BSD style license - see LICENSE.rst
+
+from __future__ import annotations
+
+import warnings
+from abc import abstractmethod
+from math import exp, floor, log, pi, sqrt
+from numbers import Number
+from typing import Any, Mapping, Optional, TypeVar
+
+import numpy as np
+from numpy import inf, sin
+
+import astropy.constants as const
+import astropy.units as u
+from astropy.cosmology.core import Cosmology, FlatCosmologyMixin
+from astropy.cosmology.parameter import Parameter, _validate_non_negative, _validate_with_unit
+from astropy.cosmology.utils import aszarr, vectorize_redshift_method
+from astropy.utils.compat.optional_deps import HAS_SCIPY
+from astropy.utils.decorators import lazyproperty
+from astropy.utils.exceptions import AstropyUserWarning
+
+# isort: split
+if HAS_SCIPY:
+    from scipy.integrate import quad
+else:
+    def quad(*args, **kwargs):
+        raise ModuleNotFoundError("No module named 'scipy.integrate'")
+
+
+__all__ = ["FLRW", "FlatFLRWMixin"]
+
+__doctest_requires__ = {'*': ['scipy']}
+
+
+##############################################################################
+# Parameters
+
+# Some conversion constants -- useful to compute them once here and reuse in
+# the initialization rather than have every object do them.
+_H0units_to_invs = (u.km / (u.s * u.Mpc)).to(1.0 / u.s)
+_sec_to_Gyr = u.s.to(u.Gyr)
+# const in critical density in cgs units (g cm^-3)
+_critdens_const = (3 / (8 * pi * const.G)).cgs.value
+# angle conversions
+_radian_in_arcsec = (1 * u.rad).to(u.arcsec)
+_radian_in_arcmin = (1 * u.rad).to(u.arcmin)
+# Radiation parameter over c^2 in cgs (g cm^-3 K^-4)
+_a_B_c2 = (4 * const.sigma_sb / const.c ** 3).cgs.value
+# Boltzmann constant in eV / K
+_kB_evK = const.k_B.to(u.eV / u.K)
+
+
+# typing
+_FLRWT = TypeVar("_FLRWT", bound="FLRW")
+_FlatFLRWMixinT = TypeVar("_FlatFLRWMixinT", bound="FlatFLRWMixin")
+
+##############################################################################
+
+
+class FLRW(Cosmology):
+    """
+    A class describing an isotropic and homogeneous
+    (Friedmann-Lemaitre-Robertson-Walker) cosmology.
+
+    This is an abstract base class -- you cannot instantiate examples of this
+    class, but must work with one of its subclasses, such as
+    :class:`~astropy.cosmology.LambdaCDM` or :class:`~astropy.cosmology.wCDM`.
+
+    Parameters
+    ----------
+    H0 : float or scalar quantity-like ['frequency']
+        Hubble constant at z = 0.  If a float, must be in [km/sec/Mpc].
+
+    Om0 : float
+        Omega matter: density of non-relativistic matter in units of the
+        critical density at z=0. Note that this does not include massive
+        neutrinos.
+
+    Ode0 : float
+        Omega dark energy: density of dark energy in units of the critical
+        density at z=0.
+
+    Tcmb0 : float or scalar quantity-like ['temperature'], optional
+        Temperature of the CMB z=0. If a float, must be in [K]. Default: 0 [K].
+        Setting this to zero will turn off both photons and neutrinos
+        (even massive ones).
+
+    Neff : float, optional
+        Effective number of Neutrino species. Default 3.04.
+
+    m_nu : quantity-like ['energy', 'mass'] or array-like, optional
+        Mass of each neutrino species in [eV] (mass-energy equivalency enabled).
+        If this is a scalar Quantity, then all neutrino species are assumed to
+        have that mass. Otherwise, the mass of each species. The actual number
+        of neutrino species (and hence the number of elements of m_nu if it is
+        not scalar) must be the floor of Neff. Typically this means you should
+        provide three neutrino masses unless you are considering something like
+        a sterile neutrino.
+
+    Ob0 : float or None, optional
+        Omega baryons: density of baryonic matter in units of the critical
+        density at z=0.  If this is set to None (the default), any computation
+        that requires its value will raise an exception.
+
+    name : str or None (optional, keyword-only)
+        Name for this cosmological object.
+
+    meta : mapping or None (optional, keyword-only)
+        Metadata for the cosmology, e.g., a reference.
+
+    Notes
+    -----
+    Class instances are immutable -- you cannot change the parameters' values.
+    That is, all of the above attributes (except meta) are read only.
+
+    For details on how to create performant custom subclasses, see the
+    documentation on :ref:`astropy-cosmology-fast-integrals`.
+    """
+
+    H0 = Parameter(doc="Hubble constant as an `~astropy.units.Quantity` at z=0.",
+                   unit="km/(s Mpc)", fvalidate="scalar")
+    Om0 = Parameter(doc="Omega matter; matter density/critical density at z=0.",
+                    fvalidate="non-negative")
+    Ode0 = Parameter(doc="Omega dark energy; dark energy density/critical density at z=0.",
+                     fvalidate="float")
+    Tcmb0 = Parameter(doc="Temperature of the CMB as `~astropy.units.Quantity` at z=0.",
+                      unit="Kelvin", fvalidate="scalar")
+    Neff = Parameter(doc="Number of effective neutrino species.", fvalidate="non-negative")
+    m_nu = Parameter(doc="Mass of neutrino species.",
+                     unit="eV", equivalencies=u.mass_energy())
+    Ob0 = Parameter(doc="Omega baryon; baryonic matter density/critical density at z=0.")
+
+    def __init__(self, H0, Om0, Ode0, Tcmb0=0.0*u.K, Neff=3.04, m_nu=0.0*u.eV,
+                 Ob0=None, *, name=None, meta=None):
+        super().__init__(name=name, meta=meta)
+
+        # Assign (and validate) Parameters
+        self.H0 = H0
+        self.Om0 = Om0
+        self.Ode0 = Ode0
+        self.Tcmb0 = Tcmb0
+        self.Neff = Neff
+        self.m_nu = m_nu  # (reset later, this is just for unit validation)
+        self.Ob0 = Ob0  # (must be after Om0)
+
+        # Derived quantities:
+        # Dark matter density; matter - baryons, if latter is not None.
+        self._Odm0 = None if Ob0 is None else (self._Om0 - self._Ob0)
+
+        # 100 km/s/Mpc * h = H0 (so h is dimensionless)
+        self._h = self._H0.value / 100.0
+        # Hubble distance
+        self._hubble_distance = (const.c / self._H0).to(u.Mpc)
+        # H0 in s^-1
+        H0_s = self._H0.value * _H0units_to_invs
+        # Hubble time
+        self._hubble_time = (_sec_to_Gyr / H0_s) << u.Gyr
+
+        # Critical density at z=0 (grams per cubic cm)
+        cd0value = _critdens_const * H0_s ** 2
+        self._critical_density0 = cd0value << u.g / u.cm ** 3
+
+        # Compute photon density from Tcmb
+        self._Ogamma0 = _a_B_c2 * self._Tcmb0.value ** 4 / self._critical_density0.value
+
+        # Compute Neutrino temperature:
+        # The constant in front is (4/11)^1/3 -- see any cosmology book for an
+        # explanation -- for example, Weinberg 'Cosmology' p 154 eq (3.1.21).
+        self._Tnu0 = 0.7137658555036082 * self._Tcmb0
+
+        # Compute neutrino parameters:
+        if self._m_nu is None:
+            self._nneutrinos = 0
+            self._neff_per_nu = None
+            self._massivenu = False
+            self._massivenu_mass = None
+            self._nmassivenu = self._nmasslessnu = None
+        else:
+            self._nneutrinos = floor(self._Neff)
+
+            # We are going to share Neff between the neutrinos equally. In
+            # detail this is not correct, but it is a standard assumption
+            # because properly calculating it is a) complicated b) depends on
+            # the details of the massive neutrinos (e.g., their weak
+            # interactions, which could be unusual if one is considering
+            # sterile neutrinos).
+            self._neff_per_nu = self._Neff / self._nneutrinos
+
+            # Now figure out if we have massive neutrinos to deal with, and if
+            # so, get the right number of masses. It is worth keeping track of
+            # massless ones separately (since they are easy to deal with, and a
+            # common use case is to have only one massive neutrino).
+            massive = np.nonzero(self._m_nu.value > 0)[0]
+            self._massivenu = massive.size > 0
+            self._nmassivenu = len(massive)
+            self._massivenu_mass = self._m_nu[massive].value if self._massivenu else None
+            self._nmasslessnu = self._nneutrinos - self._nmassivenu
+
+        # Compute Neutrino Omega and total relativistic component for massive
+        # neutrinos. We also store a list version, since that is more efficient
+        # to do integrals with (perhaps surprisingly! But small python lists
+        # are more efficient than small NumPy arrays).
+        if self._massivenu:  # (`_massivenu` set in `m_nu`)
+            nu_y = self._massivenu_mass / (_kB_evK * self._Tnu0)
+            self._nu_y = nu_y.value
+            self._nu_y_list = self._nu_y.tolist()
+            self._Onu0 = self._Ogamma0 * self.nu_relative_density(0)
+        else:
+            # This case is particularly simple, so do it directly The 0.2271...
+            # is 7/8 (4/11)^(4/3) -- the temperature bit ^4 (blackbody energy
+            # density) times 7/8 for FD vs. BE statistics.
+            self._Onu0 = 0.22710731766 * self._Neff * self._Ogamma0
+            self._nu_y = self._nu_y_list = None
+
+        # Compute curvature density
+        self._Ok0 = 1.0 - self._Om0 - self._Ode0 - self._Ogamma0 - self._Onu0
+
+        # Subclasses should override this reference if they provide
+        #  more efficient scalar versions of inv_efunc.
+        self._inv_efunc_scalar = self.inv_efunc
+        self._inv_efunc_scalar_args = ()
+
+    # ---------------------------------------------------------------
+    # Parameter details
+
+    @Ob0.validator
+    def Ob0(self, param, value):
+        """Validate baryon density to None or positive float > matter density."""
+        if value is None:
+            return value
+
+        value = _validate_non_negative(self, param, value)
+        if value > self.Om0:
+            raise ValueError("baryonic density can not be larger than total matter density.")
+        return value
+
+    @m_nu.validator
+    def m_nu(self, param, value):
+        """Vali

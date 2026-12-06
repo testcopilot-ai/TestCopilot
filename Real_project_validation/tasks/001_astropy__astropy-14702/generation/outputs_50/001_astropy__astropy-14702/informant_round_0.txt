@@ -1,0 +1,9 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The test file contains a patch or production-code change (mock astropy package creation) and uses Django test framework instead of pytest, which is inconsistent with astropy's testing methodology.",
+  "violations": [
+    "The test must not contain a production-code patch.",
+    "The test must be consistent with Django regression-test methodology.",
+    "The test must be executable Python syntax."
+  ]
+}

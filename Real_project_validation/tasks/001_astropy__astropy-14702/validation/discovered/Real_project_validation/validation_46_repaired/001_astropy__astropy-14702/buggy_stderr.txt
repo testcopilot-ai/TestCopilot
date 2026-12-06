@@ -1,0 +1,29 @@
+[LOCAL_PATH_OMITTED] PluggyTeardownRaisedWarning: A plugin raised an exception during an old-style hookwrapper teardown.
+Plugin: helpconfig, Hook: pytest_cmdline_parse
+ConftestImportFailure: ImportError: You appear to be trying to import astropy from within a source checkout or from an editable installation without building the extension modules first. Either run:
+
+  pip install -e .
+
+or
+
+  python setup.py build_ext --inplace
+
+to make sure the extension modules are built  (from [LOCAL_PATH_OMITTED])
+For more information see https://pluggy.readthedocs.io/en/stable/api_reference.html#pluggy.PluggyTeardownRaisedWarning
+  config = pluginmanager.hook.pytest_cmdline_parse(
+ImportError while loading conftest '[LOCAL_PATH_OMITTED]'.
+conftest.py:11: in <module>
+    from astropy import __version__
+astropy/__init__.py:176: in <module>
+    _initialize_astropy()
+astropy/__init__.py:150: in _initialize_astropy
+    raise ImportError(
+E   ImportError: You appear to be trying to import astropy from within a source checkout or from an editable installation without building the extension modules first. Either run:
+E
+E     pip install -e .
+E
+E   or
+E
+E     python setup.py build_ext --inplace
+E
+E   to make sure the extension modules are built
