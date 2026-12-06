@@ -1,0 +1,10 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The test uses incorrect relative paths to static config files, causing FileNotFoundError on both buggy and fixed versions. The paths assume the test file is in a subdirectory of tests/, but the static directory is at tests/static/. Also, the test includes scenarios not directly derived from the issue (e.g., silent missing file tests).",
+  "violations": [
+    "The test must be derived from the generated scenarios.",
+    "The test must not require fixed code.",
+    "The test must be consistent with Django regression-test methodology.",
+    "The test must be executable Python syntax."
+  ]
+}

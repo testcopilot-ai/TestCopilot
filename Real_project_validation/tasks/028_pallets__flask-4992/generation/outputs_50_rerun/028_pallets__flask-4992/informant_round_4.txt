@@ -1,0 +1,5 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The test uses 'text' parameter but the actual patch uses 'text' as a boolean, not 'mode'. The generated testcases do not match the actual implementation.",
+  "violations": ["1", "2", "6"]
+}

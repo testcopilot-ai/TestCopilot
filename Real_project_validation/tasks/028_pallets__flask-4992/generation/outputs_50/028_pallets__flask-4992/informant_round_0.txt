@@ -1,0 +1,9 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The generated test uses 'pytest.importorskip' which is not available in unittest; also the test file contains a production-code patch (the diff) which violates criterion 4.",
+  "violations": [
+    "Criterion 4: The test must not contain a production-code patch.",
+    "Criterion 6: The test must be consistent with Django regression-test methodology (uses pytest-specific function in unittest).",
+    "Criterion 7: The test must be executable Python syntax (pytest.importorskip is not defined in unittest context)."
+  ]
+}

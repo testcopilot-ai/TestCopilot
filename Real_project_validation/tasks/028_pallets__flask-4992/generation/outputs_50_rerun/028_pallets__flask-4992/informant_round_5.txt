@@ -1,0 +1,9 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The generated test uses 'text' parameter but the actual patch uses 'text' parameter, not 'mode'. The test does not match the actual implementation.",
+  "violations": [
+    "The test must align with the issue / functional requirement.",
+    "The test must be derived from the generated scenarios.",
+    "The test must be consistent with Django regression-test methodology."
+  ]
+}
