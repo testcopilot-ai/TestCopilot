@@ -1,0 +1,8 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The test uses a class-based structure (TestGroupByDropsNans) instead of standalone test functions, which is inconsistent with Django/xarray regression-test methodology. Also, several test methods lack meaningful assertions (e.g., only assert result is not None).",
+  "violations": [
+    "The test must be consistent with Django regression-test methodology.",
+    "The test must contain meaningful assertions."
+  ]
+}
