@@ -1,0 +1,8 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The test fails on both buggy and fixed versions due to an import error: the context processor function is not importable from the test module because it is defined in the same file but referenced via a dotted path that does not match the actual module name. The test must be placed in the correct test module (template_tests.test_context) or the dotted path must be adjusted to match the test file's module.",
+  "violations": [
+    "The test must be executable Python syntax (fails due to import error)",
+    "The test must be consistent with Django regression-test methodology (test must be placed in the proper test module or use correct import paths)"
+  ]
+}

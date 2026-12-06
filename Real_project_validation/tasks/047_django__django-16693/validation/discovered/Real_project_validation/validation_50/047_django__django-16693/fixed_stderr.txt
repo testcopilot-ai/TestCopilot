@@ -1,0 +1,37 @@
+test_template_context_processor_returning_none (testcopilot_generated.test_generated.RequestContextTests) ... ERROR
+
+======================================================================
+ERROR: test_template_context_processor_returning_none (testcopilot_generated.test_generated.RequestContextTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "[LOCAL_PATH_OMITTED]", line 30, in import_string
+    return cached_import(module_path, class_name)
+  File "[LOCAL_PATH_OMITTED]", line 16, in cached_import
+    return getattr(module, class_name)
+AttributeError: module 'template_tests.test_context' has no attribute 'context_process_returning_none'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "[LOCAL_PATH_OMITTED]", line 443, in inner
+    return func(*args, **kwargs)
+  File "[LOCAL_PATH_OMITTED]", line 34, in test_template_context_processor_returning_none
+    with request_context.bind_template(Template("")):
+  File "[LOCAL_PATH_OMITTED]", line 135, in __enter__
+    return next(self.gen)
+  File "[LOCAL_PATH_OMITTED]", line 251, in bind_template
+    processors = template.engine.template_context_processors + self._processors
+  File "[LOCAL_PATH_OMITTED]", line 47, in __get__
+    res = instance.__dict__[self.name] = self.func(instance)
+  File "[LOCAL_PATH_OMITTED]", line 116, in template_context_processors
+    return tuple(import_string(path) for path in context_processors)
+  File "[LOCAL_PATH_OMITTED]", line 116, in <genexpr>
+    return tuple(import_string(path) for path in context_processors)
+  File "[LOCAL_PATH_OMITTED]", line 32, in import_string
+    raise ImportError(
+ImportError: Module "template_tests.test_context" does not define a "context_process_returning_none" attribute/class
+
+----------------------------------------------------------------------
+Ran 1 test in 0.010s
+
+FAILED (errors=1)

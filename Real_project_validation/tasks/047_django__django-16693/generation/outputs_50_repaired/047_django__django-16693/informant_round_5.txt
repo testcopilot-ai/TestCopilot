@@ -1,0 +1,10 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The test fails on both buggy and fixed versions due to ImportError: the context processor function is not importable from 'template_tests.test_context' because the test is in a different module. The test must define the processor in the same module or use a proper import path.",
+  "violations": [
+    "The test must be derived from the generated scenarios.",
+    "The test must not require fixed code.",
+    "The test must be consistent with Django regression-test methodology.",
+    "The test must be executable Python syntax."
+  ]
+}

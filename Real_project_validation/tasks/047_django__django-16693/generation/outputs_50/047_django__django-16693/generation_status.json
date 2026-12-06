@@ -1,0 +1,78 @@
+{
+  "python_syntax_ok": true,
+  "syntax_error": "",
+  "style_ok": true,
+  "style_error": "",
+  "suggested_location": "",
+  "informant_final_feedback": {
+    "verdict": "FAIL",
+    "feedback": "The test file defines helper functions in the module namespace, but the test class is named 'ContextProcessorErrorTests' and placed in a separate file from the existing test suite. This violates Django regression-test methodology, which expects tests to be added to the existing test class (RequestContextTests) in the same module. Additionally, the test uses 'from django.http import HttpRequest' instead of the existing 'request_factory' pattern, and the helper functions are not imported from the correct module path (they should be in 'template_tests.test_context' but the test file is separate).",
+    "violations": [
+      "The test must be consistent with Django regression-test methodology.",
+      "The test must be derived from the generated scenarios."
+    ]
+  },
+  "repair_history": [
+    {
+      "round": 0,
+      "syntax_ok": true,
+      "syntax_error": "",
+      "style_ok": true,
+      "style_error": "",
+      "informant_feedback": {
+        "verdict": "FAIL",
+        "feedback": "The test file defines helper functions in the module namespace, but the test class is named 'ContextProcessorErrorTests' and placed in a separate file from the existing test suite. This violates Django regression-test methodology which expects tests to be added to the existing test class (RequestContextTests) in the same module. Additionally, the test uses 'from django.http import HttpRequest' instead of the existing 'request_factory' pattern, and the helper functions are not imported correctly for the override_settings paths.",
+        "violations": [
+          "6. The test must be consistent with Django regression-test methodology.",
+          "2. The test must be derived from the generated scenarios."
+        ]
+      }
+    },
+    {
+      "round": 1,
+      "syntax_ok": true,
+      "syntax_error": "",
+      "style_ok": true,
+      "style_error": "",
+      "informant_feedback": {
+        "verdict": "FAIL",
+        "feedback": "The test file defines helper functions in the module namespace, but the test class is named 'ContextProcessorErrorTests' and placed in a separate file from the existing test suite. This violates Django regression-test methodology, which expects tests to be added to the existing test class (RequestContextTests) in the same module. Additionally, the test uses 'from django.http import HttpRequest' instead of the existing 'request_factory' pattern, and the helper functions are not imported from the correct module path (they should be in 'template_tests.test_context' but the test file is separate).",
+        "violations": [
+          "The test must be consistent with Django regression-test methodology.",
+          "The test must be derived from the generated scenarios."
+        ]
+      }
+    },
+    {
+      "round": 2,
+      "syntax_ok": true,
+      "syntax_error": "",
+      "style_ok": true,
+      "style_error": "",
+      "informant_feedback": {
+        "verdict": "FAIL",
+        "feedback": "The test file defines helper functions in the module namespace, but the test class is named 'ContextProcessorErrorTests' and placed in a separate module (template_tests.test_context). The generated test references these functions via 'template_tests.test_context.context_processor_returns_none', which would not resolve correctly because the functions are defined in the same file as the test class, not in the existing test_context module. This violates Django regression-test methodology (criterion 6) and may cause import errors.",
+        "violations": [
+          "6. The test must be consistent with Django regression-test methodology."
+        ]
+      }
+    },
+    {
+      "round": 3,
+      "syntax_ok": true,
+      "syntax_error": "",
+      "style_ok": true,
+      "style_error": "",
+      "informant_feedback": {
+        "verdict": "FAIL",
+        "feedback": "The test file defines helper functions in the module namespace, but the test class is named 'ContextProcessorErrorTests' and placed in a separate file from the existing test suite. This violates Django regression-test methodology, which expects tests to be added to the existing test class (RequestContextTests) in the same module. Additionally, the test uses 'from django.http import HttpRequest' instead of the existing 'request_factory' pattern, and the helper functions are not imported from the correct module path (they should be in 'template_tests.test_context' but the test file is separate).",
+        "violations": [
+          "The test must be consistent with Django regression-test methodology.",
+          "The test must be derived from the generated scenarios."
+        ]
+      }
+    }
+  ],
+  "output_test": "[LOCAL_PATH_OMITTED]",
+  "output_scenarios": "[LOCAL_PATH_OMITTED]"
+}

@@ -1,0 +1,24 @@
+test_context_processor_returns_none (testcopilot_generated.test_generated.ContextProcessorErrorTests) ... FAIL
+
+======================================================================
+FAIL: test_context_processor_returns_none (testcopilot_generated.test_generated.ContextProcessorErrorTests)
+----------------------------------------------------------------------
+TypeError: 'NoneType' object is not iterable
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "[LOCAL_PATH_OMITTED]", line 443, in inner
+    return func(*args, **kwargs)
+  File "[LOCAL_PATH_OMITTED]", line 27, in test_context_processor_returns_none
+    with self.assertRaisesMessage(TypeError, msg):
+  File "[LOCAL_PATH_OMITTED]", line 153, in __exit__
+    self.gen.throw(typ, value, traceback)
+  File "[LOCAL_PATH_OMITTED]", line 741, in _assert_raises_or_warns_cm
+    self.assertIn(expected_message, str(getattr(cm, cm_attr)))
+AssertionError: "Context processor context_processor_returns_none didn't return a dictionary." not found in "'NoneType' object is not iterable"
+
+----------------------------------------------------------------------
+Ran 1 test in 0.006s
+
+FAILED (failures=1)

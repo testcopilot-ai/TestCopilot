@@ -1,0 +1,9 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The test references 'template_tests.test_context' which is not importable from the test file's location, causing an ImportError on both buggy and fixed versions.",
+  "violations": [
+    "The test must be executable Python syntax.",
+    "The test must be consistent with Django regression-test methodology.",
+    "The test must not require fixed code."
+  ]
+}

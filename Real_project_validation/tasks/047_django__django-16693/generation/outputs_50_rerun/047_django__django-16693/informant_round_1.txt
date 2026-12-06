@@ -1,0 +1,9 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The test file includes helper functions that are not imported from the existing test module; they are defined in the test file itself, but the test methods reference them via 'template_tests.test_context.<function_name>', which would cause an ImportError because the functions are not in that module. Additionally, the test uses 'HttpRequest' without importing it, and the test class name 'RequestContextTests' conflicts with the existing class in the same module. The test also includes scenarios (string, int, list) that are not covered by the official test patch, and the test for empty dict and dict with int keys uses try/except self.fail instead of a proper assertion, which is not consistent with Django's testing methodology.",
+  "violations": [
+    "Criterion 2: The test must be derived from the generated scenarios.",
+    "Criterion 6: The test must be consistent with Django regression-test methodology.",
+    "Criterion 7: The test must be executable Python syntax."
+  ]
+}

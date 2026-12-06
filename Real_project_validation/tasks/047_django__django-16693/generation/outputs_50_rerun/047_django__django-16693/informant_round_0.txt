@@ -1,0 +1,9 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The test file defines helper functions with names that differ from those used in the test_patch (e.g., 'context_processor_returning_none' vs 'context_process_returning_none'), causing import mismatch. Also, the test class name 'RequestContextErrorTests' does not match the expected 'RequestContextTests' from the test_patch, which may affect test discovery. Additionally, the test for multiple processors uses a different processor name than the one defined.",
+  "violations": [
+    "The test must be derived from the generated scenarios.",
+    "The test must be consistent with Django regression-test methodology.",
+    "The test must be executable Python syntax."
+  ]
+}

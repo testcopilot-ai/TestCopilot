@@ -1,0 +1,12 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The test references 'template_tests.test_context.context_process_returning_none' which does not exist in the test file; the function is defined as 'context_processor_returns_none' but the override_settings path is incorrect. This causes an ImportError on both buggy and fixed versions, so the test never exercises the intended behavior.",
+  "violations": [
+    "1. The test must align with the issue / functional requirement.",
+    "2. The test must be derived from the generated scenarios.",
+    "3. The test must not require fixed code.",
+    "5. The test must contain meaningful assertions.",
+    "6. The test must be consistent with Django regression-test methodology.",
+    "7. The test must be executable Python syntax."
+  ]
+}

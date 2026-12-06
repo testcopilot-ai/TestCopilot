@@ -1,0 +1,7 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The test file defines helper functions in the module namespace, but the test class is named 'ContextProcessorErrorTests' and placed in a separate module (template_tests.test_context). The generated test references these functions via 'template_tests.test_context.context_processor_returns_none', which would not resolve correctly because the functions are defined in the same file as the test class, not in the existing test_context module. This violates Django regression-test methodology (criterion 6) and may cause import errors.",
+  "violations": [
+    "6. The test must be consistent with Django regression-test methodology."
+  ]
+}

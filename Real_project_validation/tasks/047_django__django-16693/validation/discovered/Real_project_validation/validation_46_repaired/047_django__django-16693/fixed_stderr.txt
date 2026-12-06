@@ -1,0 +1,6 @@
+test_context_processor_returns_none (testcopilot_generated.test_generated.ContextProcessorErrorTests) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.006s
+
+OK

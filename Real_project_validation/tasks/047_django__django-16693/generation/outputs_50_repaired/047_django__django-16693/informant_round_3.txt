@@ -1,0 +1,9 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The test fails on both buggy and fixed versions due to ImportError: the context processor function is not importable from the test module because the test file is in a different test application (testcopilot_generated) and the function is defined in the same file but not importable via the dotted path used in override_settings. The test must define the context processor in a location that is importable, or use a different approach to register the processor.",
+  "violations": [
+    "The test must not require fixed code.",
+    "The test must be executable Python syntax.",
+    "The test must be consistent with Django regression-test methodology."
+  ]
+}
