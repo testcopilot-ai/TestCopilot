@@ -1,0 +1,8 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The test file contains a production-code patch (the entire _linkcode_resolve function implementation) which violates criterion 4. Additionally, the test imports from a non-standard path and uses MagicMock extensively, which may not align with Django regression-test methodology (criterion 6).",
+  "violations": [
+    "4. The test must not contain a production-code patch.",
+    "6. The test must be consistent with Django regression-test methodology."
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The test file contains a production-code patch (the entire github_link module is imported and tested, but the test file itself includes a sys.path manipulation that suggests it is patching the codebase). Additionally, the test does not align with the issue requirement because the issue is about pydicom's DataElement undefined length handling, but the test is for a Sphinx linkcode function, which is unrelated.",
+  "violations": [
+    "1. The test must align with the issue / functional requirement.",
+    "4. The test must not contain a production-code patch.",
+    "6. The test must be consistent with Django regression-test methodology."
+  ]
+}

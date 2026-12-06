@@ -1,0 +1,9 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The test file contains a production-code patch (the entire function body of _linkcode_resolve is included as a comment), violating criterion 4. Additionally, the test imports from a non-standard path and uses heavy mocking that may not align with Django regression-test methodology.",
+  "violations": [
+    "4. The test must not contain a production-code patch.",
+    "6. The test must be consistent with Django regression-test methodology.",
+    "7. The test must be executable Python syntax (the patch comment breaks syntax if uncommented, but as-is it's valid; however the presence of a patch is a violation)."
+  ]
+}

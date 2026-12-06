@@ -1,0 +1,142 @@
+{
+  "python_syntax_ok": true,
+  "syntax_error": "",
+  "style_ok": false,
+  "style_error": "Output appears to contain a patch or production-code change",
+  "suggested_location": "`tests/test_github_link.py`",
+  "informant_final_feedback": {
+    "verdict": "FAIL",
+    "feedback": "The test file contains a production-code patch (the entire _linkcode_resolve function implementation) which violates criterion 4. Additionally, the test imports from a non-standard path and uses MagicMock excessively, which may not align with Django regression-test methodology.",
+    "violations": [
+      "4. The test must not contain a production-code patch.",
+      "6. The test must be consistent with Django regression-test methodology."
+    ]
+  },
+  "repair_history": [
+    {
+      "round": 0,
+      "syntax_ok": true,
+      "syntax_error": "",
+      "style_ok": false,
+      "style_error": "Output appears to contain a patch or production-code change",
+      "informant_feedback": {
+        "verdict": "FAIL",
+        "feedback": "The test file contains a production-code patch (the entire function body of _linkcode_resolve is included as a comment), violating criterion 4. Additionally, the test imports from a non-standard path and uses heavy mocking that may not align with Django regression-test methodology.",
+        "violations": [
+          "4. The test must not contain a production-code patch.",
+          "6. The test must be consistent with Django regression-test methodology.",
+          "7. The test must be executable Python syntax (the patch comment breaks syntax if uncommented, but as-is it's valid; however the presence of a patch is a violation)."
+        ]
+      }
+    },
+    {
+      "round": 1,
+      "syntax_ok": true,
+      "syntax_error": "",
+      "style_ok": false,
+      "style_error": "Output appears to contain a patch or production-code change",
+      "informant_feedback": {
+        "verdict": "FAIL",
+        "feedback": "The test file contains a production-code patch (the entire _linkcode_resolve function implementation) which violates criterion 4. Additionally, the test imports from a non-standard path and uses MagicMock extensively, which may not align with Django regression-test methodology (criterion 6).",
+        "violations": [
+          "4. The test must not contain a production-code patch.",
+          "6. The test must be consistent with Django regression-test methodology."
+        ]
+      }
+    },
+    {
+      "round": 2,
+      "syntax_ok": true,
+      "syntax_error": "",
+      "style_ok": false,
+      "style_error": "Output appears to contain a patch or production-code change",
+      "informant_feedback": {
+        "verdict": "FAIL",
+        "feedback": "The test file contains a production-code patch (the entire github_link module is imported and tested, but the test file itself includes a sys.path manipulation that suggests it is patching the codebase). Additionally, the test does not align with the issue requirement because the issue is about pydicom's DataElement undefined length handling, but the test is for a Sphinx linkcode function, which is unrelated.",
+        "violations": [
+          "1. The test must align with the issue / functional requirement.",
+          "4. The test must not contain a production-code patch.",
+          "6. The test must be consistent with Django regression-test methodology."
+        ]
+      }
+    },
+    {
+      "round": 3,
+      "syntax_ok": true,
+      "syntax_error": "",
+      "style_ok": false,
+      "style_error": "Output appears to contain a patch or production-code change",
+      "informant_feedback": {
+        "verdict": "FAIL",
+        "feedback": "The test file contains a production-code patch (the entire _linkcode_resolve function implementation) which violates criterion 4. Additionally, the test imports from a non-standard path and uses MagicMock extensively, which may not align with Django regression-test methodology.",
+        "violations": [
+          "4. The test must not contain a production-code patch.",
+          "6. The test must be consistent with Django regression-test methodology."
+        ]
+      }
+    },
+    {
+      "round": 4,
+      "syntax_ok": true,
+      "syntax_error": "",
+      "style_ok": false,
+      "style_error": "Output appears to contain a patch or production-code change",
+      "informant_feedback": {
+        "verdict": "FAIL",
+        "feedback": "The test file contains a production-code patch (the entire _linkcode_resolve function implementation) which violates criterion 4. Additionally, the test imports from a non-standard path and uses MagicMock extensively, which may not align with Django regression-test methodology (criterion 6).",
+        "violations": [
+          "4. The test must not contain a production-code patch.",
+          "6. The test must be consistent with Django regression-test methodology."
+        ]
+      }
+    },
+    {
+      "round": 5,
+      "syntax_ok": true,
+      "syntax_error": "",
+      "style_ok": false,
+      "style_error": "Output appears to contain a patch or production-code change",
+      "informant_feedback": {
+        "verdict": "FAIL",
+        "feedback": "The test file contains a production-code patch (the entire _linkcode_resolve function implementation) which violates criterion 4. Additionally, the test imports from a local path that may not exist, and the style check indicates a patch or production-code change.",
+        "violations": [
+          "4. The test must not contain a production-code patch.",
+          "7. The test must be executable Python syntax (due to potential missing module)."
+        ]
+      }
+    },
+    {
+      "round": 6,
+      "syntax_ok": true,
+      "syntax_error": "",
+      "style_ok": false,
+      "style_error": "Output appears to contain a patch or production-code change",
+      "informant_feedback": {
+        "verdict": "FAIL",
+        "feedback": "The test file contains a production-code patch (the entire github_link module is included in the output), violating criterion 4. Additionally, the test imports from a local path that may not exist in the repository, and the test for undefined length elements does not directly align with the issue requirement (which is about _linkcode_resolve handling undefined length DataElements, but the test mocks a DataElement class that is not part of the actual codebase).",
+        "violations": [
+          "4. The test must not contain a production-code patch.",
+          "1. The test must align with the issue / functional requirement.",
+          "7. The test must be executable Python syntax (due to missing dependencies)."
+        ]
+      }
+    },
+    {
+      "round": 7,
+      "syntax_ok": true,
+      "syntax_error": "",
+      "style_ok": false,
+      "style_error": "Output appears to contain a patch or production-code change",
+      "informant_feedback": {
+        "verdict": "FAIL",
+        "feedback": "The test file contains a production-code patch (the entire _linkcode_resolve function implementation) which violates criterion 4. Additionally, the test imports from a non-standard path and uses MagicMock excessively, which may not align with Django regression-test methodology.",
+        "violations": [
+          "4. The test must not contain a production-code patch.",
+          "6. The test must be consistent with Django regression-test methodology."
+        ]
+      }
+    }
+  ],
+  "output_test": "[LOCAL_PATH_OMITTED]",
+  "output_scenarios": "[LOCAL_PATH_OMITTED]"
+}

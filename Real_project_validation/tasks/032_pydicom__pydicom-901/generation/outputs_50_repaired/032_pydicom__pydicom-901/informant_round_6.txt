@@ -1,0 +1,9 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The test file contains a production-code patch (the entire github_link module is included in the output), violating criterion 4. Additionally, the test imports from a local path that may not exist in the repository, and the test for undefined length elements does not directly align with the issue requirement (which is about _linkcode_resolve handling undefined length DataElements, but the test mocks a DataElement class that is not part of the actual codebase).",
+  "violations": [
+    "4. The test must not contain a production-code patch.",
+    "1. The test must align with the issue / functional requirement.",
+    "7. The test must be executable Python syntax (due to missing dependencies)."
+  ]
+}

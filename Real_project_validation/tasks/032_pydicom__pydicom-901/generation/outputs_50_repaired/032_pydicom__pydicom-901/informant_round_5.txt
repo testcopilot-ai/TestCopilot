@@ -1,0 +1,5 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The test file contains a production-code patch (the entire _linkcode_resolve function implementation) which violates criterion 4. Additionally, the test imports from a local path that may not exist, and the style check indicates a patch or production-code change.",
+  "violations": ["4. The test must not contain a production-code patch.", "7. The test must be executable Python syntax (due to potential missing module)."]
+}
