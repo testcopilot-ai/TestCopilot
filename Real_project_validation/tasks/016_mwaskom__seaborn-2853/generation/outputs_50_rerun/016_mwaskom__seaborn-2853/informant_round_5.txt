@@ -1,0 +1,9 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The generated tests assert that error bars inherit alpha from scatter_kws, which is the buggy behavior. The issue requires that error bars remain opaque (alpha=1.0) and not inherit alpha. The tests are incorrect and would pass on the buggy code but fail on the fixed code.",
+  "violations": [
+    "1. The test must align with the issue / functional requirement.",
+    "5. The test must contain meaningful assertions.",
+    "7. The test must be specific enough to fail on the buggy checkout and pass on the fixed checkout."
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The generated tests assert that error bars inherit alpha from scatter_kws, which is the buggy behavior. The issue requires that error bars should NOT inherit alpha (they should remain opaque). The tests are inverted relative to the fix.",
+  "violations": [
+    "1. The test must align with the issue / functional requirement.",
+    "5. The test must contain meaningful assertions.",
+    "6. The test must be consistent with Django regression-test methodology."
+  ]
+}

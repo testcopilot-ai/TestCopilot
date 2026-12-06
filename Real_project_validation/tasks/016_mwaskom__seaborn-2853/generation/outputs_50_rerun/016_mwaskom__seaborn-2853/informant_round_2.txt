@@ -1,0 +1,9 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The generated tests assert that error bars have alpha=1.0, but the actual fix in the patch makes error bars inherit the alpha from scatter_kws. The tests contradict the intended behavior and would fail on the fixed code.",
+  "violations": [
+    "1. The test must align with the issue / functional requirement.",
+    "5. The test must contain meaningful assertions.",
+    "6. The test must be consistent with Django regression-test methodology."
+  ]
+}

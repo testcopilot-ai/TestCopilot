@@ -1,0 +1,1094 @@
+### File: ci/check_gallery.py
+"""Execute the scripts that comprise the example gallery in the online docs."""
+from glob import glob
+import matplotlib.pyplot as plt
+
+if __name__ == "__main__":
+
+    fnames = sorted(glob("examples/*.py"))
+
+    for fname in fnames:
+
+        print(f"- {fname}")
+        with open(fname) as fid:
+            exec(fid.read())
+        plt.close("all")
+
+
+
+### File: ci/cache_datasets.py
+"""
+Cache test datasets before running tests / building docs.
+
+Avoids race conditions that would arise from parallelization.
+"""
+import pathlib
+import re
+
+from seaborn import load_dataset
+
+path = pathlib.Path(".")
+py_files = path.rglob("*.py")
+ipynb_files = path.rglob("*.ipynb")
+
+datasets = []
+
+for fname in py_files:
+    with open(fname) as fid:
+        datasets += re.findall(r"load_dataset\(['\"](\w+)['\"]", fid.read())
+
+for p in ipynb_files:
+    with p.open() as fid:
+        datasets += re.findall(r"load_dataset\(\\['\"](\w+)\\['\"]", fid.read())
+
+for name in sorted(set(datasets)):
+    print(f"Caching {name}")
+    load_dataset(name)
+
+
+
+### File: seaborn/__init__.py
+# Import seaborn objects
+from .rcmod import *  # noqa: F401,F403
+from .utils import *  # noqa: F401,F403
+from .palettes import *  # noqa: F401,F403
+from .relational import *  # noqa: F401,F403
+from .regression import *  # noqa: F401,F403
+from .categorical import *  # noqa: F401,F403
+from .distributions import *  # noqa: F401,F403
+from .matrix import *  # noqa: F401,F403
+from .miscplot import *  # noqa: F401,F403
+from .axisgrid import *  # noqa: F401,F403
+from .widgets import *  # noqa: F401,F403
+from .colors import xkcd_rgb, crayons  # noqa: F401
+from . import cm  # noqa: F401
+
+# Capture the original matplotlib rcParams
+import matplotlib as mpl
+_orig_rc_params = mpl.rcParams.copy()
+
+# Define the seaborn version
+__version__ = "0.14.0.dev0"
+
+
+
+### File: seaborn/categorical.py
+from collections import namedtuple
+from textwrap import dedent
+import warnings
+from colorsys import rgb_to_hls
+from functools import partial
+
+import numpy as np
+import pandas as pd
+
+import matplotlib as mpl
+from matplotlib.cbook import normalize_kwargs
+from matplotlib.collections import PatchCollection
+from matplotlib.markers import MarkerStyle
+from matplotlib.patches import Rectangle
+import matplotlib.pyplot as plt
+
+from seaborn._core.typing import default, deprecated
+from seaborn._base import VectorPlotter, infer_orient, categorical_order
+from seaborn._stats.density import KDE
+from seaborn import utils
+from seaborn.utils import (
+    desaturate,
+    _check_argument,
+    _draw_figure,
+    _default_color,
+    _get_patch_legend_artist,
+    _get_transform_functions,
+    _scatter_legend_artist,
+    _version_predates,
+)
+from seaborn._compat import groupby_apply_include_groups
+from seaborn._statistics import (
+    EstimateAggregator,
+    LetterValues,
+    WeightedAggregator,
+)
+from seaborn.palettes import light_palette
+from seaborn.axisgrid import FacetGrid, _facet_docs
+
+
+__all__ = [
+    "catplot",
+    "stripplot", "swarmplot",
+    "boxplot", "violinplot", "boxenplot",
+    "pointplot", "barplot", "countplot",
+]
+
+
+class _CategoricalPlotter(VectorPlotter):
+
+    wide_structure = {"x": "@columns", "y": "@values", "hue": "@columns"}
+    flat_structure = {"y": "@values"}
+
+    _legend_attributes = ["color"]
+
+    def __init__(
+        self,
+        data=None,
+        variables={},
+        order=None,
+        orient=None,
+        require_numeric=False,
+        color=None,
+        legend="auto",
+    ):
+
+        super().__init__(data=data, variables=variables)
+
+        # This method takes care of some bookkeeping that is necessary because the
+        # original categorical plots (prior to the 2021 refactor) had some rules that
+        # don't fit exactly into VectorPlotter logic. It may be wise to have a second
+        # round of refactoring that moves the logic deeper, but this will keep things
+        # relatively sensible for now.
+
+        # For wide data, orient determines assignment to x/y differently from the
+        # default VectorPlotter rules. If we do decide to make orient part of the
+        # _base variable assignment, we'll want to figure out how to express that.
+        if self.input_format == "wide" and orient in ["h", "y"]:
+            self.plot_data = self.plot_data.rename(columns={"x": "y", "y": "x"})
+            orig_variables = set(self.variables)
+            orig_x = self.variables.pop("x", None)
+            orig_y = self.variables.pop("y", None)
+            orig_x_type = self.var_types.pop("x", None)
+            orig_y_type = self.var_types.pop("y", None)
+            if "x" in orig_variables:
+                self.variables["y"] = orig_x
+                self.var_types["y"] = orig_x_type
+            if "y" in orig_variables:
+                self.variables["x"] = orig_y
+                self.var_types["x"] = orig_y_type
+
+        # Initially there was more special code for wide-form data where plots were
+        # multi-colored by default and then either palette or color could be used.
+        # We want to provide backwards compatibility for this behavior in a relatively
+        # simply way, so we delete the hue information when color is specified.
+        if (
+            self.input_format == "wide"
+            and "hue" in self.variables
+            and color is not None
+        ):
+            self.plot_data.drop("hue", axis=1)
+            self.variables.pop("hue")
+
+        # The concept of an "orientation" is important to the original categorical
+        # plots, but there's no provision for it in VectorPlotter, so we need it here.
+        # Note that it could be useful for the other functions in at least two ways
+        # (orienting a univariate distribution plot from long-form data and selecting
+        # the aggregation axis in lineplot), so we may want to eventually refactor it.
+        self.orient = infer_orient(
+            x=self.plot_data.get("x", None),
+            y=self.plot_data.get("y", None),
+            orient=orient,
+            require_numeric=False,
+        )
+
+        self.legend = legend
+
+        # Short-circuit in the case of an empty plot
+        if not self.has_xy_data:
+            return
+
+        # Categorical plots can be "univariate" in which case they get an anonymous
+        # category label on the opposite axis. Note: this duplicates code in the core
+        # scale_categorical function. We need to do it here because of the next line.
+        if self.orient not in self.variables:
+            self.variables[self.orient] = None
+            self.var_types[self.orient] = "categorical"
+            self.plot_data[self.orient] = ""
+
+        # Categorical variables have discrete levels that we need to track
+        cat_levels = categorical_order(self.plot_data[self.orient], order)
+        self.var_levels[self.orient] = cat_levels
+
+    def _hue_backcompat(self, color, palette, hue_
+
+
+### File: seaborn/matrix.py
+"""Functions to visualize matrices of data."""
+import warnings
+
+import matplotlib as mpl
+from matplotlib.collections import LineCollection
+import matplotlib.pyplot as plt
+from matplotlib import gridspec
+import numpy as np
+import pandas as pd
+try:
+    from scipy.cluster import hierarchy
+    _no_scipy = False
+except ImportError:
+    _no_scipy = True
+
+from . import cm
+from .axisgrid import Grid
+from ._compat import get_colormap
+from .utils import (
+    despine,
+    axis_ticklabels_overlap,
+    relative_luminance,
+    to_utf8,
+    _draw_figure,
+)
+
+
+__all__ = ["heatmap", "clustermap"]
+
+
+def _index_to_label(index):
+    """Convert a pandas index or multiindex to an axis label."""
+    if isinstance(index, pd.MultiIndex):
+        return "-".join(map(to_utf8, index.names))
+    else:
+        return index.name
+
+
+def _index_to_ticklabels(index):
+    """Convert a pandas index or multiindex into ticklabels."""
+    if isinstance(index, pd.MultiIndex):
+        return ["-".join(map(to_utf8, i)) for i in index.values]
+    else:
+        return index.values
+
+
+def _convert_colors(colors):
+    """Convert either a list of colors or nested lists of colors to RGB."""
+    to_rgb = mpl.colors.to_rgb
+
+    try:
+        to_rgb(colors[0])
+        # If this works, there is only one level of colors
+        return list(map(to_rgb, colors))
+    except ValueError:
+        # If we get here, we have nested lists
+        return [list(map(to_rgb, color_list)) for color_list in colors]
+
+
+def _matrix_mask(data, mask):
+    """Ensure that data and mask are compatible and add missing values.
+
+    Values will be plotted for cells where ``mask`` is ``False``.
+
+    ``data`` is expected to be a DataFrame; ``mask`` can be an array or
+    a DataFrame.
+
+    """
+    if mask is None:
+        mask = np.zeros(data.shape, bool)
+
+    if isinstance(mask, pd.DataFrame):
+        # For DataFrame masks, ensure that semantic labels match data
+        if not mask.index.equals(data.index) \
+           and mask.columns.equals(data.columns):
+            err = "Mask must have the same index and columns as data."
+            raise ValueError(err)
+    elif hasattr(mask, "__array__"):
+        mask = np.asarray(mask)
+        # For array masks, ensure that shape matches data then convert
+        if mask.shape != data.shape:
+            raise ValueError("Mask must have the same shape as data.")
+
+        mask = pd.DataFrame(mask,
+                            index=data.index,
+                            columns=data.columns,
+                            dtype=bool)
+
+    # Add any cells with missing data to the mask
+    # This works around an issue where `plt.pcolormesh` doesn't represent
+    # missing data properly
+    mask = mask | pd.isnull(data)
+
+    return mask
+
+
+class _HeatMapper:
+    """Draw a heatmap plot of a matrix with nice labels and colormaps."""
+
+    def __init__(self, data, vmin, vmax, cmap, center, robust, annot, fmt,
+                 annot_kws, cbar, cbar_kws,
+                 xticklabels=True, yticklabels=True, mask=None):
+        """Initialize the plotting object."""
+        # We always want to have a DataFrame with semantic information
+        # and an ndarray to pass to matplotlib
+        if isinstance(data, pd.DataFrame):
+            plot_data = data.values
+        else:
+            plot_data = np.asarray(data)
+            data = pd.DataFrame(plot_data)
+
+        # Validate the mask and convert to DataFrame
+        mask = _matrix_mask(data, mask)
+
+        plot_data = np.ma.masked_where(np.asarray(mask), plot_data)
+
+        # Get good names for the rows and columns
+        xtickevery = 1
+        if isinstance(xticklabels, int):
+            xtickevery = xticklabels
+            xticklabels = _index_to_ticklabels(data.columns)
+        elif xticklabels is True:
+            xticklabels = _index_to_ticklabels(data.columns)
+        elif xticklabels is False:
+            xticklabels = []
+
+        ytickevery = 1
+        if isinstance(yticklabels, int):
+            ytickevery = yticklabels
+            yticklabels = _index_to_ticklabels(data.index)
+        elif yticklabels is True:
+            yticklabels = _index_to_ticklabels(data.index)
+        elif yticklabels is False:
+            yticklabels = []
+
+        if not len(xticklabels):
+            self.xticks = []
+            self.xticklabels = []
+        elif isinstance(xticklabels, str) and xticklabels == "auto":
+            self.xticks = "auto"
+            self.xticklabels = _index_to_ticklabels(data.columns)
+        else:
+            self.xticks, self.xticklabels = self._skip_ticks(xticklabels,
+                                                             xtickevery)
+
+        if not len(yticklabels):
+            self.yticks = []
+            self.yticklabels = []
+        elif isinstance(yticklabels, str) and yticklabels == "auto":
+            self.yticks = "auto"
+            self.yticklabels = _index_to_ticklabels(data.index)
+        else:
+            self.yticks, self.yticklabels = self._skip_ticks(yticklabels,
+            
+
+
+### File: seaborn/cm.py
+from matplotlib import colors
+from seaborn._compat import register_colormap
+
+
+_rocket_lut = [
+    [ 0.01060815, 0.01808215, 0.10018654],
+    [ 0.01428972, 0.02048237, 0.10374486],
+    [ 0.01831941, 0.0229766 , 0.10738511],
+    [ 0.02275049, 0.02554464, 0.11108639],
+    [ 0.02759119, 0.02818316, 0.11483751],
+    [ 0.03285175, 0.03088792, 0.11863035],
+    [ 0.03853466, 0.03365771, 0.12245873],
+    [ 0.04447016, 0.03648425, 0.12631831],
+    [ 0.05032105, 0.03936808, 0.13020508],
+    [ 0.05611171, 0.04224835, 0.13411624],
+    [ 0.0618531 , 0.04504866, 0.13804929],
+    [ 0.06755457, 0.04778179, 0.14200206],
+    [ 0.0732236 , 0.05045047, 0.14597263],
+    [ 0.0788708 , 0.05305461, 0.14995981],
+    [ 0.08450105, 0.05559631, 0.15396203],
+    [ 0.09011319, 0.05808059, 0.15797687],
+    [ 0.09572396, 0.06050127, 0.16200507],
+    [ 0.10132312, 0.06286782, 0.16604287],
+    [ 0.10692823, 0.06517224, 0.17009175],
+    [ 0.1125315 , 0.06742194, 0.17414848],
+    [ 0.11813947, 0.06961499, 0.17821272],
+    [ 0.12375803, 0.07174938, 0.18228425],
+    [ 0.12938228, 0.07383015, 0.18636053],
+    [ 0.13501631, 0.07585609, 0.19044109],
+    [ 0.14066867, 0.0778224 , 0.19452676],
+    [ 0.14633406, 0.07973393, 0.1986151 ],
+    [ 0.15201338, 0.08159108, 0.20270523],
+    [ 0.15770877, 0.08339312, 0.20679668],
+    [ 0.16342174, 0.0851396 , 0.21088893],
+    [ 0.16915387, 0.08682996, 0.21498104],
+    [ 0.17489524, 0.08848235, 0.2190294 ],
+    [ 0.18065495, 0.09009031, 0.22303512],
+    [ 0.18643324, 0.09165431, 0.22699705],
+    [ 0.19223028, 0.09317479, 0.23091409],
+    [ 0.19804623, 0.09465217, 0.23478512],
+    [ 0.20388117, 0.09608689, 0.23860907],
+    [ 0.20973515, 0.09747934, 0.24238489],
+    [ 0.21560818, 0.09882993, 0.24611154],
+    [ 0.22150014, 0.10013944, 0.2497868 ],
+    [ 0.22741085, 0.10140876, 0.25340813],
+    [ 0.23334047, 0.10263737, 0.25697736],
+    [ 0.23928891, 0.10382562, 0.2604936 ],
+    [ 0.24525608, 0.10497384, 0.26395596],
+    [ 0.25124182, 0.10608236, 0.26736359],
+    [ 0.25724602, 0.10715148, 0.27071569],
+    [ 0.26326851, 0.1081815 , 0.27401148],
+    [ 0.26930915, 0.1091727 , 0.2772502 ],
+    [ 0.27536766, 0.11012568, 0.28043021],
+    [ 0.28144375, 0.11104133, 0.2835489 ],
+    [ 0.2875374 , 0.11191896, 0.28660853],
+    [ 0.29364846, 0.11275876, 0.2896085 ],
+    [ 0.29977678, 0.11356089, 0.29254823],
+    [ 0.30592213, 0.11432553, 0.29542718],
+    [ 0.31208435, 0.11505284, 0.29824485],
+    [ 0.31826327, 0.1157429 , 0.30100076],
+    [ 0.32445869, 0.11639585, 0.30369448],
+    [ 0.33067031, 0.11701189, 0.30632563],
+    [ 0.33689808, 0.11759095, 0.3088938 ],
+    [ 0.34314168, 0.11813362, 0.31139721],
+    [ 0.34940101, 0.11863987, 0.3138355 ],
+    [ 0.355676  , 0.11910909, 0.31620996],
+    [ 0.36196644, 0.1195413 , 0.31852037],
+    [ 0.36827206, 0.11993653, 0.32076656],
+    [ 0.37459292, 0.12029443, 0.32294825],
+    [ 0.38092887, 0.12061482, 0.32506528],
+    [ 0.38727975, 0.12089756, 0.3271175 ],
+    [ 0.39364518, 0.12114272, 0.32910494],
+    [ 0.40002537, 0.12134964, 0.33102734],
+    [ 0.40642019, 0.12151801, 0.33288464],
+    [ 0.41282936, 0.12164769, 0.33467689],
+    [ 0.41925278, 0.12173833, 0.33640407],
+    [ 0.42569057, 0.12178916, 0.33806605],
+    [ 0.43214263, 0.12179973, 0.33966284],
+    [ 0.43860848, 0.12177004, 0.34119475],
+    [ 0.44508855, 0.12169883, 0.34266151],
+    [ 0.45158266, 0.12158557, 0.34406324],
+    [ 0.45809049, 0.12142996, 0.34540024],
+    [ 0.46461238, 0.12123063, 0.34667231],
+    [ 0.47114798, 0.12098721, 0.34787978],
+    [ 0.47769736, 0.12069864, 0.34902273],
+    [ 0.48426077, 0.12036349, 0.35010104],
+    [ 0.49083761, 0.11998161, 0.35111537],
+    [ 0.49742847, 0.11955087, 0.35206533],
+    [ 0.50403286, 0.11907081, 0.35295152],
+    [ 0.51065109, 0.11853959, 0.35377385],
+    [ 0.51728314, 0.1179558 , 0.35453252],
+    [ 0.52392883, 0.11731817, 0.35522789],
+    [ 0.53058853, 0.11662445, 0.35585982],
+    [ 0.53726173, 0.11587369, 0.35642903],
+    [ 0.54394898, 0.11506307, 0.35693521],
+    [ 0.5506426 , 0.11420757, 0.35737863],
+    [ 0.55734473, 0.11330456, 0.35775059],
+    [ 0.56405586, 0.11235265, 0.35804813],
+    [ 0.57077365, 0.11135597, 0.35827146],
+    [ 0.5774991 , 0.11031233, 0.35841679],
+    [ 0.58422945, 0.10922707, 0.35848469],
+    [ 0.59096382, 0.10810205, 0.35847347],
+    [ 0.59770215, 0.10693774, 0.35838029],
+    [ 0.60444226, 0.10573912, 0.35820487],
+    [ 0.61118304, 0.10450943, 0.35794557],
+    [ 0.61792306, 0.10325288, 0.35760108],
+    [ 0.62466162, 0.10197244, 0.35716891],
+    [ 0.63139686, 0.10067417, 0.35664819],
+    [ 0.63812122, 0.09938212, 0.35603757],
+    [ 0.64483795, 0.0980891 , 0.35533555],
+    [ 0.65154562, 0.09680192, 0.35454107],
+    [ 0.65824241, 0.09552918, 0.3536529 ],
+    [ 0.66492652, 0.09428017, 0.3526697 ],
+    [ 0.67159578, 0.09306598, 0.35159077],
+    [ 0.67824099, 0.09192342, 0.3504148 ],
+    [ 0.684863  , 0.09085633, 0.34914061],
+    [ 0.69146268, 0.0898675 , 0.34776864],
+    [ 0.69803757, 0.08897226, 0.3462986 ],
+    [ 0.70457834, 0.0882129 , 0.34473046],
+    
+
+
+### File: seaborn/distributions.py
+"""Plotting functions for visualizing distributions."""
+from numbers import Number
+from functools import partial
+import math
+import textwrap
+import warnings
+
+import numpy as np
+import pandas as pd
+import matplotlib as mpl
+import matplotlib.pyplot as plt
+import matplotlib.transforms as tx
+from matplotlib.cbook import normalize_kwargs
+from matplotlib.colors import to_rgba
+from matplotlib.collections import LineCollection
+
+from ._base import VectorPlotter
+
+# We have moved univariate histogram computation over to the new Hist class,
+# but still use the older Histogram for bivariate computation.
+from ._statistics import ECDF, Histogram, KDE
+from ._stats.counting import Hist
+
+from .axisgrid import (
+    FacetGrid,
+    _facet_docs,
+)
+from .utils import (
+    remove_na,
+    _get_transform_functions,
+    _kde_support,
+    _check_argument,
+    _assign_default_kwargs,
+    _default_color,
+)
+from .palettes import color_palette
+from .external import husl
+from .external.kde import gaussian_kde
+from ._docstrings import (
+    DocstringComponents,
+    _core_docs,
+)
+
+
+__all__ = ["displot", "histplot", "kdeplot", "ecdfplot", "rugplot", "distplot"]
+
+# ==================================================================================== #
+# Module documentation
+# ==================================================================================== #
+
+_dist_params = dict(
+
+    multiple="""
+multiple : {{"layer", "stack", "fill"}}
+    Method for drawing multiple elements when semantic mapping creates subsets.
+    Only relevant with univariate data.
+    """,
+    log_scale="""
+log_scale : bool or number, or pair of bools or numbers
+    Set axis scale(s) to log. A single value sets the data axis for any numeric
+    axes in the plot. A pair of values sets each axis independently.
+    Numeric values are interpreted as the desired base (default 10).
+    When `None` or `False`, seaborn defers to the existing Axes scale.
+    """,
+    legend="""
+legend : bool
+    If False, suppress the legend for semantic variables.
+    """,
+    cbar="""
+cbar : bool
+    If True, add a colorbar to annotate the color mapping in a bivariate plot.
+    Note: Does not currently support plots with a ``hue`` variable well.
+    """,
+    cbar_ax="""
+cbar_ax : :class:`matplotlib.axes.Axes`
+    Pre-existing axes for the colorbar.
+    """,
+    cbar_kws="""
+cbar_kws : dict
+    Additional parameters passed to :meth:`matplotlib.figure.Figure.colorbar`.
+    """,
+)
+
+_param_docs = DocstringComponents.from_nested_components(
+    core=_core_docs["params"],
+    facets=DocstringComponents(_facet_docs),
+    dist=DocstringComponents(_dist_params),
+    kde=DocstringComponents.from_function_params(KDE.__init__),
+    hist=DocstringComponents.from_function_params(Histogram.__init__),
+    ecdf=DocstringComponents.from_function_params(ECDF.__init__),
+)
+
+
+# ==================================================================================== #
+# Internal API
+# ==================================================================================== #
+
+
+class _DistributionPlotter(VectorPlotter):
+
+    wide_structure = {"x": "@values", "hue": "@columns"}
+    flat_structure = {"x": "@values"}
+
+    def __init__(
+        self,
+        data=None,
+        variables={},
+    ):
+
+        super().__init__(data=data, variables=variables)
+
+    @property
+    def univariate(self):
+        """Return True if only x or y are used."""
+        # TODO this could go down to core, but putting it here now.
+        # We'd want to be conceptually clear that univariate only applies
+        # to x/y and not to other semantics, which can exist.
+        # We haven't settled on a good conceptual name for x/y.
+        return bool({"x", "y"} - set(self.variables))
+
+    @property
+    def data_variable(self):
+        """Return the variable with data for univariate plots."""
+        # TODO This could also be in core, but it should have a better name.
+        if not self.univariate:
+            raise AttributeError("This is not a univariate plot")
+        return {"x", "y"}.intersection(self.variables).pop()
+
+    @property
+    def has_xy_data(self):
+        """Return True at least one of x or y is defined."""
+        # TODO see above points about where this should go
+        return bool({"x", "y"} & set(self.variables))
+
+    def _add_legend(
+        self,
+        ax_obj, artist, fill, element, multiple, alpha, artist_kws, legend_kws,
+    ):
+        """Add artists that reflect semantic mappings and put then in a legend."""
+        # TODO note that this doesn't handle numeric mappings like the relational plots
+        handles = []
+        labels = []
+        for level in self._hue_map.levels:
+            color = self._hue_map(level)
+
+            kws = self._artist_kws(
+                artist_kws, fill, element, multiple, color, alpha
+            )
+
+            # color gets added to the kws to workaround an issue with barplot's color
+            # cycle integration but it causes problems in this context where we are
+            # setting
+
+
+### File: seaborn/_compat.py
+from __future__ import annotations
+from typing import Literal
+
+import numpy as np
+import pandas as pd
+import matplotlib as mpl
+from matplotlib.figure import Figure
+from seaborn.utils import _version_predates
+
+
+def norm_from_scale(scale, norm):
+    """Produce a Normalize object given a Scale and min/max domain limits."""
+    # This is an internal maplotlib function that simplifies things to access
+    # It is likely to become part of the matplotlib API at some point:
+    # https://github.com/matplotlib/matplotlib/issues/20329
+    if isinstance(norm, mpl.colors.Normalize):
+        return norm
+
+    if scale is None:
+        return None
+
+    if norm is None:
+        vmin = vmax = None
+    else:
+        vmin, vmax = norm  # TODO more helpful error if this fails?
+
+    class ScaledNorm(mpl.colors.Normalize):
+
+        def __call__(self, value, clip=None):
+            # From github.com/matplotlib/matplotlib/blob/v3.4.2/lib/matplotlib/colors.py
+            # See github.com/matplotlib/matplotlib/tree/v3.4.2/LICENSE
+            value, is_scalar = self.process_value(value)
+            self.autoscale_None(value)
+            if self.vmin > self.vmax:
+                raise ValueError("vmin must be less or equal to vmax")
+            if self.vmin == self.vmax:
+                return np.full_like(value, 0)
+            if clip is None:
+                clip = self.clip
+            if clip:
+                value = np.clip(value, self.vmin, self.vmax)
+            # ***** Seaborn changes start ****
+            t_value = self.transform(value).reshape(np.shape(value))
+            t_vmin, t_vmax = self.transform([self.vmin, self.vmax])
+            # ***** Seaborn changes end *****
+            if not np.isfinite([t_vmin, t_vmax]).all():
+                raise ValueError("Invalid vmin or vmax")
+            t_value -= t_vmin
+            t_value /= (t_vmax - t_vmin)
+            t_value = np.ma.masked_invalid(t_value, copy=False)
+            return t_value[0] if is_scalar else t_value
+
+    new_norm = ScaledNorm(vmin, vmax)
+    new_norm.transform = scale.get_transform().transform
+
+    return new_norm
+
+
+def get_colormap(name):
+    """Handle changes to matplotlib colormap interface in 3.6."""
+    try:
+        return mpl.colormaps[name]
+    except AttributeError:
+        return mpl.cm.get_cmap(name)
+
+
+def register_colormap(name, cmap):
+    """Handle changes to matplotlib colormap interface in 3.6."""
+    try:
+        if name not in mpl.colormaps:
+            mpl.colormaps.register(cmap, name=name)
+    except AttributeError:
+        mpl.cm.register_cmap(name, cmap)
+
+
+def set_layout_engine(
+    fig: Figure,
+    engine: Literal["constrained", "compressed", "tight", "none"],
+) -> None:
+    """Handle changes to auto layout engine interface in 3.6"""
+    if hasattr(fig, "set_layout_engine"):
+        fig.set_layout_engine(engine)
+    else:
+        # _version_predates(mpl, 3.6)
+        if engine == "tight":
+            fig.set_tight_layout(True)  # type: ignore  # predates typing
+        elif engine == "constrained":
+            fig.set_constrained_layout(True)  # type: ignore
+        elif engine == "none":
+            fig.set_tight_layout(False)  # type: ignore
+            fig.set_constrained_layout(False)  # type: ignore
+
+
+def get_layout_engine(fig: Figure) -> mpl.layout_engine.LayoutEngine | None:
+    """Handle changes to auto layout engine interface in 3.6"""
+    if hasattr(fig, "get_layout_engine"):
+        return fig.get_layout_engine()
+    else:
+        # _version_predates(mpl, 3.6)
+        return None
+
+
+def share_axis(ax0, ax1, which):
+    """Handle changes to post-hoc axis sharing."""
+    if _version_predates(mpl, "3.5"):
+        group = getattr(ax0, f"get_shared_{which}_axes")()
+        group.join(ax1, ax0)
+    else:
+        getattr(ax1, f"share{which}")(ax0)
+
+
+def get_legend_handles(legend):
+    """Handle legendHandles attribute rename."""
+    if _version_predates(mpl, "3.7"):
+        return legend.legendHandles
+    else:
+        return legend.legend_handles
+
+
+def groupby_apply_include_groups(val):
+    if _version_predates(pd, "2.2.0"):
+        return {}
+    return {"include_groups": val}
+
+
+def get_converter(axis):
+    if _version_predates(mpl, "3.10.0"):
+        return axis.converter
+    return axis.get_converter()
+
+
+
+### File: seaborn/utils.py
+"""Utility functions, mostly for internal use."""
+import os
+import inspect
+import warnings
+import colorsys
+from contextlib import contextmanager
+from urllib.request import urlopen, urlretrieve
+from types import ModuleType
+
+import numpy as np
+import pandas as pd
+import matplotlib as mpl
+from matplotlib.colors import to_rgb
+import matplotlib.pyplot as plt
+from matplotlib.cbook import normalize_kwargs
+
+from seaborn._core.typing import deprecated
+from seaborn.external.version import Version
+from seaborn.external.appdirs import user_cache_dir
+
+__all__ = ["desaturate", "saturate", "set_hls_values", "move_legend",
+           "despine", "get_dataset_names", "get_data_home", "load_dataset"]
+
+DATASET_SOURCE = "https://raw.githubusercontent.com/mwaskom/seaborn-data/master"
+DATASET_NAMES_URL = f"{DATASET_SOURCE}/dataset_names.txt"
+
+
+def ci_to_errsize(cis, heights):
+    """Convert intervals to error arguments relative to plot heights.
+
+    Parameters
+    ----------
+    cis : 2 x n sequence
+        sequence of confidence interval limits
+    heights : n sequence
+        sequence of plot heights
+
+    Returns
+    -------
+    errsize : 2 x n array
+        sequence of error size relative to height values in correct
+        format as argument for plt.bar
+
+    """
+    cis = np.atleast_2d(cis).reshape(2, -1)
+    heights = np.atleast_1d(heights)
+    errsize = []
+    for i, (low, high) in enumerate(np.transpose(cis)):
+        h = heights[i]
+        elow = h - low
+        ehigh = high - h
+        errsize.append([elow, ehigh])
+
+    errsize = np.asarray(errsize).T
+    return errsize
+
+
+def _draw_figure(fig):
+    """Force draw of a matplotlib figure, accounting for back-compat."""
+    # See https://github.com/matplotlib/matplotlib/issues/19197 for context
+    fig.canvas.draw()
+    if fig.stale:
+        try:
+            fig.draw(fig.canvas.get_renderer())
+        except AttributeError:
+            pass
+
+
+def _default_color(method, hue, color, kws, saturation=1):
+    """If needed, get a default color by using the matplotlib property cycle."""
+
+    if hue is not None:
+        # This warning is probably user-friendly, but it's currently triggered
+        # in a FacetGrid context and I don't want to mess with that logic right now
+        #  if color is not None:
+        #      msg = "`color` is ignored when `hue` is assigned."
+        #      warnings.warn(msg)
+        return None
+
+    kws = kws.copy()
+    kws.pop("label", None)
+
+    if color is not None:
+        if saturation < 1:
+            color = desaturate(color, saturation)
+        return color
+
+    elif method.__name__ == "plot":
+
+        color = normalize_kwargs(kws, mpl.lines.Line2D).get("color")
+        scout, = method([], [], scalex=False, scaley=False, color=color)
+        color = scout.get_color()
+        scout.remove()
+
+    elif method.__name__ == "scatter":
+
+        # Matplotlib will raise if the size of x/y don't match s/c,
+        # and the latter might be in the kws dict
+        scout_size = max(
+            np.atleast_1d(kws.get(key, [])).shape[0]
+            for key in ["s", "c", "fc", "facecolor", "facecolors"]
+        )
+        scout_x = scout_y = np.full(scout_size, np.nan)
+
+        scout = method(scout_x, scout_y, **kws)
+        facecolors = scout.get_facecolors()
+
+        if not len(facecolors):
+            # Handle bug in matplotlib <= 3.2 (I think)
+            # This will limit the ability to use non color= kwargs to specify
+            # a color in versions of matplotlib with the bug, but trying to
+            # work out what the user wanted by re-implementing the broken logic
+            # of inspecting the kwargs is probably too brittle.
+            single_color = False
+        else:
+            single_color = np.unique(facecolors, axis=0).shape[0] == 1
+
+        # Allow the user to specify an array of colors through various kwargs
+        if "c" not in kws and single_color:
+            color = to_rgb(facecolors[0])
+
+        scout.remove()
+
+    elif method.__name__ == "bar":
+
+        # bar() needs masked, not empty data, to generate a patch
+        scout, = method([np.nan], [np.nan], **kws)
+        color = to_rgb(scout.get_facecolor())
+        scout.remove()
+        # Axes.bar adds both a patch and a container
+        method.__self__.containers.pop(-1)
+
+    elif method.__name__ == "fill_between":
+
+        kws = normalize_kwargs(kws, mpl.collections.PolyCollection)
+        scout = method([], [], **kws)
+        facecolor = scout.get_facecolor()
+        color = to_rgb(facecolor[0])
+        scout.remove()
+
+    if saturation < 1:
+        color = desaturate(color, saturation)
+
+    return color
+
+
+def desaturate(color, prop):
+    """Decrease the saturation channel of a color by some percent.
+
+    Parameters
+    ----------
+    color : matplotlib color
+        hex, rgb-tuple, or html color name
+    prop : float
+        saturation channel of color will be multiplied by this value
+
+    Returns
+    -------
+    new_color : rgb tuple
+        desaturated color code in RGB tuple
+
+
+### File: seaborn/_base.py
+from __future__ import annotations
+import warnings
+import itertools
+from copy import copy
+from collections import UserString
+from collections.abc import Iterable, Sequence, Mapping
+from numbers import Number
+from datetime import datetime
+
+import numpy as np
+import pandas as pd
+import matplotlib as mpl
+
+from seaborn._core.data import PlotData
+from seaborn.palettes import (
+    QUAL_PALETTES,
+    color_palette,
+)
+from seaborn.utils import (
+    _check_argument,
+    _version_predates,
+    desaturate,
+    locator_to_legend_entries,
+    get_color_cycle,
+    remove_na,
+)
+
+
+class SemanticMapping:
+    """Base class for mapping data values to plot attributes."""
+
+    # -- Default attributes that all SemanticMapping subclasses must set
+
+    # Whether the mapping is numeric, categorical, or datetime
+    map_type: str | None = None
+
+    # Ordered list of unique values in the input data
+    levels = None
+
+    # A mapping from the data values to corresponding plot attributes
+    lookup_table = None
+
+    def __init__(self, plotter):
+
+        # TODO Putting this here so we can continue to use a lot of the
+        # logic that's built into the library, but the idea of this class
+        # is to move towards semantic mappings that are agnostic about the
+        # kind of plot they're going to be used to draw.
+        # Fully achieving that is going to take some thinking.
+        self.plotter = plotter
+
+    def _check_list_length(self, levels, values, variable):
+        """Input check when values are provided as a list."""
+        # Copied from _core/properties; eventually will be replaced for that.
+        message = ""
+        if len(levels) > len(values):
+            message = " ".join([
+                f"\nThe {variable} list has fewer values ({len(values)})",
+                f"than needed ({len(levels)}) and will cycle, which may",
+                "produce an uninterpretable plot."
+            ])
+            values = [x for _, x in zip(levels, itertools.cycle(values))]
+
+        elif len(values) > len(levels):
+            message = " ".join([
+                f"The {variable} list has more values ({len(values)})",
+                f"than needed ({len(levels)}), which may not be intended.",
+            ])
+            values = values[:len(levels)]
+
+        if message:
+            warnings.warn(message, UserWarning, stacklevel=6)
+
+        return values
+
+    def _lookup_single(self, key):
+        """Apply the mapping to a single data value."""
+        return self.lookup_table[key]
+
+    def __call__(self, key, *args, **kwargs):
+        """Get the attribute(s) values for the data key."""
+        if isinstance(key, (list, np.ndarray, pd.Series)):
+            return [self._lookup_single(k, *args, **kwargs) for k in key]
+        else:
+            return self._lookup_single(key, *args, **kwargs)
+
+
+class HueMapping(SemanticMapping):
+    """Mapping that sets artist colors according to data values."""
+    # A specification of the colors that should appear in the plot
+    palette = None
+
+    # An object that normalizes data values to [0, 1] range for color mapping
+    norm = None
+
+    # A continuous colormap object for interpolating in a numeric context
+    cmap = None
+
+    def __init__(
+        self, plotter, palette=None, order=None, norm=None, saturation=1,
+    ):
+        """Map the levels of the `hue` variable to distinct colors.
+
+        Parameters
+        ----------
+        # TODO add generic parameters
+
+        """
+        super().__init__(plotter)
+
+        data = plotter.plot_data.get("hue", pd.Series(dtype=float))
+
+        if isinstance(palette, np.ndarray):
+            msg = (
+                "Numpy array is not a supported type for `palette`. "
+                "Please convert your palette to a list. "
+                "This will become an error in v0.14"
+            )
+            warnings.warn(msg, stacklevel=4)
+            palette = palette.tolist()
+
+        if data.isna().all():
+            if palette is not None:
+                msg = "Ignoring `palette` because no `hue` variable has been assigned."
+                warnings.warn(msg, stacklevel=4)
+        else:
+
+            map_type = self.infer_map_type(
+                palette, norm, plotter.input_format, plotter.var_types["hue"]
+            )
+
+            # Our goal is to end up with a dictionary mapping every unique
+            # value in `data` to a color. We will also keep track of the
+            # metadata about this mapping we will need for, e.g., a legend
+
+            # --- Option 1: numeric mapping with a matplotlib colormap
+
+            if map_type == "numeric":
+
+                data = pd.to_numeric(data)
+                levels, lookup_table, norm, cmap = self.numeric_mapping(
+                    data, palette, norm,
+                )
+
+            # --- Option 2: categorical mapping using seaborn palette
+
+            elif map_type == "categorical":
+
+                cmap = norm = None
+                levels, lookup_table = self.categorical_mapping(
+                

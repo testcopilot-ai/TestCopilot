@@ -1,0 +1,5 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The generated tests assert that error bars should be opaque (alpha=1.0), but the issue states that error bars should inherit the alpha from scatter_kws. The tests contradict the required fix.",
+  "violations": ["1", "2", "5", "6"]
+}

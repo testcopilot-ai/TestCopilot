@@ -1,0 +1,5 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The test fails to collect due to an import error (AttributeError: module 'matplotlib.cm' has no attribute 'register_cmap'), which is an environment issue, not a test logic issue. However, the test itself is valid and aligns with the issue requirement. The violation is that the test cannot be executed in the given environment, but this is not a test design flaw. The test meets all other criteria.",
+  "violations": []
+}
