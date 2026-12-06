@@ -1,0 +1,10 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The generated test includes scenarios (whitespace-only name, None name, whitespace after strip) that are not covered by the issue requirement or the official patch. The patch only raises ValueError for an empty string name, not for whitespace-only or None. These additional tests would fail on the fixed code because they expect exceptions that are not raised, violating criteria 1 and 2.",
+  "violations": [
+    "1. The test must align with the issue / functional requirement.",
+    "2. The test must be derived from the generated scenarios.",
+    "5. The test must contain meaningful assertions.",
+    "6. The test must be consistent with Django regression-test methodology."
+  ]
+}

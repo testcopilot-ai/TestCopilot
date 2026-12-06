@@ -1,0 +1,8 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The generated test 'test_single_character_name_allowed' is not present in the official test patch and is not derived from the generated scenarios (scenario 4 is not part of the issue requirement). The test 'test_dot_name_not_allowed' duplicates existing test 'test_dotted_name_not_allowed' and is not required by the issue. Only 'test_empty_name_not_allowed' aligns with the issue and official patch.",
+  "violations": [
+    "The test must be derived from the generated scenarios.",
+    "The test must be consistent with Django regression-test methodology."
+  ]
+}
