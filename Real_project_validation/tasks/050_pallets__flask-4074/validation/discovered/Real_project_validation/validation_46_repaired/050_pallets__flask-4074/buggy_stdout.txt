@@ -1,0 +1,144 @@
+.E.E.E.E                                                                 [100%]
+==================================== ERRORS ====================================
+_ ERROR at teardown of test_url_for_same_blueprint_mounted_twice_with_unique_names _
+
+    @pytest.fixture(autouse=True)
+    def leak_detector():
+        yield
+    
+        # make sure we're not leaking a request context since we are
+        # testing flask internally in debug mode in a few cases
+        leaks = []
+>       while flask._request_ctx_stack.top is not None:
+
+tests/conftest.py:94: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = '_request_ctx_stack'
+
+    def __getattr__(name: str) -> t.Any:
+        if name == "__version__":
+            import importlib.metadata
+            import warnings
+    
+            warnings.warn(
+                "The '__version__' attribute is deprecated and will be removed in"
+                " Flask 3.2. Use feature detection or"
+                " 'importlib.metadata.version(\"flask\")' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return importlib.metadata.version("flask")
+    
+>       raise AttributeError(name)
+E       AttributeError: _request_ctx_stack
+
+../../../../miniconda3/envs/furqan_env/lib/python3.10/site-packages/flask/__init__.py:61: AttributeError
+_______________ ERROR at teardown of test_unique_blueprint_names _______________
+
+    @pytest.fixture(autouse=True)
+    def leak_detector():
+        yield
+    
+        # make sure we're not leaking a request context since we are
+        # testing flask internally in debug mode in a few cases
+        leaks = []
+>       while flask._request_ctx_stack.top is not None:
+
+tests/conftest.py:94: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = '_request_ctx_stack'
+
+    def __getattr__(name: str) -> t.Any:
+        if name == "__version__":
+            import importlib.metadata
+            import warnings
+    
+            warnings.warn(
+                "The '__version__' attribute is deprecated and will be removed in"
+                " Flask 3.2. Use feature detection or"
+                " 'importlib.metadata.version(\"flask\")' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return importlib.metadata.version("flask")
+    
+>       raise AttributeError(name)
+E       AttributeError: _request_ctx_stack
+
+../../../../miniconda3/envs/furqan_env/lib/python3.10/site-packages/flask/__init__.py:61: AttributeError
+_________________ ERROR at teardown of test_self_registration __________________
+
+    @pytest.fixture(autouse=True)
+    def leak_detector():
+        yield
+    
+        # make sure we're not leaking a request context since we are
+        # testing flask internally in debug mode in a few cases
+        leaks = []
+>       while flask._request_ctx_stack.top is not None:
+
+tests/conftest.py:94: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = '_request_ctx_stack'
+
+    def __getattr__(name: str) -> t.Any:
+        if name == "__version__":
+            import importlib.metadata
+            import warnings
+    
+            warnings.warn(
+                "The '__version__' attribute is deprecated and will be removed in"
+                " Flask 3.2. Use feature detection or"
+                " 'importlib.metadata.version(\"flask\")' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return importlib.metadata.version("flask")
+    
+>       raise AttributeError(name)
+E       AttributeError: _request_ctx_stack
+
+../../../../miniconda3/envs/furqan_env/lib/python3.10/site-packages/flask/__init__.py:61: AttributeError
+_________________ ERROR at teardown of test_blueprint_renaming _________________
+
+    @pytest.fixture(autouse=True)
+    def leak_detector():
+        yield
+    
+        # make sure we're not leaking a request context since we are
+        # testing flask internally in debug mode in a few cases
+        leaks = []
+>       while flask._request_ctx_stack.top is not None:
+
+tests/conftest.py:94: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = '_request_ctx_stack'
+
+    def __getattr__(name: str) -> t.Any:
+        if name == "__version__":
+            import importlib.metadata
+            import warnings
+    
+            warnings.warn(
+                "The '__version__' attribute is deprecated and will be removed in"
+                " Flask 3.2. Use feature detection or"
+                " 'importlib.metadata.version(\"flask\")' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return importlib.metadata.version("flask")
+    
+>       raise AttributeError(name)
+E       AttributeError: _request_ctx_stack
+
+../../../../miniconda3/envs/furqan_env/lib/python3.10/site-packages/flask/__init__.py:61: AttributeError
+=========================== short test summary info ============================
+ERROR tests/testcopilot_generated/test_generated.py::test_url_for_same_blueprint_mounted_twice_with_unique_names
+ERROR tests/testcopilot_generated/test_generated.py::test_unique_blueprint_names
+ERROR tests/testcopilot_generated/test_generated.py::test_self_registration
+ERROR tests/testcopilot_generated/test_generated.py::test_blueprint_renaming
+4 passed, 4 errors in 0.27s
