@@ -38,40 +38,42 @@ These three suites contain 17 test methods in total. They are examples of the re
 
 ## 2. Repository structure
 
-The compact real-project artifact package is organized as follows (additional historical Django files may also be present in the parent repository):
+The real-project evaluation is organized directly under `Real_project_validation/` in the TestCopilot repository:
 
 ```text
 Real_project_validation/
 ├── README.md
-├── environment/                         # Dependency snapshots, if included
-├── validation_evidence/
-│   └── django_three_task_logs/           # Paired Django execution logs
-└── Real_world_projects/
-    ├── tasks/                          # 50 active numbered task directories
-    │   ├── ...
-    │   ├── 051_django__django-11133/
-    │   ├── 052_django_32332/
-    │   └── 053_django_32347/
-    ├── selection/
-    │   ├── swebench_balanced_50_LOCAL.csv
-    │   ├── final_replaced_50_validation_results.csv
-    │   └── final_replaced_50_validation_summary.json
-    ├── audit/
-    └── scripts/
-        ├── candidates/
-        └── workspace/
+├── tasks/                               # 50 active task directories
+│   ├── ...
+│   ├── 051_django__django-11133/
+│   ├── 052_django_32332/
+│   └── 053_django_32347/
+├── selection/
+│   ├── swebench_balanced_50_LOCAL.csv
+│   ├── final_replaced_50_validation_results.csv
+│   └── final_replaced_50_validation_summary.json
+├── audit/
+│   └── artifact_audit_50.csv
+├── scripts/
+│   ├── candidates/
+│   └── workspace/
+├── environment/
+│   └── testcopilot_all39_pip_freeze.txt
+└── validation_evidence/
+    └── django_three_task_logs/
 ```
+
+The directory also retains the original Django case-study folders and associated scripts. These are historical artifacts, not additional members of the 50-task cohort.
 
 Task directories contain available issue descriptions, repository metadata, scenario outputs, generated tests, repair artifacts and validation evidence. Artifact availability varies by task. For the three Django replacement tasks, `generation/canonical_generated_test.py` is the test suite to replay, `input/task_metadata_public.json` records source revisions, and `validation/paired_validation.json` records the paired outcome.
 
-The following files provide the dataset composition and
-experimental results:
+The following files provide the dataset composition and experimental results:
 
 - [Selected real-world tasks](selection/swebench_balanced_50_LOCAL.csv)
 - [Task-level validation results](selection/final_replaced_50_validation_results.csv)
 - [Overall evaluation results](selection/final_replaced_50_validation_summary.json)
 
-Historical audits and intermediate outputs, where included, are supporting records rather than alternative definitions of the final cohort.
+The [artifact audit](audit/artifact_audit_50.csv) and [Django execution logs](validation_evidence/django_three_task_logs/) provide supporting evidence. Historical audits and intermediate outputs are not alternative definitions of the final cohort. The cohort CSV has incomplete base-commit and issue-description fields for some tasks; use the corresponding task artifacts when available. The per-task results also contain zero-valued method counts for 34 generated suites; these fields should not be used to infer the total number of individual tests without inspecting the corresponding artifacts.
 
 ## 3. TestCopilot workflow
 
@@ -118,7 +120,7 @@ Run the commands below in a Linux shell (or WSL on Windows). Git, Conda and a wo
 git clone https://github.com/testcopilot-ai/TestCopilot.git
 cd TestCopilot/Real_project_validation
 export RV_ROOT="$PWD"
-export DATA_ROOT="$RV_ROOT/Real_world_projects"
+export DATA_ROOT="$RV_ROOT"
 export WORK_ROOT="$HOME/testcopilot_real_project_runs"
 mkdir -p "$WORK_ROOT"
 ```
@@ -137,13 +139,7 @@ conda activate testcopilot-generation
 python -m pip install requests
 ```
 
-This is a minimal setup, not a complete lockfile for the original experiment. If an exported generation environment is supplied, prefer that specification:
-
-```bash
-if [ -f "$RV_ROOT/environment/furqan_env.yml" ]; then
-    conda env create -f "$RV_ROOT/environment/furqan_env.yml"
-fi
-```
+This is a minimal setup for the archived Django generator, not a complete lockfile for the original experiment. The repository does not currently include a Conda YAML export of `furqan_env`.
 
 For a new generation run, configure the DeepSeek API using your own credentials. Do not commit credentials to the repository.
 
@@ -173,15 +169,14 @@ The original environment names included:
 | `setup_django_32347` | Historical Django ticket 32347 |
 | Project-specific compatibility environments | Astropy, Flask, Matplotlib and xarray |
 
-When the environment exports are available, recreate the relevant environment, for example:
+The published [dependency snapshot](environment/testcopilot_all39_pip_freeze.txt) records packages in the shared Python 3.9 environment. Inspect it before installation:
 
 ```bash
-conda env create -f "$RV_ROOT/environment/testcopilot_all39.yml"
-conda env create -f "$RV_ROOT/environment/setup_django_32332.yml"
+sed -n '1,60p' "$RV_ROOT/environment/testcopilot_all39_pip_freeze.txt"
 conda env list
 ```
 
-The compact archive may contain only `environment/testcopilot_all39_pip_freeze.txt`, not the complete YAML exports. That file is a historical dependency snapshot for the shared execution environment, not an exact dependency lock for every task. Inspect it for editable installations, local paths, and platform-specific dependencies before attempting installation. Obtain the missing environment specifications from the artifact maintainer or reconstruct each environment according to its recorded project revision.
+The snapshot is not a universal lockfile and may contain editable installations, local paths or platform-specific packages. The current repository does not include complete Conda YAML exports for the three Django environments or other project-specific environments. If the original environments are unavailable, reconstruct the relevant dependencies using the task's recorded source revision and its upstream installation instructions. The environment names in the table are the original names; if you recreate an environment under another name, set `TASK_ENV` accordingly. A minimal generation environment alone is insufficient for the execution commands in Sections 6 and 7.
 
 For official SWE-bench tooling and task setup, consult the [SWE-bench repository](https://github.com/SWE-bench/SWE-bench) and [documentation](https://www.swebench.com/). Use the corresponding task revision and dependency configuration. The local TestCopilot regression validation is distinct from the standard SWE-bench patch-resolution metric; do not pass generated tests to the official harness as though they were candidate production patches.
 
@@ -198,7 +193,7 @@ import re
 from collections import Counter
 from pathlib import Path
 
-root = Path('Real_world_projects')
+root = Path('.')
 sel = root / 'selection'
 
 def read_csv(name):
@@ -275,6 +270,12 @@ set -euo pipefail
 TASK_DIR="$DATA_ROOT/tasks/$TASK"
 META="$TASK_DIR/input/task_metadata_public.json"
 TEST="$TASK_DIR/generation/canonical_generated_test.py"
+case "$TASK" in
+    051_django__django-11133) MODULE=test_generated_django__django_11133 ;;
+    052_django_32332) MODULE=test_generated_django_32332 ;;
+    053_django_32347) MODULE=test_generated_django_32347 ;;
+    *) echo "Unknown Django task: $TASK" >&2; exit 1 ;;
+esac
 test -f "$META" && test -f "$TEST"
 
 BASE_COMMIT=$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["base_commit"])' "$META")
@@ -291,19 +292,18 @@ for SIDE in buggy fixed; do
     TARGET="$REPO/tests/testcopilot_generated"
     mkdir -p "$TARGET"
     touch "$TARGET/__init__.py"
-    cp "$TEST" "$TARGET/test_replay.py"
-    cmp "$TEST" "$TARGET/test_replay.py"
+    cp "$TEST" "$TARGET/$MODULE.py"
+    cmp "$TEST" "$TARGET/$MODULE.py"
 
-    # Reinstall the correct checkout before each run.
-    conda run -n "$TASK_ENV" python -m pip install --no-deps -e "$REPO"
+    # Use the selected checkout on PYTHONPATH, as in the archived Django logs.
     (
         cd "$REPO"
-        conda run -n "$TASK_ENV" python -c \
+        conda run -n "$TASK_ENV" env PYTHONPATH="$REPO" python -c \
           'import django,pathlib; p=pathlib.Path(django.__file__).resolve(); print(p); assert pathlib.Path.cwd().resolve() in p.parents'
         # A non-zero exit on the buggy checkout is expected, so capture it.
         set +e
-        conda run -n "$TASK_ENV" python tests/runtests.py \
-            testcopilot_generated.test_replay -v 2 \
+        conda run -n "$TASK_ENV" env PYTHONPATH="$REPO" python tests/runtests.py \
+            "testcopilot_generated.$MODULE" --verbosity 2 \
             > "$RUN/${SIDE}.log" 2>&1
         RC=$?
         set -e
@@ -312,8 +312,8 @@ for SIDE in buggy fixed; do
 done
 
 # Prove the two executed test files are identical.
-sha256sum "$RUN/buggy/tests/testcopilot_generated/test_replay.py" \
-          "$RUN/fixed/tests/testcopilot_generated/test_replay.py"
+sha256sum "$RUN/buggy/tests/testcopilot_generated/$MODULE.py" \
+          "$RUN/fixed/tests/testcopilot_generated/$MODULE.py"
 for SIDE in buggy fixed; do
     echo "===== $SIDE ====="
     cat "$RUN/${SIDE}.exitcode"
@@ -323,7 +323,7 @@ printf '\nReplay artifacts: %s\n' "$RUN"
 )
 ```
 
-Repeat for the other two cases by changing `TASK` and `TASK_ENV`. The expected archived result for each case is an assertion failure exposing the issue on the buggy checkout, followed by a successful test run on the fixed checkout. Inspect the logs: a non-zero exit code caused by imports, setup failures or timeouts is not a valid regression. For case 11133 the original report records five test methods, and for cases 32332 and 32347 six each.
+Repeat for the other two cases by changing `TASK` and `TASK_ENV`. The expected archived result is a defect-revealing failure on the buggy checkout followed by a successful fixed-version run. The published logs record five assertion failures for case 11133, six foreign-key constraint errors (`django.db.utils.IntegrityError`) for case 32332, and six assertion failures for case 32347. Case 32332 exposes the reported defect through an exception during model saving, rather than an assertion failure. Inspect the logs: a non-zero exit code caused by imports, setup failures or timeouts is not a valid regression. The fixed-version logs record 5, 6 and 6 passing tests respectively. See the [paired execution logs](validation_evidence/django_three_task_logs/).
 
 ### 6.2 Regenerate tests for a Django task (optional)
 
@@ -339,7 +339,8 @@ export BUGGY="$GEN_RUN/buggy"
 export INPUT="$GEN_RUN/input"
 mkdir -p "$INPUT"
 git clone https://github.com/django/django.git "$BUGGY"
-git -C "$BUGGY" checkout --detach 879cc3da6249e920b8d54518a0ae06de835d7373
+BASE_COMMIT=$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["base_commit"])' "$TASK_DIR/input/task_metadata_public.json")
+git -C "$BUGGY" checkout --detach "$BASE_COMMIT"
 
 python - <<'PY'
 import json, os, shutil
@@ -368,9 +369,9 @@ python "$SCRIPT" \
     --max-repair-rounds 3
 ```
 
-These arguments follow the original documented Django generation interface. The compact package contains historical candidate scripts; verify that the local `--help` matches before running. Review the generated scenarios, test files and agent feedback in `$GEN_RUN/generated`.
+These arguments match the published [Django generation script](scripts/candidates/generate_swebench_scenarios_agents.py). The original script serializes metadata into its prompts; the allowlisted input above excludes fix-related metadata. Review the generated scenarios, test files and agent feedback in `$GEN_RUN/generated`.
 
-The original Django buggy-side repair interface is:
+The published [Django buggy-side repair script](scripts/candidates/fix_validate_swebench_django_tests.py) accepts the following arguments. The original task environment must be available; install the intended buggy checkout only in that dedicated environment:
 
 ```bash
 conda run -n setup_django__django__3.0 python -m pip install --no-deps -e "$BUGGY"
@@ -381,7 +382,7 @@ python "$DATA_ROOT/scripts/candidates/fix_validate_swebench_django_tests.py" \
     --max-retries 2
 ```
 
-The final test file from this new run must be frozen before fixed-version validation. Use the paired execution procedure in Section 6.1 with that exact file instead of the canonical archived suite, and report it separately. Do not use fixed-side feedback to improve a suite whose regression result will be reported as a pre-fix generation outcome.
+The final test file from this new run must be frozen before fixed-version validation. Inspect the repair output and `summary.json` to identify the final file. Use the paired execution procedure in Section 6.1 with that exact file instead of the canonical archived suite, and report it separately. Do not use fixed-side feedback to improve a suite whose regression result will be reported as a pre-fix generation outcome.
 
 ## 7. Replay other real-project tasks
 
@@ -451,16 +452,27 @@ The template assumes the task is installable in editable mode and that pytest an
 
 ### 7.3 Archived batch utilities
 
-The compact artifact includes selected original generation, preparation and validation utilities. Inspect the available interfaces before attempting a batch run:
+The repository includes original research-server utilities, but these are not a verified portable one-command reproduction harness. The following two scripts support command-line help:
 
 ```bash
 python "$DATA_ROOT/scripts/workspace/preflight_swebench50.py" --help
 python "$DATA_ROOT/scripts/workspace/prepare_swebench_buggy_worktrees.py" --help
-python "$DATA_ROOT/scripts/candidates/validate_ready_generated_tests_50.py" --help
-python "$DATA_ROOT/scripts/candidates/validate_46_repaired_tests.py" --help
 ```
 
-These are historical research-server utilities, not a verified portable one-command reproduction harness. They may depend on original workspace paths, additional scripts, or task setup artifacts not included in the compact package. Inspect their argument definitions and configure paths and dependencies before execution. Use a fresh output directory. The older report-generation utility is not the authoritative final-cohort report; use Section 5 to verify the published results.
+The preflight script expects a prepared task-input root with `metadata.json` and `issue.md` directly inside each task folder, rather than the nested artifact layout under `tasks/`. After reconstructing that input layout and configuring local checkout paths, use:
+
+```bash
+python "$DATA_ROOT/scripts/workspace/preflight_swebench50.py" \
+    --tasks-root "$WORK_ROOT/prepared_tasks" \
+    --output "$WORK_ROOT/preflight.csv"
+```
+
+The archived batch validators are available here:
+
+- [validate_ready_generated_tests_50.py](scripts/candidates/validate_ready_generated_tests_50.py)
+- [validate_46_repaired_tests.py](scripts/candidates/validate_46_repaired_tests.py)
+
+These two validators use hard-coded original workspace paths and do not implement a `--help` interface. **Do not run them directly against an existing checkout.** They invoke `git reset --hard` and `git clean -fdx`, which can remove uncommitted or untracked files. To reuse them, first configure their task, output and validation paths, reconstruct any required compatibility shims and dependencies, and use only dedicated disposable source checkouts. Use Section 5 for the read-only verification of the published results, or Section 7.2 for a controlled task replay.
 
 ## 8. Strict regression validity criteria
 
@@ -468,13 +480,13 @@ A generated suite is classified as a strict valid regression when:
 
 1. It executes using the appropriate project's test infrastructure.
 2. It includes assertions that reflect the reported requirement.
-3. At least one meaningful assertion exposes the defect on the buggy version.
+3. At least one meaningful assertion failure or defect-specific unexpected exception exposes the reported defect on the buggy version. A defect-specific exception must be distinguished from an infrastructure or setup error.
 4. The suite passes on the corresponding fixed version.
 5. The buggy-side failure is not merely a syntax, import, dependency, collection or environment error.
 6. The same final test file is used on both versions, without fixed-side repair.
 7. The generated test does not modify production code or depend on the developer patch being visible to the generation agents.
 
-Use both the runner logs and the recorded test results to distinguish meaningful assertion failures from infrastructure errors. Check the number of tests executed; an empty or skipped run is not evidence of a successful regression test. In editable-install workflows, verify that imports resolve to the intended checkout before each run.
+Use both the runner logs and the recorded test results to distinguish defect-revealing failures or exceptions from infrastructure errors. Check the number of tests executed; an empty or skipped run is not evidence of a successful regression test. In editable-install workflows, verify that imports resolve to the intended checkout before each run.
 
 ## 9. Limitations and interpretation
 
@@ -483,6 +495,6 @@ Use both the runner logs and the recorded test results to distinguish meaningful
 - Seventeen evaluated suites did not satisfy the strict regression criterion. They are distinct from the thirteen unvalidated tasks.
 - The three Django cases were selected as replacements after observing validation outcomes; this selection should be considered when interpreting aggregate performance.
 - Full upstream checkouts, binary Conda environments, API credentials and all intermediate experimental workspaces are intentionally not distributed in the compact archive. Exact dependency versions and missing execution evidence may require additional artifacts from the maintainer.
-- The aggregate CSV/JSON can be verified without running the experiments. End-to-end replay and fresh generation are distinct tasks; the latter may vary with model behavior and API availability.
+- The aggregate CSV/JSON and task membership can be verified without running the experiments. The published files do not establish a complete initial candidate-selection log or a matched baseline evaluation on the final cohort. End-to-end replay and fresh generation are distinct tasks; the latter may vary with model behavior and API availability.
 
 For redistribution, retain the applicable upstream project and dataset license notices. Review historical scripts, raw outputs and dependency snapshots for private paths or credentials before public release.
