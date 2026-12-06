@@ -1,0 +1,8 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The test uses undefined models Employee and DenseRank, and imports RowNumber but uses DenseRank. It also references Employee.objects which is not defined in the test file.",
+  "violations": [
+    "The test must be executable Python syntax.",
+    "The test must be consistent with Django regression-test methodology."
+  ]
+}

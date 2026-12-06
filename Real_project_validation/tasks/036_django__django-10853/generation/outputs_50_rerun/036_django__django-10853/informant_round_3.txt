@@ -1,0 +1,9 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The test calls Window(...).as_sql(compiler=None, connection=connection) which is not a valid public API; as_sql expects a compiler object, not None. This will raise an AttributeError, not the intended NotSupportedError. Also, the test does not match the generated scenarios (scenario 6 requires evaluation, not as_sql).",
+  "violations": [
+    "The test must be derived from the generated scenarios.",
+    "The test must be consistent with Django regression-test methodology.",
+    "The test must be executable Python syntax."
+  ]
+}

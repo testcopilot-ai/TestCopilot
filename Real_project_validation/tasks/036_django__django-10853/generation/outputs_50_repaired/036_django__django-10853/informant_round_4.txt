@@ -1,0 +1,10 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The generated test contains a production-code patch (the test file includes diff lines) and uses a non-existent import (django.contrib.auth.models.User) which is not part of the test file's existing imports. Also, the test 'test_unsupported_backend' calls Window(...).as_sql(compiler=None, ...) which is not a public API and may not work as intended.",
+  "violations": [
+    "The test must not contain a production-code patch.",
+    "The test must be consistent with Django regression-test methodology.",
+    "The test must be executable Python syntax.",
+    "The test must not use LeetCode style, from solution import Solution, or Solution()."
+  ]
+}

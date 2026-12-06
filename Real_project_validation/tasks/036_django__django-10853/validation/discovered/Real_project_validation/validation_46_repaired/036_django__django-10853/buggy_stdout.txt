@@ -1,0 +1,34 @@
+Testing against Django installed in '[LOCAL_PATH_OMITTED]' with up to 32 processes
+Importing application testcopilot_generated
+Skipping setup of unused database(s): other.
+Operations to perform:
+  Synchronize unmigrated apps: auth, contenttypes, messages, sessions, staticfiles, testcopilot_generated
+  Apply all migrations: admin, sites
+Synchronizing apps without migrations:
+  Creating tables…
+    Creating table django_content_type
+    Creating table auth_permission
+    Creating table auth_group
+    Creating table auth_user
+    Creating table django_session
+    Running deferred SQL…
+Running migrations:
+  Applying admin.0001_initial… OK
+  Applying admin.0002_logentry_remove_auto_add… OK
+  Applying admin.0003_logentry_add_action_flag_choices… OK
+  Applying sites.0001_initial… OK
+  Applying sites.0002_alter_domain_unique… OK
+System check identified no issues (0 silenced).
+
+
+test_unsupported_backend (testcopilot_generated.test_generated.NonQueryWindowTests) failed:
+
+    AttributeError("'NoneType' object has no attribute 'compile'")
+
+Unfortunately, tracebacks cannot be pickled, making it impossible for the
+parallel test runner to handle this exception cleanly.
+
+In order to see the traceback, you should install tblib:
+
+    pip install tblib
+

@@ -1,0 +1,9 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The test defines model classes inside test methods, which is not consistent with Django regression-test methodology. It also uses mock.patch on connection.features, which is acceptable, but the test structure is not aligned with the existing test file (expressions_window/tests.py) and the generated scenarios. The test does not match the actual test_patch provided.",
+  "violations": [
+    "The test must be derived from the generated scenarios.",
+    "The test must be consistent with Django regression-test methodology.",
+    "The test must not require fixed code."
+  ]
+}

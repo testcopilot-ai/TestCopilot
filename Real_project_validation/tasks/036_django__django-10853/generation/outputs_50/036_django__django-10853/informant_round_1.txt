@@ -1,0 +1,5 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The generated test includes a production-code patch (ValueRange class) that is not part of the original codebase, violating the requirement that tests must not contain a production-code patch.",
+  "violations": ["3. The test must not require fixed code.", "4. The test must not contain a production-code patch."]
+}

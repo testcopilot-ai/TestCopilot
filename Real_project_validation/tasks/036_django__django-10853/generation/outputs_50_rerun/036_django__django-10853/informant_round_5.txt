@@ -1,0 +1,9 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The test calls Window.as_sql directly with compiler=None, which is not a valid public API usage and may not trigger the actual evaluation path. The test should evaluate a QuerySet (e.g., .get()) to match the issue's requirement that the error is raised at evaluation time.",
+  "violations": [
+    "1. The test must align with the issue / functional requirement.",
+    "6. The test must be consistent with Django regression-test methodology.",
+    "10. If unsure, use only public APIs shown in the repository source or issue."
+  ]
+}

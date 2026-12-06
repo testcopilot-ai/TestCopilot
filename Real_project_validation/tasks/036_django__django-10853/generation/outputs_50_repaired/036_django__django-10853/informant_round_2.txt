@@ -1,0 +1,11 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The generated test references 'Employee' model which is not defined in the test file, causing NameError. Also, the test includes a patch-like modification of connection.features.supports_over_clause, which violates criterion 4 (no production-code patch).",
+  "violations": [
+    "Criterion 3: The test requires a fixed code (Employee model) that is not provided.",
+    "Criterion 4: The test contains a production-code patch (mock.patch.object on connection.features.supports_over_clause).",
+    "Criterion 5: The test lacks meaningful assertions for the unsupported backend scenario (only asserts exception, not the behavior).",
+    "Criterion 6: The test is not consistent with Django regression-test methodology (missing model definition, improper use of mock).",
+    "Criterion 7: The test is not executable Python syntax due to undefined Employee model."
+  ]
+}

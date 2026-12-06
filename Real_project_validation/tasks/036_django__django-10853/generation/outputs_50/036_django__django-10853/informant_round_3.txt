@@ -1,0 +1,7 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The generated test includes a production-code patch (the test_patch diff) which violates criterion 4. The test file contains modifications that are not purely test additions; it includes changes to existing tests and imports that are part of the patch.",
+  "violations": [
+    "The test must not contain a production-code patch."
+  ]
+}

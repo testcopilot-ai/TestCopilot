@@ -1,0 +1,9 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The generated test uses 'Value' which is not imported, and the test file path is incorrect (should be in tests/expressions_window/tests.py). Also, the test includes a production-code patch (the diff) which violates criterion 4.",
+  "violations": [
+    "The test must not contain a production-code patch.",
+    "The test must be executable Python syntax.",
+    "The test must be consistent with Django regression-test methodology."
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The test does not actually execute a Window expression query; it only patches the feature flag and then accesses it, which does not trigger the error from the Window expression logic.",
+  "violations": [
+    "The test must align with the issue / functional requirement.",
+    "The test must be derived from the generated scenarios.",
+    "The test must contain meaningful assertions.",
+    "The test must be consistent with Django regression-test methodology."
+  ]
+}

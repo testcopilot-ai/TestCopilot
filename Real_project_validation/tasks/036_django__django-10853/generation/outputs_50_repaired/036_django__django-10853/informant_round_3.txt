@@ -1,0 +1,9 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The test contains a production-code patch (the as_sql method call) and uses a non-public API (Window(...).as_sql(compiler=None, connection=connection)). It also imports from django.contrib.auth.models which is not part of the test file's existing imports and may not be available in all test environments.",
+  "violations": [
+    "The test must not contain a production-code patch.",
+    "The test must be consistent with Django regression-test methodology.",
+    "The test must not require fixed code."
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The generated test contains a production-code patch (the test file includes a diff that modifies production code), violating criterion 4. Additionally, the test imports from django.contrib.auth.models which is not part of the test suite's scope and may not be available, and the test uses Window(...).as_sql(compiler=None, connection=connection) which is not a valid public API call, violating criterion 6 and 10.",
+  "violations": [
+    "4. The test must not contain a production-code patch.",
+    "6. The test must be consistent with Django regression-test methodology.",
+    "10. (Implicit) The test uses invalid API calls and imports outside the test suite's scope."
+  ]
+}

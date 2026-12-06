@@ -1,0 +1,56 @@
+Creating test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')…
+Cloning test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')…
+Cloning test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')…
+Destroying test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')…
+Destroying test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')…
+Destroying test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')…
+multiprocessing.pool.RemoteTraceback: 
+"""
+Traceback (most recent call last):
+  File "[LOCAL_PATH_OMITTED]", line 125, in worker
+    result = (True, func(*args, **kwds))
+  File "[LOCAL_PATH_OMITTED]", line 309, in _run_subsuite
+    result = runner.run(subsuite)
+  File "[LOCAL_PATH_OMITTED]", line 256, in run
+    test(result)
+  File "[LOCAL_PATH_OMITTED]", line 84, in __call__
+    return self.run(*args, **kwds)
+  File "[LOCAL_PATH_OMITTED]", line 122, in run
+    test(result)
+  File "[LOCAL_PATH_OMITTED]", line 271, in __call__
+    super().__call__(result)
+  File "[LOCAL_PATH_OMITTED]", line 650, in __call__
+    return self.run(*args, **kwds)
+  File "[LOCAL_PATH_OMITTED]", line 599, in run
+    self._feedErrorsToResult(result, outcome.errors)
+  File "[LOCAL_PATH_OMITTED]", line 518, in _feedErrorsToResult
+    result.addError(test, exc_info)
+  File "[LOCAL_PATH_OMITTED]", line 197, in addError
+    self.check_picklable(test, err)
+  File "[LOCAL_PATH_OMITTED]", line 130, in check_picklable
+    self._confirm_picklable(err)
+  File "[LOCAL_PATH_OMITTED]", line 104, in _confirm_picklable
+    pickle.loads(pickle.dumps(obj))
+TypeError: cannot pickle 'traceback' object
+"""
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "[LOCAL_PATH_OMITTED]", line 499, in <module>
+    failures = django_tests(
+  File "[LOCAL_PATH_OMITTED]", line 288, in django_tests
+    failures = test_runner.run_tests(
+  File "[LOCAL_PATH_OMITTED]", line 633, in run_tests
+    result = self.run_suite(suite)
+  File "[LOCAL_PATH_OMITTED]", line 575, in run_suite
+    return runner.run(suite)
+  File "[LOCAL_PATH_OMITTED]", line 184, in run
+    test(result)
+  File "[LOCAL_PATH_OMITTED]", line 84, in __call__
+    return self.run(*args, **kwds)
+  File "[LOCAL_PATH_OMITTED]", line 373, in run
+    subsuite_index, events = test_results.next(timeout=0.1)
+  File "[LOCAL_PATH_OMITTED]", line 873, in next
+    raise value
+TypeError: cannot pickle 'traceback' object

@@ -1,0 +1,118 @@
+{
+  "python_syntax_ok": true,
+  "syntax_error": "",
+  "style_ok": false,
+  "style_error": "Output appears to contain a patch or production-code change",
+  "suggested_location": "tests/expressions_window/tests.py",
+  "informant_final_feedback": {
+    "verdict": "FAIL",
+    "feedback": "The test calls Window.as_sql directly with compiler=None, which is not a valid public API usage and may not trigger the actual evaluation path. The test should evaluate a QuerySet (e.g., .get()) to match the issue's requirement that the error is raised at evaluation time.",
+    "violations": [
+      "1. The test must align with the issue / functional requirement.",
+      "6. The test must be consistent with Django regression-test methodology.",
+      "10. If unsure, use only public APIs shown in the repository source or issue."
+    ]
+  },
+  "repair_history": [
+    {
+      "round": 0,
+      "syntax_ok": true,
+      "syntax_error": "",
+      "style_ok": false,
+      "style_error": "Output appears to contain a patch or production-code change",
+      "informant_feedback": {
+        "verdict": "FAIL",
+        "feedback": "The test defines model classes inside test methods, which is not consistent with Django regression-test methodology. It also uses mock.patch on connection.features, which is acceptable, but the test structure is not aligned with the existing test file (expressions_window/tests.py) and the generated scenarios. The test does not match the actual test_patch provided.",
+        "violations": [
+          "The test must be derived from the generated scenarios.",
+          "The test must be consistent with Django regression-test methodology.",
+          "The test must not require fixed code."
+        ]
+      }
+    },
+    {
+      "round": 1,
+      "syntax_ok": true,
+      "syntax_error": "",
+      "style_ok": false,
+      "style_error": "Output appears to contain a patch or production-code change",
+      "informant_feedback": {
+        "verdict": "FAIL",
+        "feedback": "The test uses undefined models Employee and DenseRank, and imports RowNumber but uses DenseRank. It also references Employee.objects which is not defined in the test file.",
+        "violations": [
+          "The test must be executable Python syntax.",
+          "The test must be consistent with Django regression-test methodology."
+        ]
+      }
+    },
+    {
+      "round": 2,
+      "syntax_ok": true,
+      "syntax_error": "",
+      "style_ok": false,
+      "style_error": "Output appears to contain a patch or production-code change",
+      "informant_feedback": {
+        "verdict": "FAIL",
+        "feedback": "The test does not actually execute a Window expression query; it only patches the feature flag and then accesses it, which does not trigger the error from the Window expression logic.",
+        "violations": [
+          "The test must align with the issue / functional requirement.",
+          "The test must be derived from the generated scenarios.",
+          "The test must contain meaningful assertions.",
+          "The test must be consistent with Django regression-test methodology."
+        ]
+      }
+    },
+    {
+      "round": 3,
+      "syntax_ok": true,
+      "syntax_error": "",
+      "style_ok": false,
+      "style_error": "Output appears to contain a patch or production-code change",
+      "informant_feedback": {
+        "verdict": "FAIL",
+        "feedback": "The test calls Window(...).as_sql(compiler=None, connection=connection) which is not a valid public API; as_sql expects a compiler object, not None. This will raise an AttributeError, not the intended NotSupportedError. Also, the test does not match the generated scenarios (scenario 6 requires evaluation, not as_sql).",
+        "violations": [
+          "The test must be derived from the generated scenarios.",
+          "The test must be consistent with Django regression-test methodology.",
+          "The test must be executable Python syntax."
+        ]
+      }
+    },
+    {
+      "round": 4,
+      "syntax_ok": true,
+      "syntax_error": "",
+      "style_ok": false,
+      "style_error": "Output appears to contain a patch or production-code change",
+      "informant_feedback": {
+        "verdict": "FAIL",
+        "feedback": "The test calls Window(...).as_sql(compiler=None, connection=connection) which is not a valid public API; as_sql expects a compiler object, not None. This will raise an AttributeError, not the intended NotSupportedError. The test does not match the generated scenario which expects the error to be raised upon query evaluation (e.g., .get()), not during as_sql. Also, the test does not align with the actual test_patch which uses Employee.objects.annotate(...).get().",
+        "violations": [
+          "1. The test must align with the issue / functional requirement.",
+          "2. The test must be derived from the generated scenarios.",
+          "5. The test must contain meaningful assertions.",
+          "6. The test must be consistent with Django regression-test methodology.",
+          "7. The test must be executable Python syntax."
+        ]
+      }
+    },
+    {
+      "round": 5,
+      "syntax_ok": true,
+      "syntax_error": "",
+      "style_ok": false,
+      "style_error": "Output appears to contain a patch or production-code change",
+      "informant_feedback": {
+        "verdict": "FAIL",
+        "feedback": "The test calls Window.as_sql directly with compiler=None, which is not a valid public API usage and may not trigger the actual evaluation path. The test should evaluate a QuerySet (e.g., .get()) to match the issue's requirement that the error is raised at evaluation time.",
+        "violations": [
+          "1. The test must align with the issue / functional requirement.",
+          "6. The test must be consistent with Django regression-test methodology.",
+          "10. If unsure, use only public APIs shown in the repository source or issue."
+        ]
+      }
+    }
+  ],
+  "output_test": "[LOCAL_PATH_OMITTED]",
+  "output_scenarios": "[LOCAL_PATH_OMITTED]"
+}
