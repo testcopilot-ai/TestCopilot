@@ -1,0 +1,19 @@
+{
+  "task_id": "django_32332",
+  "project": "django",
+  "issue_url": "https://code.djangoproject.com/ticket/32332",
+  "fix_url": "https://github.com/django/django/pull/13964/files",
+  "target_component": "Django ORM ForeignKey/model save behavior",
+  "input_type": "real_project_issue",
+  "fixed_code_allowed": false,
+  "developer_test_allowed": false,
+  "pr_number": 13964,
+  "validation_type": "manual_django_ticket_regression",
+  "repo": "django/django",
+  "version": "4.0",
+  "base_commit": "f39634ff229887bf7790c069d0c411b38494ca38",
+  "fixed_commit": "7cba92ec55a5d05450261f375830619870ca84fa",
+  "benchmark_source": "Django historical ticket",
+  "validation_status": "VALID_REGRESSION",
+  "generated_test_methods": 6
+}

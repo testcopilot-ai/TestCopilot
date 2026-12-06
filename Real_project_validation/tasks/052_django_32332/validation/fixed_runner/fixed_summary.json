@@ -1,0 +1,9 @@
+{
+  "task_id": "django_32332",
+  "status": "PASS_ON_FIXED",
+  "returncode": 0,
+  "fixed_repo": "[LOCAL_PATH_OMITTED]stcopilot_real_project_output/django_32332_fixed_validation/fixed_repo",
+  "generated_test": "[LOCAL_PATH_OMITTED]stcopilot_real_project_output/django_32332_fixed_validation/fixed_repo/tests/testcopilot_generated/test_generated_django_32332.py",
+  "stdout": "[LOCAL_PATH_OMITTED]stcopilot_real_project_output/django_32332_fixed_validation/fixed_stdout.txt",
+  "stderr": "[LOCAL_PATH_OMITTED]stcopilot_real_project_output/django_32332_fixed_validation/fixed_stderr.txt"
+}

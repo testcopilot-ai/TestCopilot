@@ -1,0 +1,35 @@
+Testing against Django installed in '/home/furqan/ScenarioGenerated/Real_project_validation/django_three_task_validation/django_32332/fixed/django' with up to 32 processes
+Importing application testcopilot_generated
+Skipping setup of unused database(s): other.
+Operations to perform:
+  Synchronize unmigrated apps: auth, contenttypes, messages, sessions, staticfiles, testcopilot_generated
+  Apply all migrations: admin, sites
+Synchronizing apps without migrations:
+  Creating tables...
+    Creating table django_content_type
+    Creating table auth_permission
+    Creating table auth_group
+    Creating table auth_user
+    Creating table django_session
+    Running deferred SQL...
+Running migrations:
+  Applying admin.0001_initial... OK
+  Applying admin.0002_logentry_remove_auto_add... OK
+  Applying admin.0003_logentry_add_action_flag_choices... OK
+  Applying sites.0001_initial... OK
+  Applying sites.0002_alter_domain_unique... OK
+Creating test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+System check identified no issues (0 silenced).
+test_char_pk_alpha (testcopilot_generated.test_generated_django_32332.Ticket32332RegressionTests) ... ok
+test_char_pk_alphanumeric (testcopilot_generated.test_generated_django_32332.Ticket32332RegressionTests) ... ok
+test_char_pk_hyphen (testcopilot_generated.test_generated_django_32332.Ticket32332RegressionTests) ... ok
+test_char_pk_long_value (testcopilot_generated.test_generated_django_32332.Ticket32332RegressionTests) ... ok
+test_char_pk_mixed_case (testcopilot_generated.test_generated_django_32332.Ticket32332RegressionTests) ... ok
+test_char_pk_underscore (testcopilot_generated.test_generated_django_32332.Ticket32332RegressionTests) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.070s
+
+OK
+Destroying test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+EXIT STATUS: 0

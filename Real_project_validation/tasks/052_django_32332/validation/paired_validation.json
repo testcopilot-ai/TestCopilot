@@ -1,0 +1,13 @@
+{
+  "task_id": "django_32332",
+  "repo": "django/django",
+  "source": "Django historical ticket",
+  "buggy_commit": "f39634ff229887bf7790c069d0c411b38494ca38",
+  "fixed_commit": "7cba92ec55a5d05450261f375830619870ca84fa",
+  "environment": "setup_django_32332",
+  "generated_test_methods": 6,
+  "buggy": "FAIL",
+  "fixed": "PASS",
+  "classification": "VALID_REGRESSION",
+  "same_test_on_both_versions": true
+}
