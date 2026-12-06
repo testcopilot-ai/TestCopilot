@@ -1,0 +1,126 @@
+FFFFFFFF                                                                 [100%]
+=================================== FAILURES ===================================
+___________________________ test_tensorflow_code_abs ___________________________
+
+    def test_tensorflow_code_abs():
+        """Test that Abs maps to tensorflow.math.abs"""
+        expr = Abs(x)
+        result = tensorflow_code(expr)
+>       assert result == "tensorflow.math.abs(x)", f"Expected tensorflow.math.abs(x), got {result}"
+E       AssertionError: Expected tensorflow.math.abs(x), got tensorflow.abs(x)
+E       assert 'tensorflow.abs(x)' == 'tensorflow.math.abs(x)'
+E         - tensorflow.math.abs(x)
+E         ?            -----
+E         + tensorflow.abs(x)
+
+tests/testcopilot_generated/test_generated.py:17: AssertionError
+___________________________ test_tensorflow_code_sin ___________________________
+
+    def test_tensorflow_code_sin():
+        """Test that sin maps to tensorflow.math.sin"""
+        expr = sin(x)
+        result = tensorflow_code(expr)
+>       assert result == "tensorflow.math.sin(x)", f"Expected tensorflow.math.sin(x), got {result}"
+E       AssertionError: Expected tensorflow.math.sin(x), got tensorflow.sin(x)
+E       assert 'tensorflow.sin(x)' == 'tensorflow.math.sin(x)'
+E         - tensorflow.math.sin(x)
+E         ?            -----
+E         + tensorflow.sin(x)
+
+tests/testcopilot_generated/test_generated.py:23: AssertionError
+___________________________ test_tensorflow_code_eq ____________________________
+
+    def test_tensorflow_code_eq():
+        """Test that Eq maps to tensorflow.math.equal"""
+        expr = Eq(x, y)
+        result = tensorflow_code(expr)
+>       assert result == "tensorflow.math.equal(x, y)", f"Expected tensorflow.math.equal(x, y), got {result}"
+E       AssertionError: Expected tensorflow.math.equal(x, y), got (x == y)
+E       assert '(x == y)' == 'tensorflow.math.equal(x, y)'
+E         - tensorflow.math.equal(x, y)
+E         + (x == y)
+
+tests/testcopilot_generated/test_generated.py:29: AssertionError
+__________________________ test_tensorflow_code_trace __________________________
+
+    def test_tensorflow_code_trace():
+        """Test that Trace maps to tensorflow.linalg.trace"""
+        expr = Trace(M)
+        result = tensorflow_code(expr)
+>       assert result == "tensorflow.linalg.trace(M)", f"Expected tensorflow.linalg.trace(M), got {result}"
+E       AssertionError: Expected tensorflow.linalg.trace(M), got tensorflow.trace(M)
+E       assert 'tensorflow.trace(M)' == 'tensorflow.linalg.trace(M)'
+E         - tensorflow.linalg.trace(M)
+E         ?            -------
+E         + tensorflow.trace(M)
+
+tests/testcopilot_generated/test_generated.py:35: AssertionError
+____________________ test_tensorflow_code_transpose_version ____________________
+
+    def test_tensorflow_code_transpose_version():
+        """Test that Transpose uses version-dependent mapping"""
+        expr = M.T
+>       result_v114 = tensorflow_code(expr, tensorflow_version='1.14')
+E       TypeError: tensorflow_code() got an unexpected keyword argument 'tensorflow_version'
+
+tests/testcopilot_generated/test_generated.py:40: TypeError
+_________________________ test_tensorflow_code_inverse _________________________
+
+    def test_tensorflow_code_inverse():
+        """Test that Inverse maps to tensorflow.linalg.inv"""
+        expr = Inverse(M)
+        result = tensorflow_code(expr)
+>       assert result == "tensorflow.linalg.inv(M)", f"Expected tensorflow.linalg.inv(M), got {result}"
+E       AssertionError: Expected tensorflow.linalg.inv(M), got M**(-1)
+E       assert 'M**(-1)' == 'tensorflow.linalg.inv(M)'
+E         - tensorflow.linalg.inv(M)
+E         + M**(-1)
+
+tests/testcopilot_generated/test_generated.py:49: AssertionError
+__________________________ test_tensorflow_code_sqrt ___________________________
+
+    def test_tensorflow_code_sqrt():
+        """Test that sqrt maps to tensorflow.math.sqrt"""
+        expr = sqrt(x)
+        result = tensorflow_code(expr)
+>       assert result == "tensorflow.math.sqrt(x)", f"Expected tensorflow.math.sqrt(x), got {result}"
+E       AssertionError: Expected tensorflow.math.sqrt(x), got sqrt(x)
+E       assert 'sqrt(x)' == 'tensorflow.math.sqrt(x)'
+E         - tensorflow.math.sqrt(x)
+E         + sqrt(x)
+
+tests/testcopilot_generated/test_generated.py:55: AssertionError
+___________________________ test_tensorflow_code_pow ___________________________
+
+    def test_tensorflow_code_pow():
+        """Test that Pow maps to tensorflow.math.pow"""
+        expr = x**4
+        result = tensorflow_code(expr)
+>       assert result == "tensorflow.math.pow(x, 4)", f"Expected tensorflow.math.pow(x, 4), got {result}"
+E       AssertionError: Expected tensorflow.math.pow(x, 4), got x**4
+E       assert 'x**4' == 'tensorflow.math.pow(x, 4)'
+E         - tensorflow.math.pow(x, 4)
+E         + x**4
+
+tests/testcopilot_generated/test_generated.py:61: AssertionError
+=============================== warnings summary ===============================
+sympy/external/importtools.py:159
+  [LOCAL_PATH_OMITTED] DeprecationWarning: distutils Version classes are deprecated. Use packaging.version instead.
+    if LooseVersion(modversion) < LooseVersion(min_module_version):
+
+../../../../miniconda3/envs/furqan_env/lib/python3.10/site-packages/_pytest/config/__init__.py:1373
+  [LOCAL_PATH_OMITTED] PytestConfigWarning: Unknown config option: doctestplus
+  
+    self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/testcopilot_generated/test_generated.py::test_tensorflow_code_abs
+FAILED tests/testcopilot_generated/test_generated.py::test_tensorflow_code_sin
+FAILED tests/testcopilot_generated/test_generated.py::test_tensorflow_code_eq
+FAILED tests/testcopilot_generated/test_generated.py::test_tensorflow_code_trace
+FAILED tests/testcopilot_generated/test_generated.py::test_tensorflow_code_transpose_version
+FAILED tests/testcopilot_generated/test_generated.py::test_tensorflow_code_inverse
+FAILED tests/testcopilot_generated/test_generated.py::test_tensorflow_code_sqrt
+FAILED tests/testcopilot_generated/test_generated.py::test_tensorflow_code_pow
+8 failed, 2 warnings in 0.36s

@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "[LOCAL_PATH_OMITTED]", line 835, in <module>
+    main()
+  File "[LOCAL_PATH_OMITTED]", line 633, in main
+    raise RuntimeError("metadata.json does not contain repo_path.")
+RuntimeError: metadata.json does not contain repo_path.

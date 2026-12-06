@@ -1,0 +1,15 @@
+1. Condition: The tensorflow printer is used to generate code for a sympy expression involving `Abs(x)`. Expected behavior: The generated code should be `tensorflow.math.abs(x)` instead of `tensorflow.abs`. This scenario exposes the issue because the buggy version uses deprecated top-level tensorflow functions (e.g., `tensorflow.abs`) which trigger deprecation warnings, whereas the correct behavior is to use the `tensorflow.math` submodule.
+
+2. Condition: The tensorflow printer is used to generate code for a sympy expression involving `sin(x)`. Expected behavior: The generated code should be `tensorflow.math.sin(x)` instead of `tensorflow.sin`. This scenario exposes the issue because the buggy version uses deprecated top-level tensorflow functions, leading to deprecation warnings.
+
+3. Condition: The tensorflow printer is used to generate code for a sympy expression involving `M + N` where M and N are matrix symbols. Expected behavior: The generated code should be `tensorflow.math.add(M, N)` instead of `tensorflow.add`. This scenario exposes the issue because the buggy version uses deprecated top-level tensorflow functions.
+
+4. Condition: The tensorflow printer is used to generate code for a sympy expression involving `M * N` where M and N are matrix symbols. Expected behavior: The generated code should be `tensorflow.linalg.matmul(M, N)` instead of `tensorflow.matmul`. This scenario exposes the issue because the buggy version uses deprecated top-level tensorflow functions.
+
+5. Condition: The tensorflow printer is used to generate code for a sympy expression involving `Trace(M)`. Expected behavior: The generated code should be `tensorflow.linalg.trace(M)` instead of `tensorflow.trace`. This scenario exposes the issue because the buggy version uses deprecated top-level tensorflow functions.
+
+6. Condition: The tensorflow printer is used to generate code for a sympy expression involving `Determinant(M)`. Expected behavior: The generated code should be `tensorflow.linalg.det(M)` instead of `tensorflow.matrix_determinant`. This scenario exposes the issue because the buggy version uses deprecated top-level tensorflow functions.
+
+7. Condition: The tensorflow printer is used to generate code for a sympy expression involving `Inverse(M)`. Expected behavior: The generated code should be `tensorflow.linalg.inv(M)` instead of `tensorflow.matrix_inverse`. This scenario exposes the issue because the buggy version uses deprecated top-level tensorflow functions.
+
+8. Condition: The tensorflow printer is used to generate code for a sympy expression involving `Transpose(M)`. Expected behavior: The generated code should be `tensorflow.linalg.matrix_transpose(M)` for tensorflow version >= 1.14, and `tensorflow.matrix_transpose(M)` for older versions. This scenario exposes the issue because the buggy version always uses the deprecated `tensorflow.matrix_transpose` without version checking.

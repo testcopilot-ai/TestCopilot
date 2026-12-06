@@ -1,0 +1,83 @@
+FFFF                                                                     [100%]
+=================================== FAILURES ===================================
+________________________ test_tensorflow_math_functions ________________________
+
+    def test_tensorflow_math_functions():
+        if not tf:
+>           skip("TensorFlow not installed")
+
+tests/testcopilot_generated/test_generated.py:20: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+str = 'TensorFlow not installed'
+
+    def skip(str):
+>       raise Skipped(str)
+E       sympy.utilities.pytest.Skipped: TensorFlow not installed
+
+sympy/utilities/pytest.py:138: Skipped
+______________________ test_tensorflow_matrix_operations _______________________
+
+    def test_tensorflow_matrix_operations():
+        if not tf:
+>           skip("TensorFlow not installed")
+
+tests/testcopilot_generated/test_generated.py:41: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+str = 'TensorFlow not installed'
+
+    def skip(str):
+>       raise Skipped(str)
+E       sympy.utilities.pytest.Skipped: TensorFlow not installed
+
+sympy/utilities/pytest.py:138: Skipped
+__________________________ test_tensorflow_relational __________________________
+
+    def test_tensorflow_relational():
+        if not tf:
+>           skip("TensorFlow not installed")
+
+tests/testcopilot_generated/test_generated.py:73: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+str = 'TensorFlow not installed'
+
+    def skip(str):
+>       raise Skipped(str)
+E       sympy.utilities.pytest.Skipped: TensorFlow not installed
+
+sympy/utilities/pytest.py:138: Skipped
+__________________________ test_tensorflow_piecewise ___________________________
+
+    def test_tensorflow_piecewise():
+        if not tf:
+>           skip("TensorFlow not installed")
+
+tests/testcopilot_generated/test_generated.py:102: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+str = 'TensorFlow not installed'
+
+    def skip(str):
+>       raise Skipped(str)
+E       sympy.utilities.pytest.Skipped: TensorFlow not installed
+
+sympy/utilities/pytest.py:138: Skipped
+=============================== warnings summary ===============================
+sympy/external/importtools.py:159
+  [LOCAL_PATH_OMITTED] DeprecationWarning: distutils Version classes are deprecated. Use packaging.version instead.
+    if LooseVersion(modversion) < LooseVersion(min_module_version):
+
+../../../../miniconda3/envs/furqan_env/lib/python3.10/site-packages/_pytest/config/__init__.py:1373
+  [LOCAL_PATH_OMITTED] PytestConfigWarning: Unknown config option: doctestplus
+  
+    self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/testcopilot_generated/test_generated.py::test_tensorflow_math_functions
+FAILED tests/testcopilot_generated/test_generated.py::test_tensorflow_matrix_operations
+FAILED tests/testcopilot_generated/test_generated.py::test_tensorflow_relational
+FAILED tests/testcopilot_generated/test_generated.py::test_tensorflow_piecewise
+4 failed, 2 warnings in 0.24s
