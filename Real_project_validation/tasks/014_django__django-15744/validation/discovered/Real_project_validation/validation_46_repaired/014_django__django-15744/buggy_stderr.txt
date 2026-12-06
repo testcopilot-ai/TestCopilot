@@ -1,0 +1,136 @@
+test_post_body_binary (testcopilot_generated.test_generated.ASGIPostBodyTest) ... FAIL
+test_post_body_empty (testcopilot_generated.test_generated.ASGIPostBodyTest) ... FAIL
+test_post_body_json (testcopilot_generated.test_generated.ASGIPostBodyTest) ... FAIL
+test_post_body_large (testcopilot_generated.test_generated.ASGIPostBodyTest) ... FAIL
+test_post_body_simple (testcopilot_generated.test_generated.ASGIPostBodyTest) ... FAIL
+test_post_body_unicode (testcopilot_generated.test_generated.ASGIPostBodyTest) ... FAIL
+test_post_body_with_query_string (testcopilot_generated.test_generated.ASGIPostBodyTest) ... FAIL
+
+======================================================================
+FAIL: test_post_body_binary (testcopilot_generated.test_generated.ASGIPostBodyTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "[LOCAL_PATH_OMITTED]", line 325, in __call__
+    return call_result.result()
+  File "[LOCAL_PATH_OMITTED]", line 451, in result
+    return self.__get_result()
+  File "[LOCAL_PATH_OMITTED]", line 403, in __get_result
+    raise self._exception
+  File "[LOCAL_PATH_OMITTED]", line 365, in main_wrap
+    result = await awaitable
+  File "[LOCAL_PATH_OMITTED]", line 49, in test_post_body_binary
+    await self._test_post_body(b"\x00\x01\x02\xff\xfe")
+  File "[LOCAL_PATH_OMITTED]", line 37, in _test_post_body
+    self.assertEqual(response_start["status"], 200)
+AssertionError: 400 != 200
+
+======================================================================
+FAIL: test_post_body_empty (testcopilot_generated.test_generated.ASGIPostBodyTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "[LOCAL_PATH_OMITTED]", line 325, in __call__
+    return call_result.result()
+  File "[LOCAL_PATH_OMITTED]", line 451, in result
+    return self.__get_result()
+  File "[LOCAL_PATH_OMITTED]", line 403, in __get_result
+    raise self._exception
+  File "[LOCAL_PATH_OMITTED]", line 365, in main_wrap
+    result = await awaitable
+  File "[LOCAL_PATH_OMITTED]", line 52, in test_post_body_empty
+    await self._test_post_body(b"")
+  File "[LOCAL_PATH_OMITTED]", line 37, in _test_post_body
+    self.assertEqual(response_start["status"], 200)
+AssertionError: 400 != 200
+
+======================================================================
+FAIL: test_post_body_json (testcopilot_generated.test_generated.ASGIPostBodyTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "[LOCAL_PATH_OMITTED]", line 325, in __call__
+    return call_result.result()
+  File "[LOCAL_PATH_OMITTED]", line 451, in result
+    return self.__get_result()
+  File "[LOCAL_PATH_OMITTED]", line 403, in __get_result
+    raise self._exception
+  File "[LOCAL_PATH_OMITTED]", line 365, in main_wrap
+    result = await awaitable
+  File "[LOCAL_PATH_OMITTED]", line 58, in test_post_body_json
+    await self._test_post_body(b'{"key": "value"}')
+  File "[LOCAL_PATH_OMITTED]", line 37, in _test_post_body
+    self.assertEqual(response_start["status"], 200)
+AssertionError: 400 != 200
+
+======================================================================
+FAIL: test_post_body_large (testcopilot_generated.test_generated.ASGIPostBodyTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "[LOCAL_PATH_OMITTED]", line 325, in __call__
+    return call_result.result()
+  File "[LOCAL_PATH_OMITTED]", line 451, in result
+    return self.__get_result()
+  File "[LOCAL_PATH_OMITTED]", line 403, in __get_result
+    raise self._exception
+  File "[LOCAL_PATH_OMITTED]", line 365, in main_wrap
+    result = await awaitable
+  File "[LOCAL_PATH_OMITTED]", line 46, in test_post_body_large
+    await self._test_post_body(b"x" * 10000)
+  File "[LOCAL_PATH_OMITTED]", line 37, in _test_post_body
+    self.assertEqual(response_start["status"], 200)
+AssertionError: 400 != 200
+
+======================================================================
+FAIL: test_post_body_simple (testcopilot_generated.test_generated.ASGIPostBodyTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "[LOCAL_PATH_OMITTED]", line 325, in __call__
+    return call_result.result()
+  File "[LOCAL_PATH_OMITTED]", line 451, in result
+    return self.__get_result()
+  File "[LOCAL_PATH_OMITTED]", line 403, in __get_result
+    raise self._exception
+  File "[LOCAL_PATH_OMITTED]", line 365, in main_wrap
+    result = await awaitable
+  File "[LOCAL_PATH_OMITTED]", line 43, in test_post_body_simple
+    await self._test_post_body(b"Echo!")
+  File "[LOCAL_PATH_OMITTED]", line 37, in _test_post_body
+    self.assertEqual(response_start["status"], 200)
+AssertionError: 400 != 200
+
+======================================================================
+FAIL: test_post_body_unicode (testcopilot_generated.test_generated.ASGIPostBodyTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "[LOCAL_PATH_OMITTED]", line 325, in __call__
+    return call_result.result()
+  File "[LOCAL_PATH_OMITTED]", line 451, in result
+    return self.__get_result()
+  File "[LOCAL_PATH_OMITTED]", line 403, in __get_result
+    raise self._exception
+  File "[LOCAL_PATH_OMITTED]", line 365, in main_wrap
+    result = await awaitable
+  File "[LOCAL_PATH_OMITTED]", line 55, in test_post_body_unicode
+    await self._test_post_body("Hello 世界".encode("utf-8"))
+  File "[LOCAL_PATH_OMITTED]", line 37, in _test_post_body
+    self.assertEqual(response_start["status"], 200)
+AssertionError: 400 != 200
+
+======================================================================
+FAIL: test_post_body_with_query_string (testcopilot_generated.test_generated.ASGIPostBodyTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "[LOCAL_PATH_OMITTED]", line 325, in __call__
+    return call_result.result()
+  File "[LOCAL_PATH_OMITTED]", line 451, in result
+    return self.__get_result()
+  File "[LOCAL_PATH_OMITTED]", line 403, in __get_result
+    raise self._exception
+  File "[LOCAL_PATH_OMITTED]", line 365, in main_wrap
+    result = await awaitable
+  File "[LOCAL_PATH_OMITTED]", line 76, in test_post_body_with_query_string
+    self.assertEqual(response_start["status"], 200)
+AssertionError: 400 != 200
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.150s
+
+FAILED (failures=7)
