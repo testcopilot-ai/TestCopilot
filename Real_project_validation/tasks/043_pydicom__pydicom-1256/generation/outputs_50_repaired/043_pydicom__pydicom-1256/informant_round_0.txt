@@ -1,0 +1,9 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The test file contains a production-code patch (the sys.path.insert and import statements are part of the test setup, but the test itself includes a patch that modifies the behavior of the module under test, which is not allowed. Additionally, the test expects ImportError and NameError, which are not handled by the buggy code, but the test does not align with the requirement that the function should return None instead of crashing.",
+  "violations": [
+    "The test must not contain a production-code patch.",
+    "The test must align with the issue / functional requirement.",
+    "The test must be consistent with Django regression-test methodology."
+  ]
+}

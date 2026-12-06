@@ -1,0 +1,2525 @@
+### File: build_tools/sphinx/github_link.py
+from operator import attrgetter
+import inspect
+import subprocess
+import os
+import sys
+from functools import partial
+
+REVISION_CMD = "git rev-parse --short HEAD"
+
+
+def _get_git_revision():
+    try:
+        revision = subprocess.check_output(REVISION_CMD.split()).strip()
+    except (subprocess.CalledProcessError, OSError):
+        print("Failed to execute git to get revision")
+        return None
+    return revision.decode("utf-8")
+
+
+def _linkcode_resolve(domain, info, package, url_fmt, revision):
+    """Determine a link to online source for a class/method/function
+
+    This is called by sphinx.ext.linkcode
+
+    An example with a long-untouched module that everyone has
+    >>> _linkcode_resolve('py', {'module': 'tty',
+    ...                          'fullname': 'setraw'},
+    ...                   package='tty',
+    ...                   url_fmt='http://hg.python.org/cpython/file/'
+    ...                           '{revision}/Lib/{package}/{path}#L{lineno}',
+    ...                   revision='xxxx')
+    'http://hg.python.org/cpython/file/xxxx/Lib/tty/tty.py#L18'
+    """
+
+    if revision is None:
+        return
+    if domain not in ("py", "pyx"):
+        return
+    if not info.get("module") or not info.get("fullname"):
+        return
+
+    class_name = info["fullname"].split(".")[0]
+    if not isinstance(class_name, str):
+        # Python 2 only
+        class_name = class_name.encode("utf-8")
+    module = __import__(info["module"], fromlist=[class_name])
+
+    try:
+        obj = attrgetter(info["fullname"])(module)
+    except AttributeError:
+        # For some reason DataElement.is_undefined_length causes an exception
+        pass
+
+    try:
+        fn = inspect.getsourcefile(obj)
+    except Exception:
+        fn = None
+    if not fn:
+        try:
+            fn = inspect.getsourcefile(sys.modules[obj.__module__])
+        except Exception:
+            fn = None
+    if not fn:
+        return
+
+    fn = os.path.relpath(fn, start=os.path.dirname(__import__(package).__file__))
+    try:
+        lineno = inspect.getsourcelines(obj)[1]
+    except Exception:
+        lineno = ""
+    return url_fmt.format(revision=revision, package=package, path=fn, lineno=lineno)
+
+
+def make_linkcode_resolve(package, url_fmt):
+    """Returns a linkcode_resolve function for the given URL format
+
+    revision is a git commit reference (hash or name)
+
+    package is the name of the root module of the package
+
+    url_fmt is along the lines of ('https://github.com/USER/PROJECT/'
+                                   'blob/{revision}/{package}/'
+                                   '{path}#L{lineno}')
+    """
+    revision = _get_git_revision()
+    return partial(
+        _linkcode_resolve, revision=revision, package=package, url_fmt=url_fmt
+    )
+
+
+
+### File: benchmarks/__init__.py
+
+
+
+### File: benchmarks/bench_encaps.py
+# Copyright 2008-2018 pydicom authors. See LICENSE file for details.
+"""Benchmarks for the encaps module."""
+
+from pydicom import dcmread
+from pydicom.data import get_testdata_file
+from pydicom.encaps import (
+    fragment_frame,
+    itemise_frame,
+    encapsulate,
+    decode_data_sequence,
+)
+
+
+JP2K_10FRAME = get_testdata_file("emri_small_jpeg_2k_lossless.dcm")
+
+
+class TimeFragmentFrame:
+    """Time tests for the encaps.fragment_frame function."""
+
+    def setup(self):
+        """Setup the test"""
+        ds = dcmread(JP2K_10FRAME)
+        self.test_data = decode_data_sequence(ds.PixelData)
+        assert len(self.test_data) == 10
+        self.no_runs = 1000
+
+    def time_fragment_single(self):
+        """Time fragmenting each frame into 1 fragment."""
+        for ii in range(self.no_runs):
+            for fragment in fragment_frame(self.test_data[0], 1):
+                pass
+
+    def time_fragment_ten(self):
+        """Time fragmenting each frame into 10 fragments."""
+        for ii in range(self.no_runs):
+            for fragment in fragment_frame(self.test_data[0], 10):
+                pass
+
+
+class TimeItemiseFrame:
+    """Time tests for the encaps.itemise_frame function."""
+
+    def setup(self):
+        """Setup the test"""
+        ds = dcmread(JP2K_10FRAME)
+        self.test_data = decode_data_sequence(ds.PixelData)
+        assert len(self.test_data) == 10
+        self.no_runs = 1000
+
+    def time_itemise_single(self):
+        """Time itemising a frame into 1 fragment."""
+        for ii in range(self.no_runs):
+            for item in itemise_frame(self.test_data[0], 1):
+                pass
+
+    def time_itemise_ten(self):
+        """Time itemising a frame into 10 fragments."""
+        for ii in range(self.no_runs):
+            for item in itemise_frame(self.test_data[0], 10):
+                pass
+
+
+class TimeEncapsulate:
+    """Time tests for the encaps.encapsulate function."""
+
+    def setup(self):
+        """Setup the test"""
+        ds = dcmread(JP2K_10FRAME)
+        self.test_data = decode_data_sequence(ds.PixelData)
+        assert len(self.test_data) == 10
+        self.no_runs = 1000
+
+    def time_encapsulate_single_bot(self):
+        """Time encapsulating frames with 1 fragment per frame."""
+        for ii in range(self.no_runs):
+            encapsulate(self.test_data, 1, has_bot=True)
+
+    def time_encapsulate_ten_bot(self):
+        """Time encapsulating frames with 10 fragments per frame."""
+        for ii in range(self.no_runs):
+            encapsulate(self.test_data, 10, has_bot=True)
+
+    def time_encapsulate_single_nobot(self):
+        """Time encapsulating frames with 1 fragment per frame."""
+        for ii in range(self.no_runs):
+            encapsulate(self.test_data, 1, has_bot=False)
+
+    def time_encapsulate_ten_nobot(self):
+        """Time encapsulating frames with 10 fragments per frame."""
+        for ii in range(self.no_runs):
+            encapsulate(self.test_data, 10, has_bot=False)
+
+
+
+### File: benchmarks/bench_handler_numpy.py
+# Copyright 2008-2018 pydicom authors. See LICENSE file for details.
+"""Benchmarks for the numpy_handler module.
+
+Requires asv and numpy.
+"""
+
+from platform import python_implementation
+from tempfile import TemporaryFile
+
+import numpy as np
+
+from pydicom import dcmread
+from pydicom.data import get_testdata_file
+from pydicom.dataset import Dataset, FileMetaDataset
+from pydicom.pixel_data_handlers.numpy_handler import (
+    get_pixeldata,
+    unpack_bits,
+    pack_bits,
+)
+from pydicom.uid import ExplicitVRLittleEndian, generate_uid
+
+# 1/1, 1 sample/pixel, 1 frame
+EXPL_1_1_1F = get_testdata_file("liver_1frame.dcm")
+# 1/1, 1 sample/pixel, 3 frame
+EXPL_1_1_3F = get_testdata_file("liver.dcm")
+# 8/8, 1 sample/pixel, 1 frame
+EXPL_8_1_1F = get_testdata_file("OBXXXX1A.dcm")
+# 8/8, 1 sample/pixel, 2 frame
+EXPL_8_1_2F = get_testdata_file("OBXXXX1A_2frame.dcm")
+# 8/8, 3 sample/pixel, 1 frame
+EXPL_8_3_1F = get_testdata_file("SC_rgb.dcm")
+# 8/8, 3 sample/pixel, 1 frame, YBR_FULL_422
+EXPL_8_3_1F_YBR422 = get_testdata_file("SC_ybr_full_422_uncompressed.dcm")
+# 8/8, 3 sample/pixel, 2 frame
+EXPL_8_3_2F = get_testdata_file("SC_rgb_2frame.dcm")
+# 16/16, 1 sample/pixel, 1 frame
+EXPL_16_1_1F = get_testdata_file("MR_small.dcm")
+# 16/12, 1 sample/pixel, 10 frame
+EXPL_16_1_10F = get_testdata_file("emri_small.dcm")
+# 16/16, 3 sample/pixel, 1 frame
+EXPL_16_3_1F = get_testdata_file("SC_rgb_16bit.dcm")
+# 16/16, 3 sample/pixel, 2 frame
+EXPL_16_3_2F = get_testdata_file("SC_rgb_16bit_2frame.dcm")
+# 32/32, 1 sample/pixel, 1 frame
+IMPL_32_1_1F = get_testdata_file("rtdose_1frame.dcm")
+# 32/32, 1 sample/pixel, 15 frame
+IMPL_32_1_15F = get_testdata_file("rtdose.dcm")
+# 32/32, 3 sample/pixel, 1 frame
+EXPL_32_3_1F = get_testdata_file("SC_rgb_32bit.dcm")
+# 32/32, 3 sample/pixel, 2 frame
+EXPL_32_3_2F = get_testdata_file("SC_rgb_32bit_2frame.dcm")
+
+
+def _create_temporary_dataset(shape=(100, 1024, 1024, 3), bit_depth=16):
+    """Function to create a temporary dataset for use in testing.
+
+    Parameters
+    ----------
+    shape : 4-tuple
+        The (frames, rows, columns, channels) of the test dataset.
+    bit_depth : int
+        The BitsAllocated value to use for the dataset, one of 8, 16, 32, 64.
+
+    Returns
+    -------
+    tempfile.TemporaryFile
+        A created DICOM File Format conformant dataset.
+    """
+    ds = Dataset()
+    ds.is_little_endian = True
+    ds.is_implicit_VR = False
+    ds.file_meta = FileMetaDataset()
+    ds.file_meta.TransferSyntaxUID = ExplicitVRLittleEndian
+    ds.SOPClassUID = "1.2.3.4"
+    ds.SOPInstanceUID = generate_uid()
+    ds.BitsAllocated = bit_depth
+    ds.PixelRepresentation = 0
+    ds.PlanarConfiguration = 0
+    ds.Rows = shape[1]
+    ds.Columns = shape[2]
+    ds.NumberOfFrames = shape[0]
+    ds.SamplesPerPixel = shape[3]
+    if shape[3] == 1:
+        ds.PhotometricInterpretation = "MONOCHROME2"
+    elif shape[3] == 3:
+        ds.PhotometricInterpretation = "RGB"
+
+    arr = np.zeros(shape, dtype=f"uint{bit_depth}")
+    ds.PixelData = arr.tobytes()
+
+    if len(ds.PixelData) % 2:
+        ds.PixelData += b"\x00"
+
+    tfile = TemporaryFile(mode="w+b")
+    ds.save_as(tfile, write_like_original=False)
+    tfile.seek(0)
+
+    return tfile
+
+
+class TimeGetPixelData_LargeDataset:
+    """Time tests for numpy_handler.get_pixeldata with large datasets."""
+
+    def setup(self):
+        """Setup the tests."""
+        self.no_runs = 100
+
+        self.ds_16_3_100 = dcmread(_create_temporary_dataset())
+
+    def time_large_dataset(self):
+        """Time reading pixel data from a large dataset."""
+        for ii in range(self.no_runs):
+            get_pixeldata(self.ds_16_3_100)
+
+
+class TimeGetPixelData:
+    """Time tests for numpy_handler.get_pixeldata."""
+
+    def setup(self):
+        """Setup the tests."""
+        self.no_runs = 100
+
+        self.ds_1_1_1 = dcmread(EXPL_1_1_1F)
+        self.ds_1_1_3 = dcmread(EXPL_1_1_3F)
+        self.ds_8_1_1 = dcmread(EXPL_8_1_1F)
+        self.ds_8_1_2 = dcmread(EXPL_8_1_2F)
+        self.ds_8_3_1 = dcmread(EXPL_8_3_1F)
+        self.ds_8_3_2 = dcmread(EXPL_8_3_2F)
+        self.ds_16_1_1 = dcmread(EXPL_16_1_1F)
+        self.ds_16_1_10 = dcmread(EXPL_16_1_10F)
+        self.ds_16_3_1 = dcmread(EXPL_16_3_1F)
+        self.ds_16_3_2 = dcmread(EXPL_16_3_2F)
+        self.ds_32_1_1 = dcmread(IMPL_32_1_1F)
+        self.ds_32_1_15 = dcmread(IMPL_32_1_15F)
+        self.ds_32_3_1 = dcmread(EXPL_32_3_1F)
+        self.ds_32_3_2 = dcmread(EXPL_32_3_2F)
+        self.ds_ybr_422 = dcmread(EXPL_8_3_1F_YBR422)
+
+    def time_1bit_1sample_1frame(self):
+        """Time retrieval of 1-bit, 1 sample/pixel, 1 frame."""
+        no_runs = self.no_runs
+        if "PyPy" in python_implementation():
+            no_runs = 1
+
+        for ii in range(no_runs):
+            get_pixeldata(self.ds_1_1_1)
+
+    def time_1bit_1sample_3frame(self):
+        """Time retrieval of 1-bit, 1 sample/pixel, 3 frame."""
+        no_runs = self.no_runs
+        if "PyPy" in python_implementation():
+            no_runs = 1
+
+        for ii in range(no_runs):
+            get_pixeldata(self.ds_1_1_3)
+
+    def time_8bit_1sample_1frame(self):
+        """Time retrieval of 8-bit, 1 sample/pixel, 1 frame."""
+        for ii in range(self.no_runs):
+            get_pixeldata(self.ds_8_1_1)
+
+    def time_8bit_1sample_2frame(self):
+        """Time retrieval of 8-bit, 1 sample/pixel, 2 frame."""
+        for ii in range(self.no_runs):
+            get_pixeldata(self.ds_8_1_2)
+
+    def time_8bit_3sample_1frame(self):
+        """Time retrieval of 8-bit, 3 sample/pixel, 1 frame."""
+        for ii in range(self.no_runs):
+            get_pixeldata(self.ds_8_3_1)
+
+    def time_8bit_3sample_2frame(self):
+        """Time retrieval of 8-bit, 3 sample/pixel, 2 frame."""
+        for ii in range(self.no_runs):
+            get_pixeldata(self.ds_8_3_2)
+
+    def time_16bit_1sample_1frame(self):
+        """Time retrieval of 16-bit, 1 sample/pixel, 1 frame."""
+        for ii in range(self.no_runs):
+            get_pixeldata(self.ds_16_1_1)
+
+    def time_16bit_1sample_10frame(self):
+        """Time retrieval of 16-bit, 1 sample/pixel, 10 frame."""
+        for ii in range(self.no_runs):
+            get_pixeldata(self.ds_16_1_10)
+
+    def time_16bit_3sample_1frame(self):
+        """Time retrieval of 16-bit, 3 sample/pixel, 1 frame."""
+        for ii in range(self.no_runs):
+            get_pixeldata(self.ds_16_3_1)
+
+    def time_16bit_3sample_2frame(self):
+        """Time retrieval of 16-bit, 3 sample/pixel, 2 frame."""
+        for ii in range(self.no_runs):
+            get_pixeldata(self.ds_16_3_2)
+
+    def time_32bit_1sample_1frame(self):
+        """Time retrieval of 32-bit, 1 sample/pixel, 1 frame."""
+        for ii in range(self.no_runs):
+            get_pixeldata(self.ds_32_1_1)
+
+    def time_32bit_1sample_15frame(self):
+        """Time retrieval of 32-bit, 1 sample/pixel, 15 frame."""
+        for ii in range(self.no_runs):
+            get_pixeldata(self.ds_32_1_15)
+
+    def time_32bit_3sample_1frame(self):
+        """Time retrieval of 32-bit, 3 sample/pixel, 1 frame."""
+        for ii in range(self.no_runs):
+            get_pixeldata(self.ds_32_3_1)
+
+    def time_32bit_3sample_2frame(self):
+        """Time retrieval of 32-bit, 3 sample/pixel, 2 frame."""
+        for ii in range(self.no_runs):
+            get_pixeldata(self.ds_32_3_2)
+
+    def time_ybr_422(self):
+        """Time retrieval of YBR_FULL_422 data."""
+        for ii in range(self.no_runs):
+            get_pixeldata(self.ds_ybr_422)
+
+
+class TimePackUnpack:
+    def setup(self):
+        """Setup the tests."""
+        self.no_runs = 100
+        self.ds_1_1_1 = dcmread(EXPL_1_1_1F)
+        self.unpacked = unpack_bits(self.ds_1_1_1.PixelData)
+
+    def time_unpack(self):
+        """Time unpacking"""
+        for ii in range(self.no_runs):
+            unpack_bits(self.ds_1_1_1.PixelData)
+
+    def time_pack(self):
+        """Time packing."""
+        for ii in range(self.no_runs):
+            pack_bits(self.unpacked)
+
+
+
+### File: benchmarks/bench_rle_encode.py
+# Copyright 2008-2018 pydicom authors. See LICENSE file for details.
+"""Encoding benchmarks for the rle_handler module."""
+
+from pydicom import dcmread
+from pydicom.data import get_testdata_file
+from pydicom.pixel_data_handlers.rle_handler import rle_encode_frame
+from pydicom.uid import RLELossless
+
+
+# 8/8-bit, 1 sample/pixel, 1 frame
+EXPL_8_1_1F = get_testdata_file("OBXXXX1A.dcm")
+# 8/8-bit, 3 sample/pixel, 1 frame
+EXPL_8_3_1F = get_testdata_file("SC_rgb.dcm")
+# 16/16-bit, 1 sample/pixel, 1 frame
+EXPL_16_1_1F = get_testdata_file("MR_small.dcm")
+# 16/16-bit, 3 sample/pixel, 1 frame
+EXPL_16_3_1F = get_testdata_file("SC_rgb_16bit.dcm")
+# 32/32-bit, 1 sample/pixel, 1 frame
+EXPL_32_1_1F = get_testdata_file("rtdose_1frame.dcm")
+# 32/32-bit, 3 sample/pixel, 1 frame
+EXPL_32_3_1F = get_testdata_file("SC_rgb_32bit.dcm")
+
+
+class TimeRLEEncodeFrame:
+    """Time tests for rle_handler.rle_encode_frame."""
+
+    def setup(self):
+        ds = dcmread(EXPL_8_1_1F)
+        self.arr8_1 = ds.pixel_array
+        ds = dcmread(EXPL_8_3_1F)
+        self.arr8_3 = ds.pixel_array
+        ds = dcmread(EXPL_16_1_1F)
+        self.arr16_1 = ds.pixel_array
+        ds = dcmread(EXPL_16_3_1F)
+        self.arr16_3 = ds.pixel_array
+        ds = dcmread(EXPL_32_1_1F)
+        self.arr32_1 = ds.pixel_array
+        ds = dcmread(EXPL_32_3_1F)
+        self.arr32_3 = ds.pixel_array
+
+        self.no_runs = 100
+
+    def time_08_1(self):
+        """Time encoding 8 bit 1 sample/pixel."""
+        for ii in range(self.no_runs):
+            rle_encode_frame(self.arr8_1)
+
+    def time_08_3(self):
+        """Time encoding 8 bit 3 sample/pixel."""
+        for ii in range(self.no_runs):
+            rle_encode_frame(self.arr8_3)
+
+    def time_16_1(self):
+        """Time encoding 16 bit 1 sample/pixel."""
+        for ii in range(self.no_runs):
+            rle_encode_frame(self.arr16_1)
+
+    def time_16_3(self):
+        """Time encoding 16 bit 3 sample/pixel."""
+        for ii in range(self.no_runs):
+            rle_encode_frame(self.arr16_3)
+
+    def time_32_1(self):
+        """Time encoding 32 bit 1 sample/pixel."""
+        for ii in range(self.no_runs):
+            rle_encode_frame(self.arr32_1)
+
+    def time_32_3(self):
+        """Time encoding 32 bit 3 sample/pixel."""
+        for ii in range(self.no_runs):
+            rle_encode_frame(self.arr32_3)
+
+
+# Requires numpy, pylibjpeg, pylibjpeg-rle and python-gdcm
+class TimeDatasetCompress:
+    """Test Dataset.compress()."""
+
+    def setup(self):
+        # More real-world like dataset
+        self.ds = dcmread(EXPL_8_1_1F)
+        self.arr8_1 = self.ds.pixel_array
+
+        self.no_runs = 1000
+
+    def time_pydicom(self):
+        """Time the native RLE encoder."""
+        for _ in range(self.no_runs):
+            self.ds.compress(RLELossless, self.arr8_1, encoding_plugin="pydicom")
+
+    def time_pylibjpeg(self):
+        """Time the pylibjpeg-rle Rust RLE encoder."""
+        for _ in range(self.no_runs):
+            self.ds.compress(RLELossless, self.arr8_1, encoding_plugin="pylibjpeg")
+
+    def time_gdcm(self):
+        """Time the GDCM C++ RLE encoder."""
+        for _ in range(self.no_runs):
+            self.ds.compress(RLELossless, self.arr8_1, encoding_plugin="gdcm")
+
+
+
+### File: benchmarks/bench_pixel_util.py
+# Copyright 2008-2021 pydicom authors. See LICENSE file for details.
+"""Benchmarks for the pixel data utilities."""
+
+import numpy as np
+
+from pydicom import dcmread
+from pydicom.data import get_testdata_file
+from pydicom.pixel_data_handlers.util import convert_color_space
+
+
+# 32/32, 3 sample/pixel, 2 frame
+EXPL_32_3_2F = get_testdata_file("SC_rgb_32bit_2frame.dcm")
+
+
+class TimeConvertColorSpace:
+    """Benchmarks for utils.convert_color_space()."""
+
+    def setup(self):
+        """Setup the benchmark."""
+        self.no_runs = 1000
+
+        ds = dcmread(get_testdata_file("SC_rgb_gdcm2k_uncompressed.dcm"))
+        self.rgb = ds.pixel_array
+        ds = dcmread(get_testdata_file("SC_ybr_full_uncompressed.dcm"))
+        self.ybr_full = ds.pixel_array
+
+        self.arr_large = np.ones((10, 1024, 1024, 3), dtype=np.uint8)
+        self.arr_32_3_2f = dcmread(EXPL_32_3_2F).pixel_array
+
+    def time_rgb_ybr(self):
+        """Time converting from RGB to YBR color space."""
+        for ii in range(self.no_runs):
+            convert_color_space(self.rgb, "RGB", "YBR_FULL")
+
+    def time_ybr_rgb(self):
+        """Time converting from YBR to RGB color space."""
+        for ii in range(self.no_runs):
+            convert_color_space(self.ybr_full, "YBR_FULL", "RGB")
+
+    def time_ybr_rgb_32_3_2f(self):
+        """Time converting YBR to RGB."""
+        for ii in range(self.no_runs):
+            convert_color_space(self.arr_32_3_2f, "YBR_FULL", "RGB")
+
+    def time_rgb_ybr_32_3_2f(self):
+        """Time converting RGB to YBR."""
+        for ii in range(self.no_runs):
+            convert_color_space(self.arr_32_3_2f, "RGB", "YBR_FULL")
+
+    def time_ybr_rgb_large(self):
+        """Time converting YBR to RGB."""
+        for ii in range(1):
+            convert_color_space(self.arr_large, "YBR_FULL", "RGB", per_frame=True)
+
+    def time_rgb_ybr_large(self):
+        """Time converting RGB to YBR."""
+        for ii in range(1):
+            convert_color_space(self.arr_large, "RGB", "YBR_FULL", per_frame=True)
+
+
+
+### File: benchmarks/bench_nested_seq.py
+from pydicom.dataset import Dataset
+from pydicom.sequence import Sequence
+from pydicom.tag import Tag
+
+
+def create_nested_test_seq(num_items: int = 6280) -> Dataset:
+    """Create a simplified version of sequence from issue #1728"""
+    # original had 6280 items, but that is probably larger than needed
+    from copy import deepcopy
+
+    ds = Dataset()
+
+    # Per-frame Functional Groups Sequence
+    func_gps_seq = Sequence()
+    ds.PerFrameFunctionalGroupsSequence = func_gps_seq
+
+    # Per-frame Functional Groups Sequence: Per-frame Functional Groups 1
+    func_gps1 = Dataset()
+
+    # Plane Position Sequence
+    plane_pos_seq = Sequence()
+    func_gps1.PlanePositionSequence = plane_pos_seq
+    func_gps_seq.append(func_gps1)
+
+    # Plane Position Sequence: Plane Position 1
+    plane_pos1 = Dataset()
+    plane_pos1.XOffsetInSlideCoordinateSystem = "0.0"
+    plane_pos1.YOffsetInSlideCoordinateSystem = "0.0"
+    plane_pos1.ZOffsetInSlideCoordinateSystem = "0.0"
+    plane_pos1.ColumnPositionInTotalImagePixelMatrix = 1
+    plane_pos1.RowPositionInTotalImagePixelMatrix = 1
+    plane_pos_seq.append(plane_pos1)
+
+    for i in range(num_items - 1):
+        func_gp = Dataset()
+        plane_pos = deepcopy(plane_pos1)
+        # Ensure different numbers to avoid memory caching of some kind
+        plane_pos.ColumnPositionInTotalImagePixelMatrix = i
+        plane_pos.RowPositionInTotalImagePixelMatrix = i
+        func_gp.PlanePositionSequence = Sequence([plane_pos])
+        func_gps_seq.append(func_gp)
+
+    return ds
+
+
+class TimeNestedSeqAccess:
+    """Time tests for large nested sequences."""
+
+    len_top_sequence = 2000
+    dataset = create_nested_test_seq(len_top_sequence)
+
+    def setup(self):
+        pass
+
+    def time_iterate_nested_elems(self):
+        for func_gp in self.dataset.PerFrameFunctionalGroupsSequence:
+            pps_item = func_gp.PlanePositionSequence[0]
+            (
+                pps_item.RowPositionInTotalImagePixelMatrix,
+                pps_item.ColumnPositionInTotalImagePixelMatrix,
+            )
+
+    def time_index_to_nested_items(self):
+        for i in range(len(self.dataset.PerFrameFunctionalGroupsSequence)):
+            func_gp = self.dataset.PerFrameFunctionalGroupsSequence[i]
+            pps_item = func_gp.PlanePositionSequence[0]
+            (
+                pps_item.RowPositionInTotalImagePixelMatrix,
+                pps_item.ColumnPositionInTotalImagePixelMatrix,
+            )
+
+    def time_iterate_preload_tags(self):
+        row_pos_tag = Tag("RowPositionInTotalImagePixelMatrix")
+        col_pos_tag = Tag("ColumnPositionInTotalImagePixelMatrix")
+        plane_pos_seq_tag = Tag("PlanePositionSequence")
+        for func_gp in self.dataset.PerFrameFunctionalGroupsSequence:
+            pps_item = func_gp[plane_pos_seq_tag][0]
+            (
+                pps_item[row_pos_tag].value,
+                pps_item[col_pos_tag].value,
+            )
+
+    def track_len_top_sequence(self):
+        return self.len_top_sequence
+
+
+
+### File: benchmarks/bench_rle_decode.py
+# Copyright 2008-2018 pydicom authors. See LICENSE file for details.
+"""Decoding benchmarks for the rle_handler module."""
+
+from pydicom import dcmread
+from pydicom.data import get_testdata_file
+from pydicom.encaps import decode_data_sequence
+from pydicom.pixel_data_handlers.rle_handler import (
+    get_pixeldata,
+    _rle_decode_frame,
+)
+
+
+# 8/8-bit, 1 sample/pixel, 1 frame
+OB_RLE_1F = get_testdata_file("OBXXXX1A_rle.dcm")
+# 8/8-bit, 1 sample/pixel, 2 frame
+OB_RLE_2F = get_testdata_file("OBXXXX1A_rle_2frame.dcm")
+# 8/8-bit, 3 sample/pixel, 1 frame
+SC_RLE_1F = get_testdata_file("SC_rgb_rle.dcm")
+# 8/8-bit, 3 sample/pixel, 2 frame
+SC_RLE_2F = get_testdata_file("SC_rgb_rle_2frame.dcm")
+# 16/16-bit, 1 sample/pixel, 1 frame
+MR_RLE_1F = get_testdata_file("MR_small_RLE.dcm")
+# 16/16-bit, 3 sample/pixel, 1 frame
+SC_RLE_16_1F = get_testdata_file("SC_rgb_rle_16bit.dcm")
+# 16/16-bit, 3 sample/pixel, 2 frame
+SC_RLE_16_2F = get_testdata_file("SC_rgb_rle_16bit_2frame.dcm")
+# 16/12-bit, 1 sample/pixel, 10 frame
+EMRI_RLE_10F = get_testdata_file("emri_small_RLE.dcm")
+# 32/32-bit, 1 sample/pixel, 1 frame
+RTDOSE_RLE_1F = get_testdata_file("rtdose_rle_1frame.dcm")
+# 32/32-bit, 3 sample/pixel, 1 frame
+SC_RLE_32_1F = get_testdata_file("SC_rgb_rle_32bit.dcm")
+# 32/32-bit, 3 sample/pixel, 2 frame
+SC_RLE_32_2F = get_testdata_file("SC_rgb_rle_32bit_2frame.dcm")
+# 32/32-bit, 1 sample/pixel, 15 frame
+RTDOSE_RLE_15F = get_testdata_file("rtdose_rle.dcm")
+
+
+class TimeRLEDecodeFrame:
+    """Time tests for rle_handler._rle_decode_frame."""
+
+    def setup(self):
+        # MONOCHROME2, 64x64, 1 sample/pixel, 16 bits allocated, 12 bits stored
+        self.ds = dcmread(EMRI_RLE_10F)
+        self.frames = decode_data_sequence(self.ds.PixelData)
+        assert len(self.frames) == 10
+
+        self.no_runs = 100
+
+    def time_decode_16bit_1sample_1frame(self):
+        """Time decoding the pixel data from a single RLE frame."""
+        for ii in range(self.no_runs):
+            _rle_decode_frame(
+                self.frames[0],
+                self.ds.Rows,
+                self.ds.Columns,
+                self.ds.SamplesPerPixel,
+                self.ds.BitsAllocated,
+            )
+
+    def time_decode_16bit_1sample_10frame(self):
+        """Time decoding the pixel data from 10 RLE frames."""
+        for ii in range(self.no_runs):
+            for frame in self.frames:
+                _rle_decode_frame(
+                    frame,
+                    self.ds.Rows,
+                    self.ds.Columns,
+                    self.ds.SamplesPerPixel,
+                    self.ds.BitsAllocated,
+                )
+
+
+class TimeGetPixelData:
+    """Time tests for rle_handler.get_pixeldata."""
+
+    def setup(self):
+        """Setup the test"""
+        self.ds_8_1_1 = dcmread(OB_RLE_1F)
+        self.ds_8_3_1 = dcmread(SC_RLE_1F)
+        self.ds_16_1_1 = dcmread(MR_RLE_1F)
+        self.ds_16_3_1 = dcmread(SC_RLE_16_1F)
+        self.ds_32_1_1 = dcmread(RTDOSE_RLE_1F)
+        self.ds_32_3_1 = dcmread(SC_RLE_32_1F)
+
+        self.no_runs = 100
+
+    def time_08bit_1sample(self):
+        """Time retrieval of 8-bit, 1 sample/pixel RLE data."""
+        for ii in range(self.no_runs):
+            get_pixeldata(self.ds_8_1_1)
+
+    def time_08bit_3sample(self):
+        """Time retrieval of 8-bit, 3 sample/pixel RLE data."""
+        for ii in range(self.no_runs):
+            get_pixeldata(self.ds_8_3_1)
+
+    def time_16bit_1sample(self):
+        """Time retrieval of 16-bit, 1 sample/pixel RLE data."""
+        for ii in range(self.no_runs):
+            get_pixeldata(self.ds_16_1_1)
+
+    def time_16bit_3sample(self):
+        """Time retrieval of 16-bit, 3 sample/pixel RLE data."""
+        for ii in range(self.no_runs):
+            get_pixeldata(self.ds_16_3_1)
+
+    def time_32bit_1sample(self):
+        """Time retrieval of 32-bit, 1 sample/pixel RLE data."""
+        for ii in range(self.no_runs):
+            get_pixeldata(self.ds_32_1_1)
+
+    def time_32bit_3sample(self):
+        """Time retrieval of 32-bit, 3 sample/pixel RLE data."""
+        for ii in range(self.no_runs):
+            get_pixeldata(self.ds_32_3_1)
+
+
+
+### File: doc/conf.py
+#
+# pydicom documentation build configuration file
+#
+# This file is execfile()d with the current
+#  directory set to its containing dir.
+#
+# Note that not all possible configuration
+# values are present in this
+# autogenerated file.
+#
+# All configuration values have a default;
+# values that are commented out
+# serve to show the default.
+
+from datetime import datetime
+import os
+from pathlib import Path
+import sys
+
+import pydata_sphinx_theme
+
+import pydicom
+
+# If extensions (or modules to document with autodoc) are in another directory,
+# add these directories to sys.path here. If the directory is relative to the
+# documentation root, use os.path.abspath to make it absolute, like shown here.
+# sys.path.insert(0, os.path.abspath('.'))
+
+# -- General configuration ---------------------------------------------------
+
+# Try to override the matplotlib configuration as early as possible
+try:
+    import gen_rst  # noqa: F401
+except ImportError:
+    pass
+# -- General configuration ------------------------------------------------
+
+
+# If extensions (or modules to document with autodoc) are in another
+# directory, add these directories to sys.path here. If the directory
+# is relative to the documentation root, use os.path.abspath to make it
+# absolute, like shown here.
+sys.path.insert(0, os.path.abspath("../build_tools/sphinx"))
+BASE_DIR = Path(__file__).resolve().parent.parent
+sys.path.append(os.fspath(BASE_DIR))
+
+
+from github_link import make_linkcode_resolve
+
+
+# If your documentation needs a minimal Sphinx version, state it here.
+# needs_sphinx = '1.0'
+
+# If extensions (or modules to document with autodoc) are in another directory,
+# add these directories to sys.path here. If the directory is relative to the
+# documentation root, use os.path.abspath to make it absolute, like shown here.
+# sys.path.append(os.path.abspath('.'))
+
+# -- General configuration ------------------------------------------
+
+# Add any Sphinx extension module names here, as strings.
+# They can be extensions coming with Sphinx
+# (named 'sphinx.ext.*') or your custom ones.
+extensions = [
+    "sphinx.ext.autodoc",
+    "sphinx.ext.doctest",
+    "sphinx.ext.intersphinx",
+    "sphinx.ext.todo",
+    "sphinx.ext.imgmath",
+    "sphinx.ext.ifconfig",
+    "sphinx_gallery.gen_gallery",
+    "sphinx.ext.autosummary",
+    "sphinx.ext.napoleon",  # Numpy style docstrings
+    "sphinx.ext.linkcode",
+    "sphinx.ext.extlinks",
+    "sphinx_design",
+    # Custom
+    "sphinx_copybutton",
+]
+
+autosummary_generate = True
+
+autodoc_default_options = {
+    "members": None,
+    "inherited-members": True,
+}
+
+# copybutton conf
+copybutton_prompt_text = r">>> |\.\.\. "
+copybutton_prompt_is_regexp = True
+
+# Shortcuts for sphinx.ext.extlinks
+extlinks = {
+    # 'alias' : (url_prefix, caption)
+    # Usage :dcm:`link text <part05/sect_6.2.html>`
+    "dcm": ("http://dicom.nema.org/medical/dicom/current/output/chtml/%s", None),
+    "gh": ("https://github.com/pydicom/%s", None),
+    "issue": ("https://github.com/pydicom/pydicom/issues/%s", "#%s"),
+    "pr": ("https://github.com/pydicom/pydicom/pull/%s", "#%s"),
+    "wiki": ("https://en.wikipedia.org/wiki/%s", None),
+}
+
+# intersphinx configuration
+intersphinx_mapping = {
+    "python": (f"https://docs.python.org/{sys.version_info.major}", None),
+    "numpy": ("https://numpy.org/doc/stable", None),
+    "scipy": ("https://docs.scipy.org/doc/scipy", None),
+    "matplotlib": ("https://matplotlib.org/stable", None),
+    "pillow": ("https://pillow.readthedocs.io/en/stable", None),
+}
+
+sphinx_gallery_conf = {
+    "default_thumb_file": "_static/img/pydicom_flat_black_alpha.png",
+    # path to your examples scripts
+    "examples_dirs": "../examples",
+    # path where to save gallery generated examples
+    "gallery_dirs": "auto_examples",
+    "backreferences_dir": os.path.join("generated"),
+    # to make references clickable
+    "doc_module": "pydicom",
+    "reference_url": {"pydicom": None},
+}
+
+napoleon_google_docstring = False
+napoleon_numpy_docstring = True
+
+# Add any paths that contain templates here, relative to this directory.
+templates_path = ["_templates"]
+
+# The suffix of source filenames.
+source_suffix = ".rst"
+
+# The encoding of source files.
+# source_encoding = 'utf-8'
+
+# The main toctree document.
+master_doc = "index"
+
+# General information about the project.
+project = "pydicom"
+year = datetime.now().strftime("%Y")
+copyright = f"2008-{year}, Darcy Mason and pydicom contributors"
+
+# The version info for the project you're documenting, acts as replacement for
+# |version| and |release|, also used in various other places throughout the
+# built documents.
+#
+# The short X.Y version.
+version = pydicom.__version__
+# The full version, including alpha/beta/rc tags.
+release = pydicom.__version__
+
+# The language for content autogenerated by Sphinx. Refer to documentation
+# for a list of supported languages.
+# language = None
+
+# There are two options for replacing |today|: either, you set today to some
+# non-false value, then it is used:
+# today = ''
+# Else, today_fmt is used as the format for a strftime call.
+# today_fmt = '%B %d, %Y'
+
+# List of documents that shouldn't be included in the build.
+# unused_docs = []
+
+# List of directories, relative to source directory, that shouldn't be searched
+# for source files.
+exclude_trees = ["_build"]
+
+# The reST default role (used for this markup: `text`)
+# to use for all documents.
+# default_role = None
+
+# If true, '()' will be appended to :func: etc. cross-reference text.
+# add_function_parentheses = True
+
+# If true, the current module name will be prepended to all description
+# unit titles (such as .. function::).
+# add_module_names = True
+
+# If true, sectionauthor and moduleauthor directives will be shown in the
+# output. They are ignored by default.
+# show_authors = False
+
+# The name of the Pygments (syntax highlighting) style to use.
+pygments_style = "sphinx"
+
+# Custom style
+html_style = "css/pydicom.css"
+
+# A list of ignored prefixes for module index sorting.
+# modindex_common_prefix = []
+
+# -- Options for HTML output -----------------------------------------------
+
+# The theme to use for HTML and HTML Help pages.  Major themes that come with
+# Sphinx are currently 'default' and 'sphinxdoc'.
+html_theme = "pydata_sphinx_theme"
+
+# Theme options are theme-specific and customize the look and feel of a theme
+# further.  For a list of options available for each theme, see the
+# documentation.
+# html_theme_options = {}
+
+# Add any paths that contain custom themes here, relative to this directory.
+# html_theme_path = [sphinx_rtd_theme.get_html_theme_path()]
+
+# Define the version we use for matching in the version switcher.
+# Annoyingly the dropdown menu label requires `version_match` to be an exact match
+#   to the 'version' in switcher.json, while the warning banner requires a wildcard
+#   match to the package version (not `version_match`)
+if "dev" in pydicom.__version__:
+    version_match = "dev"
+    # 'version' attribute in the JSON file should use MAJOR.MINOR.*
+    json_url = "_static/switcher.json"
+else:
+    # Match to MAJOR.MINOR.*
+    version_match = ".".join(pydicom.__version__.split(".")[:2]) + ".*"
+    json_url = "https://pydicom.github.io/pydicom/dev/_static/switcher.json"
+
+html_theme_options = {
+    "logo": {
+        "text": "pydicom",
+        "image_dark": "_static/img/logo.png",
+    },
+    "navbar_align": "content",
+    "navbar_start": ["navbar-logo"],
+    "navbar_center": ["navbar-nav"],
+    "navbar_end": ["version-switcher", "theme-switcher", "navbar-icon-links"],
+    "navbar_persistent": ["search-button"],
+    "header_links_before_dropdown": 6,
+    "icon_links": [
+        {
+            "name": "GitHub",
+            "url": "https://github.com/pydicom/pydicom/",
+            "icon": "fa-brands fa-github",
+        },
+        {
+            "name": "PyPI",
+            "url": "https://pypi.org/project/pydicom/",
+            "icon": "fa-custom fa-pypi",
+        },
+    ],
+    "show_version_warning_banner": True,
+    "switcher": {
+        "json_url": json_url,
+        "version_match": version_match,
+    },
+    "show_nav_level": 1,
+    # "navigation_depth": 2,
+    # "collapse_navigation": True,  # Turn off expandable navigation
+}
+
+html_sidebars = {"**": ["sidebar-nav-bs"]}
+html_js_files = [
+    ("custom-icons.js", {"defer": "defer"}),
+]
+
+# The name for this set of Sphinx documents.  If None, it defaults to
+# "<project> v<release> documentation".
+# html_title = None
+
+# A shorter title for the navigation bar.  Default is the same as html_title.
+# html_short_title = None
+
+# The name of an image file (relative to this directory) to place at the top
+# of the sidebar.
+html_logo = "_static/img/pydicom_flat_black.svg"
+
+# The name of an image file (within the static path) to use as favicon of the
+# docs.  This file should be a Windows icon file (.ico) being 16x16 or 32x32
+# pixels large.
+html_favicon = "_static/img/favicon.ico"
+
+# Add any paths that contain custom static files (such as style sheets) here,
+# relative to this directory. They are copied after the builtin static files,
+# so a file named "default.css" will overwrite the builtin "default.css".
+html_static_path = ["_static"]
+
+# If not '', a 'Last updated on:' timestamp is inserted at every page bottom,
+# using the given strftime format.
+# html_last_updated_fmt = '%b %d, %Y'
+
+# If true, SmartyPants will be used to convert quotes and dashes to
+# typographically correct entities.
+# html_use_smartypants = True
+
+# Custom sidebar templates, maps document names to template names.
+# html_sidebars = {}
+
+# Additional templates that should be rendered to pages, maps page names to
+# template names.
+# html_additional_pages = {}
+
+# If false, no module index is generated.
+# html_use_modindex = True
+
+# If false, no index is generated.
+# html_use_index = True
+
+# If true, the index is split into individual pages for each letter.
+# html_split_index = False
+
+# If true, links to the reST sources are added to the pages.
+html_show_sourcelink = False
+
+# If true, an OpenSearch desc
+
+
+### File: util/generate_cids/generate_concept_dicts.py
+#!/usr/bin/env python
+# Encoding required to deal with 'micro' character
+"""Script for auto-generating DICOM SR context groups from FHIR JSON value set
+resources.
+
+
+"""
+
+import argparse
+from io import BytesIO
+import json
+from keyword import iskeyword
+import ftplib
+import logging
+import os
+from pathlib import Path
+import re
+from pprint import pprint
+import urllib.request as urllib_request
+from xml.etree import ElementTree as ET
+import zipfile
+
+
+LOGGER = logging.getLogger(__name__)
+
+
+PYDICOM_SRC = Path(__file__).parent.parent.parent / "src" / "pydicom"
+SR_DIRECTORY = PYDICOM_SRC / "sr"
+
+FTP_HOST = "medical.nema.org"
+FTP_PATH = "medical/dicom/resources/valuesets/"
+FTP_FHIR_REGEX = re.compile(
+    r".+/DICOM_ValueSets(?P<version>[0-9]{4}[a-z])_release_fhir_json_[0-9]+.zip"
+)
+CID_ID_REGEX = re.compile("^dicom-cid-([0-9]+)-[a-zA-Z]+")
+
+P16_TO1_URL = (
+    "http://dicom.nema.org/medical/dicom/current/output/chtml/part16/chapter_O.html"
+)
+P16_TD1_URL = (
+    "http://dicom.nema.org/medical/dicom/current/output/chtml/part16/chapter_D.html"
+)
+
+
+# Example excerpt fhir JSON for reference
+"""
+    "resourceType":"ValueSet",
+    "id":"dicom-cid-10-InterventionalDrug",
+    ...
+    "name":"InterventionalDrug",
+    ...
+    "compose":{
+        "include":[
+            {
+                "system":"http://dicom.nema.org/resources/ontology/DCM",
+                "concept":[
+                    {
+                        "code":"130290",
+                        "display":"Median"
+                    }
+                ]
+            },
+            {
+                "system":"http://snomed.info/sct",
+                "concept":[
+                    {
+                        "code":"387362001",
+                        "display":"Epinephrine"
+                    },
+                ], ...
+            }, ...
+        ],
+"""
+# The list of scheme designators is not complete.
+# For full list see table 8-1 in part 3.16 chapter 8:
+# http://dicom.nema.org/medical/dicom/current/output/chtml/part16/chapter_8.html#table_8-1
+FHIR_SYSTEM_TO_DICOM_SCHEME_DESIGNATOR = {
+    "http://snomed.info/sct": "SCT",
+    "http://dicom.nema.org/resources/ontology/DCM": "DCM",
+    "http://loinc.org": "LN",
+    "http://www.radlex.org": "RADLEX",
+    "http://sig.biostr.washington.edu/projects/fm/AboutFM.html": "FMA",
+    "http://www.nlm.nih.gov/mesh/meshhome.html": "MSH",
+    "http://ncit.nci.nih.gov": "NCIt",
+    "http://unitsofmeasure.org": "UCUM",
+    "http://hl7.org/fhir/sid/ndc": "NDC",
+    "urn:iso:std:iso:11073:10101": "MDC",
+    "doi:10.1016/S0735-1097(99)00126-6": "BARI",
+    "http://www.nlm.nih.gov/research/umls": "UMLS",
+    "http://pubchem.ncbi.nlm.nih.gov": "PUBCHEM_CID",
+    "http://braininfo.rprc.washington.edu/aboutBrainInfo.aspx#NeuroNames": "NEU",
+    "http://www.itis.gov": "ITIS_TSN",
+    "http://arxiv.org/abs/1612.07003": "IBSI",
+    "http://www.nlm.nih.gov/research/umls/rxnorm": "RXNORM",
+    "http://hl7.org/fhir/sid/icd-10": "I10",
+}
+
+DOC_LINES = [
+    f"# Auto-generated by {os.path.basename(__file__)}.\n",
+    "# -*- coding: utf-8 -*-\n",
+    "\n",
+]
+KEYWORD_FIXES = {
+    # scheme: {code: keyword}
+    "SCT": {
+        "399136008": "LeftPosteriorObliqueEmissiveProjection",  # CIDs [26], [501]
+        "399159002": "LateroMedialObliqueEmissiveProjection",  # CIDs [26], [501]
+        "399089007": "ObliqueAxialEmissiveProjection",  # CIDs [26], [501]
+        "399075002": "RightPosteriorObliqueEmissiveProjection",  # CIDs [26], [501]
+        "399061009": "AxialProjection",  # CIDs [26], [501]
+        "399074003": "LeftAnteriorObliqueEmissiveProjection",  # CIDs [26], [501]
+        "399182000": "ObliqueProjection",  # CIDs [26], [501]
+        "399108003": "RightAnteriorObliqueEmissiveProjection",  # CIDs [26], [501]
+        "399273000": "SagittalObliqueAxisEmissiveProjection",  # CIDs [26], [501]
+        "399300004": "LateralMedialEmissiveProjection",  # CIDs [26], [501]
+        "399012007": "MedialLateralEmissiveProjection",  # CIDs [26], [501]
+        "399268006": "MedioLateralObliqueEmissiveProjection",  # CIDs [26], [501]
+        "399067008": "LateralProjection",  # CIDs [2, ...], [501]
+        "32672002": "StructureOfDescendingThoracicAorta",  # [4, ...], [3827, ...]
+        "118378005": "PacemakerPulseGenerator",  # CIDs [1000, ...], [6040, ...]
+        "468115008": "Armrest",  # CIDs [7151], [7151]
+        "430757002": "PulmonaryVeinGreatVessel",  # CIDs [4, ...], [3827, ...]
+        "71836000": "Nasopharyngeal",  # CIDs [4, ...], [7601, 8134]
+        "118645006": "BoneStructureOfPelvis",  # CIDs [4, ...], [7304, ...]
+        "243898001": "AnatomicalReferencePlane",  # CIDs 1217253001 [4, ...], 243898001 [7304, ...]
+        "3138006": "BoneTissue",  # CIDs [645, ...], [6202, ...]
+        "399220000": "TransverseBodyPosition",
+        "62824007": "Transverse",
+        "768763008": "GadoliniumContainingProduct",  # CIDs [12], [13]
+        "62413002": "RadiusBone",  # CIDs [218, ...], [7304, ...]
+        "91727004": "MuscleTissue",  # CIDs [6202, ...], [7151, ...]
+        "164854000": "ECGNormal",  # CIDs [222, ...], [3230]
+        "55603005": "AdiposeTissue",  # CIDs [218, ...], [7151, ...]
+        "399366008": "ObliqueBodyPosition",  # CIDs [6, ...], [21]
+        "44808001": "ConductionDisorderOfTheHeart",  # CIDs [3201, ...], [3700]
+        "81839001": "AnticoagulantAgent",  # CIDs [10], [621]
+        "30492008": "DiureticAgent",  # CIDs [10], [621]
+        "372681003": "HaemostaticAgent",  # CIDs [10], [621]
+        "372806008": "HistomineReceptorAntagonist",  # CIDs [10], [621]
+        "82573000": "LidocaineContainingProduct",  # CIDs [10], [623]
+        "373148008": "ThrombolyticAgentContraindicated",  # CIDs [3740], [3741]
+        "44241007": "HeartValveStenosis",  # CIDs [3711], [3810]
+        "733020007": "SyringeUnit",  # CIDs [68], [69]
+        "37058002": "ForeignBodyGiantCellGranuloma",  # CIDs [6030, ...], [6054]
+        "119406000": "ThalamusPart",  # CIDs [7140], [7151, ...]
+        "19695001": "HypochondriacRegion",  # CIDs [4, ...], [5]
+        "129759000": "VascularCalcificationRadiographicFinding",  # CIDs [3491, ...], [6010]
+        "442726008": "FindingOfDifferenceInLocation",  # CIDs [], []
+        "442714003": "FindingOfDifferenceInSize",  # CIDs [], []
+        "91747007": "LumenOfBloodVessel",  # CIDs [5], [7156]
+        "33252009": "BetaBlockerContainingProduct",  # CIDs [3760], [621]
+        "48698004": "CalciumChannelBlockerContainingProduct",  # CIDs [3760], [621]
+        "118927008": "ThromboticDisorder",  # CIDs [3815], [3805]
+        "354064008": "MethylthioniniumChlorideContainingProduct",  # CIDs [4200], [10]
+        "771928002": "AtropineInOcularDoseForm",  # CIDs [4208], [10]
+        "399368009": "MedioLateralObliqueProjection",  # CIDs [7302], [4014]
+        "422996004": "WolfProjection",  # CIDs [7480], [4012]
+        "122456005": "LaserDevice",  # CIDs [8125], [8, ...]
+        "441950002": "HistopathologyDepartment",  # CIDs [8131], [7030]
+        "13576009": "FetalUmbilicalVein",  # CIDs [12140], [4, ...]
+        "439470001": "ArteriovenousFistulaDisorder",  # CIDs [12293], [3810]
+        "88619007": "VascularResistanceFunction",  # CIDs [12304], [3641]
+        "118538004": "MassQuantity",  # CIDs [12304], [6102, ...]
+        "19130008": "TraumaticAbnormalityMorphologic",  # Inactive
+        "23583003": "InflammationMorphologic",  # Inactive
+        "36060005": "HemangiopericytomaMorphologic",  # Inactive
+        "1052201004": "EstrogenReceptorAgonist",
+        "309523001": "ArtificialLensPresent",  # CID 4231
+        "102874004": "PossiblePregnancy_Inactive",
+        "8715000": "HospitalAdmissionElective",  # CID 3729
+        "133943005": "LeftLumbarRegion_Inactive",
+        "133944004": "RightLumbarRegion_Inactive",
+        "76388001": "STSegmentElevation",  # CID 3230
+        "244089006": "SkinOfSideOfNose_Inactive",
+        "252418006": "TransthoracicEchocardiography_Inactive",
+        "258661006": "Slide_Inactive",
+        "261061003": "Bronchial_Inactive",
+        "399260004": "MedioLateralProjection",  # CID 7484
+        "263816006": "Muscular_Inactive",
+        "255052006": "MalignantTumourOfUnknownOrigin",  # CID 6055
+        "118375008": "CardiacSeptumProsthesis",  # CID 4
+        "870406003": "Vasopressor",  # CID 621
+        "385315009": "SuddenOnset",  # CID 6130
+        "49992008": "DexamethasoneSodiumPhosphate_Inactive",
+        "399118008": "LeftLateralEmissiveProjection",  # CID 26
+        "399297009": "RightLateralEmissiveProjection",  # CID 26
+        "404846007": "GadopentetateDimeglumine_Inactive",
+        "330888007": "RoseBengalContainingProduct",  # CID 4200
+        "409105003": "Yttrium90Microspheres_Inactive",
+        "409586006": "Complaint_Inactive",
+        "26141007": "STSegmentDepression",  # CID 3230
+        "445769006": "IntracorpusCavernosumRoute_Inactive",
+        "707009005": "SupernumeraryDeciduousMaxillaryRightSecondMolarTooth_Inactive",
+        "707010000": "SupernumeraryDeciduousMaxillaryRightFirstMolarTooth_Inactive",
+        "707011001": "SupernumeraryDeciduousMaxillaryRightCanineTooth_Inactive",
+        "707012008": "SupernumeraryDeciduousMaxillaryRightLateralIncisorTooth_Inactive",
+        "707013003": "SupernumeraryDeciduousMaxillaryRightCentralIncisorTooth_Inactive",
+        "707014009": "SupernumeraryDeciduousMaxillaryLeftCentralIncisorTooth_Inactive",
+        "707015005": "SupernumeraryDeciduousMaxillaryLeftLateralIncisorTooth_Inactive",
+        "707016006": "SupernumeraryDeciduousMaxillaryLeftCanineTooth_Inactive",
+        "707017002": "SupernumeraryDeciduousMaxillaryLeftFirstMolarTooth_Inactive",
+        "707018007": "SupernumeraryDeciduousMaxillaryLeftSecondMolarTooth_Inactive",
+        "707021009": "SupernumeraryDeciduousMandibularRightSecondMolarTooth_Inactive",
+        "707022002": "SupernumeraryDeciduousMandibularRightFirstMolarTooth_Inactive",
+        "707023007": "SupernumeraryDeciduousMandibularRightCanineTooth_Inactive",
+        "707024001": "Supernumerary
+
+
+### File: util/generate_dict/generate_private_dict.py
+"""Update the _private_dict.py file using data from the GDCM private dict."""
+
+import xml.etree.ElementTree as ET
+from urllib.request import urlopen
+from pathlib import Path
+from collections import defaultdict
+import sys
+
+from pydicom.valuerep import VR
+
+
+GDCM_PRIVATE_DICT = (
+    r"https://raw.githubusercontent.com/malaterre/GDCM/"
+    r"master/Source/DataDictionary/privatedicts.xml"
+)
+PYDICOM_DICT_NAME = (
+    "private_dictionaries: dict[str, dict[str, tuple[str, str, str, str]]]"
+)
+_PKG_DIRECTORY = Path(__file__).parent.parent.parent / "src" / "pydicom"
+PYDICOM_DICT_FILENAME = _PKG_DIRECTORY / "_private_dict.py"
+PYDICOM_DICT_DOCSTRING = """DICOM private dictionary auto-generated by generate_private_dict.py.
+
+Data generated from GDCM project\'s private dictionary.
+
+The outer dictionary key is the Private Creator name ("owner"), while the inner
+dictionary key is a map of DICOM tag to (VR, VM, name, is_retired).
+"""
+
+
+# Manual additions for the autogenerated dict
+ADDITIONS = {
+    "ELSCINT1": {
+        # Philips Access CT DICOM Conformance Statement (May 2015)
+        "00E11021": ("DS", "1", "DLP"),
+        "00E11037": ("DS", "1", "Total Saving Dose"),
+        "00E1103E": ("IS", "1", "Split Is Dual Surview"),
+        "00E11050": ("DS", "1", "Acquisition Duration"),
+        "00E110C4": ("DS", "1", "Abs Bed Pos"),
+        "01E11017": ("UI", "1", "ECG Reference UID"),
+        "01E11026": ("CS", "1", "Phantom Type"),
+        "01F11001": ("CS", "1", "Acquisition Type"),
+        "01F11002": ("CS", "1", "Resolution"),
+        "01F11004": ("CS", "1", "Angular Sampling"),
+        "01F11008": ("DS", "1", "Scan Length"),
+        "01F1100C": ("DS", "1", "Scanner Relative Center"),
+        "01F1100E": ("FL", "1", "Recon Enhancement"),
+        "01F11026": ("FD", "1", "Pitch"),
+        "01F11027": ("DS", "1", "Rotation Time"),
+        "01F11028": ("DS", "1", "Table Increment"),
+        "01F11032": ("CS", "1", "View Convention"),
+        "01F11033": ("DS", "1", "Cycle Time"),
+        "01F11041": ("LO", "1", "Gating Delay"),
+        "01F11045": ("IS", "1", "Initial Heart Rate"),
+        "01F11049": ("DS", "1", "Planned mAs"),
+        "01F1104B": ("SH", "1", "Collimation"),
+        "01F1104C": ("SH", "1", "DOSE Right DOM"),
+        "01F1104D": ("SH", "1", "Adaptive Filter"),
+        "01F1104E": ("SH", "1", "Scan Type"),
+        "01F7109B": ("IS", "1", "iDose Level"),
+        "01F91001": ("LO", "1", "Mar Filter"),
+        "01F91002": ("DS", "1", "Recon Increment"),
+        "01F91003": ("DS", "1", "CTDIw"),
+        "01F91004": ("IS", "1", "Couch Direction"),
+        "01F91005": ("IS", "1", "Series No In Acquisition"),
+        "01F91007": ("SH", "1", "Dose Right ACS"),
+        "01F91008": ("DS", "1", "Left DMS Tmp Diff"),
+        "01F91009": ("DS", "1", "Right DMS Tmp Diff"),
+        "01F91010": ("LO", "1", "Dose Right Noise"),
+        "01F91011": ("DS", "1", "Zero Position"),
+        "01F91012": ("DS", "1", "Show Couch Position"),
+        "01F91013": ("IS", "1", "Recon Mode"),
+        "01F91014": ("DS", "1", "Water Size"),
+        "01F91015": ("DS", "1", "Digital Tilt"),
+        "01F91016": ("DS", "1", "Scan Arc"),
+    },
+}
+
+
+def parse_private_docbook(doc_root):
+    """Return a dict containing the private dictionary data"""
+    # Excerpt for understanding formatting, from GDCM file taken 2023-09
+    # <?xml version="1.0" encoding="UTF-8"?>
+    # <dict>
+    # <entry group="0021" element="0010" vr="SQ" vm="1" name="?" owner="SIEMENS MR FMRI"/>
+    # ...first "xx" element
+    # <entry owner="1.2.840.113663.1" group="0029" element="xx00" vr="US" vm="1" name="?"/>
+    # ...last element
+    # <entry owner="syngoDynamics" group="0021" element="xxae" vr="OB" vm="1" name="?"/>
+    # </dict>
+
+    entries = defaultdict(dict)
+    for entry in root:
+        owner = entry.attrib["owner"]
+        tag = entry.attrib["group"].upper() + entry.attrib["element"].upper()
+        tag = tag.replace("XX", "xx")
+        vr = entry.attrib["vr"]
+        vm = entry.attrib["vm"]
+        name = entry.attrib["name"].replace("\\", "\\\\")  # escape backslashes
+
+        # Check VR for conformance
+        try:
+            VR(vr)
+        except Exception:
+            print(f"Invalid VR found for {owner} {tag}: {vr}")
+
+            if "_" in vr:
+                vr = vr.replace("_", " or ")
+                print(f"  Replacing VR with {vr}")
+            else:
+                sys.exit()
+
+        # Convert unknown element names to 'Unknown'
+        if name == "?":
+            name = "Unknown"
+
+        entries[owner][tag] = (vr, vm, name)
+
+    return entries
+
+
+def write_dict(fp, dict_name, dict_entries):
+    """Write the `dict_name` dict to file `fp`.
+
+    Dict Format
+    -----------
+    private_dictionaries = {
+        "CREATOR_1" : {
+            "0029xx00": ("US", "1", "Unknown", ""),
+            "0029xx01": ("US", "1", "Unknown", ""),
+        },
+        ...
+        "CREATOR_N" : {
+            "0029xx00": ("US", "1", "Unknown", ""),
+            "0029xx01": ("US", "1", "Unknown", ""),
+        },
+    }
+
+    Parameters
+    ----------
+    fp : file
+        The file to write the dict to.
+    dict_name : str
+        The name of the dict variable.
+    attributes : list of str
+        List of attributes of the dict entries.
+    """
+    fp.write(f"\n{dict_name} = {{\n")
+    for owner in sorted(dict_entries):
+        fp.write(f'    "{owner}": {{\n')
+        for tag in sorted(dict_entries[owner]):
+            vr, vm, name = dict_entries[owner][tag]
+            fp.write(f'        "{tag}": ("{vr}", "{vm}", "{name}", ""),\n')
+        fp.write("    },\n")
+    fp.write("}\n")
+
+
+if __name__ == "__main__":
+    with urlopen(GDCM_PRIVATE_DICT) as response:
+        root = ET.fromstring(response.read().decode("utf-8"))
+
+    entries = parse_private_docbook(root)
+    for creator, creator_additions in ADDITIONS.items():
+        entries[creator].update(creator_additions)
+
+    with open(PYDICOM_DICT_FILENAME, "w", encoding="utf8") as py_file:
+        py_file.write('"""' + PYDICOM_DICT_DOCSTRING + '"""')
+        py_file.write("\n")
+        write_dict(py_file, PYDICOM_DICT_NAME, entries)
+
+
+
+### File: util/generate_dict/generate_dicom_dict.py
+#!/usr/bin/env python
+# Encoding required to deal with 'micro' character
+
+"""
+Create the _dicom_dict.py DICOM dictionary file from the Standard.
+
+Reformat The DICOM dictionary PS3.6 and PS3.7 docbook xml files (from e.g.
+standard docs) to Python syntax.
+
+DicomDictionary
+---------------
+Write the main DICOM dictionary elements as a python dict called
+`main_attributes` with format:
+    Tag: ('VR', 'VM', "Name", 'is_retired', 'Keyword')
+
+Where:
+    * Tag is a 32-bit representation of the group, element as 0xggggeeee
+        (e.g. 0x00181600)
+    * VR is the Value Representation (e.g. 'OB' or 'OB or UI' or 'NONE')
+    * VM is the Value Multiplicity (e.g. '1' or '2-2n' or '3-n' or '1-32')
+    * Name is the DICOM Element Name (or Message Field for Command Elements)
+        (e.g. 'Tomo Time' or 'Retired-blank' or 'Time Source')
+    * is_retired is '' if not retired, 'Retired' otherwise (e.g. '' or
+        'Retired')
+    * Keyword is the DICOM Keyword (e.g. 'TomoTime' or 'TimeSource')
+
+The results are sorted in ascending order of the Tag.
+
+RepeatersDictionary
+-------------------
+Also write the repeating groups or elements (e.g. group "50xx") as a python
+dict called `mask_attributes` as masks that can be tested later for tag lookups
+that didn't work using format:
+    'Tag': ('VR', 'VM', "Name", 'is_retired', 'Keyword')
+
+Where:
+    * Tag is a string representation of the element (e.g. '002031xx' or
+    '50xx0022')
+
+The results are sorted in ascending order of the Tag.
+
+
+Based on Rickard Holmberg's docbook_to_dict2013.py.
+"""
+
+import argparse
+import itertools
+import os
+from pathlib import Path
+import xml.etree.ElementTree as ET
+import urllib.request as urllib2
+
+from pydicom import _version
+from pydicom.values import converters
+
+
+_PKG_DIRECTORY = Path(__file__).parent.parent.parent / "src" / "pydicom"
+PYDICOM_DICT_FILENAME = _PKG_DIRECTORY / "_dicom_dict.py"
+MAIN_DICT_NAME = "DicomDictionary: dict[int, tuple[str, str, str, str, str]]"
+MASK_DICT_NAME = "RepeatersDictionary: dict[str, tuple[str, str, str, str, str]]"
+BR = "{http://docbook.org/ns/docbook}"
+
+
+def write_dict(fp, dict_name, attributes, tag_is_string):
+    """Write the `dict_name` dict to file `fp`.
+
+    Parameters
+    ----------
+    fp : file
+        The file to write the dict to.
+    dict_name : str
+        The name of the dict variable.
+    attributes : list of str
+        List of attributes of the dict entries.
+    tag_is_string : bool
+        If the tag is a string (as it is for the RepeatersDictionary)
+    """
+    tag_content = '("{VR}", "{VM}", "{Name}", "{Retired}", "{Keyword}")'
+    if tag_is_string:
+        entry_format = f'"{{Tag}}": {tag_content}'
+    else:
+        entry_format = f"{{Tag}}: {tag_content}"
+
+    fp.write(f"\n{dict_name} = {{\n    ")
+    fp.write(",\n    ".join(entry_format.format(**attr) for attr in attributes))
+    fp.write(",\n}\n")
+
+
+def parse_header(header_row):
+    """Parses the table's thead/tr row, header_row, for the column
+    headers
+
+    The header_row should be <thead><tr>...</tr></thead>
+    Which leaves the following:
+        <th><para><emphasis>Header 1</emphasis></para></th>
+        <th><para><emphasis>Header 2</emphasis></para></th>
+        etc...
+    Note that for the part06 tables the last col header
+    (Retired) is:
+        <th><para/></th>
+
+    Parameters
+    ----------
+    header_row
+        The XML for the header row of the table
+
+    Returns
+    -------
+    field_names : list of str
+        A list of the field header names used in the table
+    """
+    field_names = []
+    for x in header_row.iter(f"{BR}th"):
+        # If there is an emphasis tag under the para tag then its
+        #   text is the column header
+        if x.find(f"{BR}para").find(f"{BR}emphasis") is not None:  # noqa
+            col_label = x.find(f"{BR}para").find(f"{BR}emphasis").text  # noqa
+            field_names.append(col_label)
+
+        # If there isn't an emphasis tag under the para tag then it
+        #   must be the Retired header
+        else:
+            field_names.append("Retired")
+
+    return field_names
+
+
+def parse_row(field_names, row):
+    """Parses the table's tbody tr row, row, for the Element data.
+
+    The row should be <tbody><tr>...</tr></tbody>
+    Which leaves the following:
+        <td><para>Value 1</para></td>
+        <td><para>Value 2</para></td>
+        etc...
+    Some rows are
+        <td><para><emphasis>Value 1</emphasis></para></td>
+        <td><para><emphasis>Value 2</emphasis></para></td>
+        etc...
+    There are also some without text values
+        <td><para/></td>
+        <td><para><emphasis/></para></td>
+
+    Parameters
+    ----------
+    field_names : list of str
+        The field header names
+    row
+        The XML for the row to parse
+
+    Returns
+    -------
+    dict
+        {header1 : val1, header2 : val2, ...} representing the
+        information for the row.
+    """
+    cell_values = []
+    for cell in row.iter(f"{BR}para"):
+        # If we have an emphasis tag under the para tag
+        value = cell.find(f"{BR}emphasis")
+        if value is not None:
+            # If there is a text value add it, otherwise add ""
+            if value.text is not None:
+                # 200b is a zero width space
+                cell_values.append(value.text.strip().replace("\u200b", ""))
+            else:
+                cell_values.append("")
+
+        # Otherwise just grab the para tag text
+        else:
+            if cell.text is not None:
+                cell_values.append(cell.text.strip().replace("\u200b", ""))
+            else:
+                cell_values.append("")
+
+    return {k: v for k, v in zip(field_names, cell_values)}
+
+
+def parse_docbook_table(book_root, caption):
+    """Parses the XML `book_root` for the table with `caption`.
+
+    Parameters
+    ----------
+    book_root
+        The XML book root
+    caption : str
+        The caption of the table to parse
+
+    Returns
+    -------
+    row_attrs : list of dict
+        A list of the Element dicts generated by parsing the table.
+    """
+    for table in book_root.iter(f"{BR}table"):
+        # Find the table in book_root with caption
+        if table.find(f"{BR}caption").text == caption:
+            # Get the column headers
+            element = table.find(f"{BR}thead").find(f"{BR}tr")
+            field_names = parse_header(element)
+
+            # Get all the Element data from the table
+            return [
+                parse_row(field_names, row)
+                for row in table.find(f"{BR}tbody").iter(f"{BR}tr")
+            ]
+
+
+def setup_argparse():
+    parser = argparse.ArgumentParser(
+        description=(
+            "Generate a new _dicom_dict.py file from Parts 6 and 7 of the "
+            "DICOM Standard"
+        ),
+        usage="generate_dicom_dict.py [options]",
+    )
+
+    opts = parser.add_argument_group("Options")
+    opts.add_argument(
+        "--local",
+        help=(
+            "The path to the directory containing the XML files (used instead "
+            "of downloading them)"
+        ),
+        type=str,
+    )
+
+    return parser.parse_args()
+
+
+if __name__ == "__main__":
+    args = setup_argparse()
+    USE_DOWNLOAD = True
+    if args.local:
+        USE_DOWNLOAD = False
+
+    attrs = []
+
+    if not USE_DOWNLOAD:
+        local_dir = Path(args.local)
+        part_06 = (local_dir / "part06.xml").resolve(strict=True)
+        part_07 = (local_dir / "part07.xml").resolve(strict=True)
+    else:
+        url = "https://dicom.nema.org/medical/dicom/current/source/docbook"
+        url_06 = f"{url}/part06/part06.xml"
+        url_07 = f"{url}/part07/part07.xml"
+        print(f"Downloading '{url_06}'")
+        part_06 = urllib2.urlopen(url_06)
+        print(f"Downloading '{url_07}'")
+        part_07 = urllib2.urlopen(url_07)
+        print("Downloads complete, processing...")
+
+    # The public and repeating group elements - Part 6
+    tree = ET.parse(part_06)
+    root = tree.getroot()
+
+    # Check the version is up to date
+    dcm_version = root.find(f"{BR}subtitle")
+    dcm_version = dcm_version.text.split()[2]
+    lib_version = getattr(_version, "__dicom_version__", None)
+    if lib_version != dcm_version:
+        print(
+            "Warning: 'pydicom._version.__dicom_version__' needs to be "
+            f"updated to '{dcm_version}'"
+        )
+
+    title = "Registry of DICOM"
+    attrs += parse_docbook_table(root, f"{title} Data Elements")
+    attrs += parse_docbook_table(root, f"{title} File Meta Elements")
+    attrs += parse_docbook_table(root, f"{title} Directory Structuring Elements")
+
+    # Get the Command Group elements (0000,eeee) - Part 7
+    tree = ET.parse(part_07)
+    root = tree.getroot()
+    command_attrs = parse_docbook_table(root, "Command Fields")
+    for attr in command_attrs:
+        attr["Name"] = attr["Message Field"]
+        attr["Retired"] = ""
+
+    retired_command_attrs = parse_docbook_table(root, "Retired Command Fields")
+    for attr in retired_command_attrs:
+        attr["Name"] = attr["Message Field"]
+        attr["Retired"] = "Retired"
+
+    attrs += command_attrs
+    attrs += retired_command_attrs
+
+    # Create the dictionary
+    attrs = sorted(attrs, key=lambda x: x["Tag"])
+
+    main_attributes = []
+    mask_attributes = []
+
+    for attr in attrs:
+        group, elem = attr["Tag"][1:-1].split(",")
+
+        # e.g. (FFFE,E000)
+        if attr["VR"] == "See Note":
+            attr["VR"] = "NONE"
+
+        # e.g. (0018,1153), (0018,8150) and (0018,8151)
+        # SyntaxError without encoding statement
+        # replace micro symbol
+        attr["Name"] = attr["Name"].replace("µ", "u")
+
+        # Retired placeholder elements that won't be used - note 3 in Part 6 of PS3.6
+        # Examples: (0008,0202), (0018,0061)
+        if not attr["Keyword"] and not attr["Name"]:
+            attr["Name"] = "Retired-blank"
+            attr["Retired"] = "Retired"
+            if not attr["VR"]:
+                attr["VR"] = "OB"
+
+            if not attr["VM"]:
+                attr["VM"] = "1"
+
+        # some new tags don't have the ret
+
+
+### File: util/generate_dict/generate_uid_dict.py
+#!/usr/bin/env python
+
+"""
+Reformat the UID list (tables A-1 and A-2) from the PS3.6 docbook file to
+Python syntax.
+
+Write the dict element as:
+    UID: (name, type, info, is_retired, keyword)
+
+    * info is extra information extracted from very long names, e.g.
+        which bit size a particular transfer syntax is default for
+    * is_retired is 'Retired' if true, else ''
+
+Based on Rickard Holmberg's docbook_to_uiddict2013.py.
+"""
+
+import argparse
+import os
+from pathlib import Path
+from urllib import request
+import xml.etree.ElementTree as ET
+
+from pydicom import _version
+
+
+_PKG_DIRECTORY = Path(__file__).parent.parent.parent / "src" / "pydicom"
+PYDICOM_DICT_FILENAME = _PKG_DIRECTORY / "_uid_dict.py"
+DICT_NAME = "UID_dictionary"
+BR = "{http://docbook.org/ns/docbook}"
+
+
+def write_dict(fp, dict_name, attributes):
+    """Write the `dict_name` dict to file `fp`.
+
+    Parameters
+    ----------
+    fp : file
+        The file to write the dict to.
+    dict_name : str
+        The name of the dict variable.
+    attributes : list of str
+        List of attributes of the dict entries.
+    """
+    uid_entry = (
+        '"{UID Value}": ("{UID Name}", "{UID Type}", "{UID Info}", "{Retired}", '
+        '"{UID Keyword}")'
+    )
+
+    fp.write(f"\n{dict_name} = {{\n    ")
+    fp.write(",\n    ".join(uid_entry.format(**attr) for attr in attributes))
+    fp.write(",\n}\n")
+
+
+def parse_row(column_names, row):
+    """Parses `row` for the DICOM Element data.
+
+    The row should be <tbody><tr>...</tr></tbody>
+    Which leaves the following:
+        <td><para>Value 1</para></td>
+        <td><para>Value 2</para></td>
+        etc...
+    Some rows have
+        <td><para><emphasis>Value 1</emphasis></para></td>
+        <td><para><emphasis>Value 2</emphasis></para></td>
+        etc...
+    There are also some without text values
+        <td><para/></td>
+        <td><para><emphasis/></para></td>
+
+    Parameters
+    ----------
+    column_names : list of str
+        The column header names
+    row
+        The XML for the header row of the table
+
+
+    Returns
+    -------
+    dict
+        {header1 : val1, header2 : val2, ...} representing the
+        information for the row.
+    """
+    # Value, name, keyword, type | info, retired
+    cell_values = [] * len(column_names)
+    for cell in row.iter(f"{BR}para"):
+        # If we have an emphasis tag under the para tag
+        emph_value = cell.find(f"{BR}emphasis")
+        if emph_value is not None:
+            # If there is a text value add it, otherwise add ""
+            if emph_value.text is not None:
+                # 200b is a zero width space
+                cell_values.append(emph_value.text.strip().replace("\u200b", ""))
+            else:
+                cell_values.append("")
+
+        # Otherwise just grab the para tag text
+        else:
+            if cell.text is not None:
+                cell_values.append(cell.text.strip().replace("\u200b", ""))
+            else:
+                cell_values.append("")
+
+    cell_values.append("")
+
+    return {k: v for k, v in zip(column_names, cell_values)}
+
+
+def parse_docbook_table(root, labels, caption):
+    """Return the parsed XML data for a table.
+
+    Parameters
+    ----------
+    root
+        The XML book root
+    labels : List[str]
+        The table column labels.
+    caption : str
+        The caption of the table to be parsed.
+
+    Returns
+    -------
+    List[Dict[str, str]]
+        The list of dicts generated by parsing the table.
+    """
+    # Find the table in book_root with caption
+    for table in root.iter(f"{BR}table"):
+        if table.find(f"{BR}caption").text == caption:
+            # Get all the Element data from the table
+            return [
+                parse_row(labels, row)
+                for row in table.find(f"{BR}tbody").iter(f"{BR}tr")
+            ]
+
+    raise ValueError(f"No tables found with the caption {caption}")
+
+
+def parse_a1(root):
+    """Return the parsed XML data for Table  A-1.
+
+    Parameters
+    ----------
+    root
+        The XML book root
+
+    Returns
+    -------
+    List[Dict[str, str]]
+        The list of dicts generated by parsing the table.
+    """
+    labels = [
+        "UID Value",
+        "UID Name",
+        "UID Keyword",
+        "UID Type",
+        "UID Info",
+        "Retired",
+    ]
+    attrs = parse_docbook_table(root, labels, "UID Values")
+
+    # Customisations for Table A-1
+    for attr in attrs:
+        name = attr["UID Name"]
+        if "(Retired)" in name:
+            attr["Retired"] = "Retired"
+            attr["UID Name"] = attr["UID Name"].replace("(Retired)", "").strip()
+
+        if ":" in name:
+            name = name.split(":")
+            attr["UID Name"] = name[0].strip()
+            attr["UID Info"] = name[-1].strip()
+
+    return attrs
+
+
+def parse_a2(root):
+    """Return the parsed XML data for Table  A-2.
+
+    Parameters
+    ----------
+    root
+        The XML book root
+
+    Returns
+    -------
+    List[Dict[str, str]]
+        The list of dicts generated by parsing the table.
+    """
+    labels = ["UID Value", "UID Name", "UID Keyword", "Normative Reference"]
+    attrs = parse_docbook_table(root, labels, "Well-known Frames of Reference")
+
+    # Customisations for Table A-2
+    for v in attrs:
+        v["UID Type"] = "Well-known frame of reference"
+        v["UID Info"] = ""
+        v["Retired"] = ""
+        del v["Normative Reference"]
+
+    return attrs
+
+
+def setup_argparse():
+    parser = argparse.ArgumentParser(
+        description=(
+            "Generate a new _uid_dict.py file from Part 6 of the DICOM Standard"
+        ),
+        usage="generate_uid_dict.py [options]",
+    )
+
+    opts = parser.add_argument_group("Options")
+    opts.add_argument(
+        "--local",
+        help=(
+            "The path to the directory containing the XML files (used instead "
+            "of downloading them)"
+        ),
+        type=str,
+    )
+
+    return parser.parse_args()
+
+
+if __name__ == "__main__":
+    args = setup_argparse()
+    USE_DOWNLOAD = True
+    if args.local:
+        USE_DOWNLOAD = False
+
+    attrs = []
+
+    if not USE_DOWNLOAD:
+        local_dir = Path(args.local)
+        part_06 = (local_dir / "part06.xml").resolve(strict=True)
+    else:
+        url = "https://medical.nema.org/medical/dicom/current/source/docbook"
+        url_06 = f"{url}/part06/part06.xml"
+        print(f"Downloading '{url_06}'")
+        part_06 = request.urlopen(url_06)
+        print("Download complete, processing...")
+
+    tree = ET.parse(part_06)
+    root = tree.getroot()
+
+    # Check the version is up to date
+    dcm_version = root.find(f"{BR}subtitle")
+    dcm_version = dcm_version.text.split()[2]
+    lib_version = getattr(_version, "__dicom_version__", None)
+    if lib_version != dcm_version:
+        print(
+            "Warning: 'pydicom._version.__dicom_version__' needs to be "
+            f"updated to '{dcm_version}'"
+        )
+
+    attrs += parse_a1(root)
+    attrs += parse_a2(root)
+
+    for attr in attrs:
+        attr["UID Name"] = attr["UID Name"].replace("&", "and")
+        attr["UID Value"] = attr["UID Value"].replace("\u00ad", "")
+
+    with open(PYDICOM_DICT_FILENAME, "w") as f:
+        f.write(
+            '"""DICOM UID dictionary auto-generated by '
+            f'{os.path.basename(__file__)}"""\n\n'
+        )
+        f.write("# Each dict entry is UID: (Name, Type, Info, Retired, Keyword)")
+        write_dict(f, DICT_NAME, attrs)
+
+    print(f"Finished, wrote {len(attrs)} UIDs")
+
+
+
+### File: util/scripts/charlist.py
+# Copyright 2008-2018 pydicom authors. See LICENSE file for details.
+"""List summary info for the test files in the charset directory"""
+
+import logging
+import os
+
+import pydicom
+from pydicom.data import get_charset_files
+
+
+if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
+    logger = logging.getLogger("charlist")
+
+    # Get list of all DICOM files
+    names = get_charset_files("*.dcm")
+
+    # Collect summary information from the files
+    files_info = []
+    for name in names:
+        ds = pydicom.dcmread(name)
+        ds.decode()
+        fname = os.path.basename(name)
+        try:
+            files_info.append((fname, ds.SpecificCharacterSet, ds.PatientName))
+        except Exception:
+            try:
+                requested_seq = ds.RequestedProcedureCodeSequence[0]
+                spec_charset = requested_seq.SpecificCharacterSet
+                patient_name = requested_seq.PatientName
+                files_info.append((fname, spec_charset, patient_name))
+            except Exception:
+                logger.warning("Trouble reading file %s", name)
+
+    # Show the information
+    format = "%-16s %-40s %s"
+    logging.info(format % ("Filename", "Character Sets", "Patient's Name"))
+    logging.info(format % ("--------", "--------------", "--------------"))
+    for file_info in files_info:
+        logging.info(format % file_info)
+
+    if "chrFrenMulti.dcm" in names:
+        logging.info("\nOther\n=====")
+        logging.info(
+            "chrFrenMulti.dcm is a modified version of chrFren.dcm"
+            " with multi-valued PN and LO for testing decoding"
+        )
+
+
+
+### File: util/generate_uids/generate_storage_sopclass_uids.py
+#!/usr/bin/env python
+"""
+Create UIDs for the Storage SOP Classes taken from the generated ``_uids.py``.
+"""
+
+from pathlib import Path
+import re
+
+from pydicom._uid_dict import UID_dictionary
+
+
+STORAGE_REGEX = re.compile(
+    ".*(Storage|Storage SOP Class|Storage - For Presentation|Storage - For Processing)$"
+)
+
+AUTOGEN_COMMENT = "# Only auto-generated Storage SOP Class UIDs below"
+API_DOC_HEADING = "Storage SOP Class UIDs"
+
+
+def is_storage_class(attributes):
+    return (
+        attributes[1] == "SOP Class"
+        and STORAGE_REGEX.match(attributes[0])
+        and attributes[3] != "Retired"
+    )
+
+
+def uid_line(uid, keyword):
+    """Return the UID class definition line to be written to the file."""
+    return f'{keyword} = UID("{uid}")\n'
+
+
+def update_uids(path: Path) -> None:
+    """Update pydicom.uid with Storage SOP Class UID definitions."""
+    retained_lines = []
+    with open(path) as f:
+        for line in f:
+            retained_lines.append(line)
+            if line.startswith(AUTOGEN_COMMENT):
+                break
+
+        retained_lines.append("\n\n")
+
+    with open(path, "w") as f:
+        for line in retained_lines:
+            f.write(line)
+
+        for uid, attr in sorted(UID_dictionary.items()):
+            if is_storage_class(attr):
+                f.write(uid_line(uid, attr[4]))
+                f.write(f'"""{uid}"""\n')
+
+
+def update_api_reference(path: Path) -> None:
+    """Update the API reference with the Storage SOP Class UIDs"""
+    retained_lines = []
+    with open(path) as f:
+        for line in f:
+            retained_lines.append(line)
+            if line.startswith(API_DOC_HEADING):
+                break
+
+        retained_lines.append("----------------------\n")
+        retained_lines.append(".. autosummary::\n")
+        retained_lines.append("   :toctree: generated/\n")
+        retained_lines.append("\n")
+
+    with open(path, "w") as f:
+        for line in retained_lines:
+            f.write(line)
+
+        attr = UID_dictionary.values()
+        attr = [v for v in attr if is_storage_class(v)]
+        for attr in sorted(attr, key=lambda x: x[4]):
+            f.write(f"   {attr[4]}\n")
+
+
+if __name__ == "__main__":
+    p = Path(__file__).parent.parent.parent / "src" / "pydicom" / "uid.py"
+    p.resolve(strict=True)
+    update_uids(p)
+
+    p = Path(__file__).parent.parent.parent / "doc" / "reference" / "uid.rst"
+    p.resolve(strict=True)
+    update_api_reference(p)
+
+
+
+### File: examples/show_charset_name.py
+"""
+============================
+Display unicode person names
+============================
+
+Very simple app to display unicode person names.
+
+"""
+
+# authors : Guillaume Lemaitre <g.lemaitre58@gmail.com>
+# license : MIT
+
+from pydicom.valuerep import PersonName
+
+import tkinter
+
+print(__doc__)
+
+default_encoding = "iso8859"
+
+root = tkinter.Tk()
+
+
+person_names = [
+    PersonName(
+        # DICOM standard 2008-PS3.5 H.3 p98
+        b"Yamada^Tarou=\033$B;3ED\033(B^\033$BB@O:"
+        b"\033(B=\033$B$d$^$@\033(B^\033$B$?$m$&\033(B",
+        [default_encoding, "iso2022_jp"],
+    ),
+    # DICOM standard 2008-PS3.5 J.3 p 105
+    PersonName(
+        b"Wang^XiaoDong=\xcd\xf5\x5e\xd0\xa1\xb6\xab=", [default_encoding, "GB18030"]
+    ),
+    # DICOM standard 2008-PS3.5 J.1 p 104
+    PersonName(
+        b"Wang^XiaoDong=\xe7\x8e\x8b\x5e\xe5\xb0\x8f\xe6\x9d\xb1=",
+        [default_encoding, "UTF-8"],
+    ),
+    # DICOM standard 2008-PS3.5 I.2 p 101
+    PersonName(
+        b"Hong^Gildong=\033$)C\373\363^\033$)C\321\316\324\327="
+        b"\033$)C\310\253^\033$)C\261\346\265\277",
+        [default_encoding, "euc_kr"],
+    ),
+]
+for person_name in person_names:
+    label = tkinter.Label(text=person_name)
+    label.pack()
+root.mainloop()
+
+
+
+### File: examples/dicomtree.py
+# Copyright pydicom authors 2019. See LICENSE file for details
+"""
+=========================================
+Show a dicom file using hierarchical tree
+=========================================
+Show a dicom file using a hierarchical tree in a graphical window.
+
+"""
+
+from pathlib import Path
+import sys
+
+import tkinter as tk
+from tkinter import ttk
+
+import pydicom
+
+
+print(__doc__)
+
+
+def build_tree(
+    tree: ttk.Treeview, ds: pydicom.Dataset, parent: str | None = None
+) -> None:
+    """Build out the tree.
+
+    Parameters
+    ----------
+    tree : ttk.Treeview
+        The treeview object.
+    ds : pydicom.dataset.Dataset
+        The dataset object to add to the `tree`.
+    parent : str | None
+        The item ID of the parent item in the tree (if any), default ``None``.
+    """
+    # For each DataElement in the current Dataset
+    for idx, elem in enumerate(ds):
+        tree_item = tree.insert("", tk.END, text=str(elem))
+        if parent:
+            tree.move(tree_item, parent, idx)
+
+        if elem.VR == "SQ":
+            # DataElement is a sequence, containing 0 or more Datasets
+            for seq_idx, seq_item in enumerate(elem.value):
+                tree_seq_item = tree.insert(
+                    "", tk.END, text=f"{elem.name} Item {seq_idx + 1}"
+                )
+                tree.move(tree_seq_item, tree_item, seq_idx)
+
+                # Recurse into the sequence item(s)
+                build_tree(tree, seq_item, tree_seq_item)
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 2:
+        print("Please supply the path to a DICOM file: python dicomtree.py path")
+        sys.exit(-1)
+
+    # Read the supplied DICOM dataset
+    path = Path(sys.argv[1]).resolve(strict=True)
+    ds = pydicom.dcmread(path)
+
+    # Create the root Tk widget
+    root = tk.Tk()
+    root.geometry("1200x900")
+    root.title(f"DICOM tree viewer - {path.name}")
+    root.rowconfigure(0, weight=1)
+    root.columnconfigure(0, weight=1)
+
+    # Use a monospaced font
+    s = ttk.Style()
+    s.theme_use("clam")
+    s.configure("Treeview", font=("Courier", 12))
+
+    # Create the tree and populate it
+    tree = ttk.Treeview(root)
+    build_tree(tree, ds, None)
+    tree.grid(row=0, column=0, sticky=tk.NSEW)
+
+    # Start the DICOM tree widget
+    root.mainloop()
+
+
+
+### File: examples/memory_dataset.py
+# Copyright pydicom authors 2019. See LICENSE file for details
+"""
+======================================
+Show working with memory-based dataset
+======================================
+
+Show how to write a DICOM dataset into a byte array and to read
+it back from a byte array. This can be helpful for example if working with
+datasets saved as blobs in a database.
+
+"""
+
+from io import BytesIO
+
+from pydicom import dcmread, dcmwrite, Dataset
+from pydicom.filebase import DicomFileLike
+
+print(__doc__)
+
+usage = "Usage: python memory_dataset.py dicom_filename"
+
+
+def write_dataset_to_bytes(ds: Dataset) -> bytes:
+    # create a buffer
+    with BytesIO() as buffer:
+        # create a DicomFileLike object that has some properties of DataSet
+        memory_dataset = DicomFileLike(buffer)
+        # write the dataset to the DicomFileLike object
+        dcmwrite(memory_dataset, ds)
+        # to read from the object, you have to rewind it
+        memory_dataset.seek(0)
+        # read the contents as bytes
+        return memory_dataset.read()
+
+
+def adapt_dataset_from_bytes(blob: bytes) -> Dataset:
+    # you can just read the dataset from the byte array
+    dataset = dcmread(BytesIO(blob))
+    # do some interesting stuff
+    dataset.is_little_endian = False
+    dataset.PatientName = "Bond^James"
+    dataset.PatientID = "007"
+    return dataset
+
+
+class DummyDataBase:
+    def __init__(self) -> None:
+        self._blobs: dict[str, bytes] = {}
+
+    def save(self, name: str, blob: bytes) -> None:
+        self._blobs[name] = blob
+
+    def load(self, name: str) -> bytes | None:
+        return self._blobs.get(name)
+
+
+if __name__ == "__main__":
+    import sys
+
+    if len(sys.argv) != 2:
+        print("Please supply a dicom file name:\n")
+        print(usage)
+        sys.exit(-1)
+    file_path = sys.argv[1]
+    db = DummyDataBase()
+
+    # Convert a dataset to a byte array:
+    # - read the dataset from a file
+    dataset = dcmread(file_path)
+    print(dataset)
+    # - convert the dataset to bytes
+    ds_bytes = write_dataset_to_bytes(dataset)
+    # - save the bytes in some storage
+    db.save("dataset", ds_bytes)
+
+    # Convert a byte array to a dataset:
+    # - get the bytes from storage
+    read_bytes = db.load("dataset")
+    if read_bytes:
+        # - convert the bytes into a dataset and do something interesting with it
+        read_dataset = adapt_dataset_from_bytes(read_bytes)
+        print(read_dataset)
+        # - you can write your dataset to a file if wanted
+        dcmwrite(f"{file_path}_new", read_dataset)
+
+
+
+### File: examples/plot_dicom_difference.py
+"""
+=======================================
+Analyse differences between DICOM files
+=======================================
+
+This examples illustrates how to find the differences between two DICOM files.
+
+"""
+
+# authors : Guillaume Lemaitre <g.lemaitre58@gmail.com>
+# license : MIT
+
+import difflib
+
+from pydicom import examples
+
+print(__doc__)
+
+# difflib compare functions require a list of lines, each terminated with
+# newline character massage the string representation of each dicom dataset
+# into this form:
+rep = [
+    [f"{line}\n" for line in str(ds).split("\n")] for ds in (examples.mr, examples.ct)
+]
+
+
+diff = difflib.Differ()
+for line in diff.compare(rep[0], rep[1]):
+    if line[0] != "?":
+        print(line)
+
+
+
+### File: examples/input_output/plot_read_rtplan.py
+"""
+======================================
+Read RTPLAN DICOM and list information
+======================================
+
+Given an RTPLAN DICOM file, list basic info for the beams in it.
+
+"""
+
+# authors : Darcy Mason
+#           Guillaume Lemaitre <g.lemaitre58@gmail.com>
+# license : MIT
+
+import pydicom
+from pydicom.data import get_testdata_file
+
+print(__doc__)
+
+
+def list_beams(ds: pydicom.Dataset) -> str:
+    """Summarizes the RTPLAN beam information in the dataset."""
+    lines = [f"{'Beam name':^13s} {'Number':^8s} {'Gantry':^8s} {'SSD (cm)':^11s}"]
+    for beam in ds.BeamSequence:
+        cp0 = beam.ControlPointSequence[0]
+        ssd = float(cp0.SourceToSurfaceDistance / 10)
+        lines.append(
+            f"{beam.BeamName:^13s} {beam.BeamNumber:8d} {cp0.GantryAngle:8.1f} {ssd:8.1f}"
+        )
+    return "\n".join(lines)
+
+
+path = get_testdata_file("rtplan.dcm")
+ds = pydicom.dcmread(path)
+print(list_beams(ds))
+

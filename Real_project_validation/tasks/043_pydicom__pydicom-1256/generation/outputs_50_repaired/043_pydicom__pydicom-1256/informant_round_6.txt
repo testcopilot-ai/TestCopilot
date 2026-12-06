@@ -1,0 +1,5 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The test file contains a production-code patch (the entire function body of _linkcode_resolve and make_linkcode_resolve is included), which violates the requirement that tests must not contain a production-code patch.",
+  "violations": ["4. The test must not contain a production-code patch."]
+}

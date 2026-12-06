@@ -1,0 +1,16 @@
+{
+  "index": 30,
+  "instance_id": "psf__requests-4106",
+  "repo": "psf/requests",
+  "base_commit": "2d763c90ae6ccee1a3c64bf70add776a2ba395ef",
+  "patch": "diff --git a/requests/packages.py b/requests/packages.py\n--- a/requests/packages.py\n+++ b/requests/packages.py\n@@ -4,7 +4,7 @@\n # I don't like it either. Just look the other way. :)\n \n for package in ('urllib3', 'idna', 'chardet'):\n-    __import__(package)\n+    locals()[package] = __import__(package)\n     # This traversal is apparently necessary such that the identities are\n     # preserved (requests.packages.urllib3.* is urllib3.*)\n     for mod in list(sys.modules):\n",
+  "test_patch": "diff --git a/tests/test_packages.py b/tests/test_packages.py\nnew file mode 100644\n--- /dev/null\n+++ b/tests/test_packages.py\n@@ -0,0 +1,13 @@\n+import requests\n+\n+\n+def test_can_access_urllib3_attribute():\n+    requests.packages.urllib3\n+\n+\n+def test_can_access_idna_attribute():\n+    requests.packages.idna\n+\n+\n+def test_can_access_chardet_attribute():\n+    requests.packages.chardet\n",
+  "version": "2.17",
+  "FAIL_TO_PASS": [
+    "tests/test_packages.py::test_can_access_chardet_attribute",
+    "tests/test_packages.py::test_can_access_idna_attribute",
+    "tests/test_packages.py::test_can_access_urllib3_attribute"
+  ],
+  "PASS_TO_PASS": "",
+  "status": "SELECTED_COMPLETE_NOT_RUN"
+}

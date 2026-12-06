@@ -1,0 +1,7 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The test uses unittest.TestCase and imports modules at top level, which is inconsistent with Django's pytest-based regression-test methodology. Django tests use simple test functions, not unittest classes.",
+  "violations": [
+    "6. The test must be consistent with Django regression-test methodology."
+  ]
+}

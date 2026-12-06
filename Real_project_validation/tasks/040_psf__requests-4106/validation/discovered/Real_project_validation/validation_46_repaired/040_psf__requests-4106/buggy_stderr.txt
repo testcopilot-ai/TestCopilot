@@ -1,0 +1,11 @@
+[LOCAL_PATH_OMITTED] PluggyTeardownRaisedWarning: A plugin raised an exception during an old-style hookwrapper teardown.
+Plugin: helpconfig, Hook: pytest_cmdline_parse
+ConftestImportFailure: RuntimeError: Requests dependency 'urllib3' must be version >= 1.21.1, < 1.22! (from [LOCAL_PATH_OMITTED])
+For more information see https://pluggy.readthedocs.io/en/stable/api_reference.html#pluggy.PluggyTeardownRaisedWarning
+  config = pluginmanager.hook.pytest_cmdline_parse(
+ImportError while loading conftest '[LOCAL_PATH_OMITTED]'.
+tests/conftest.py:4: in <module>
+    from requests.compat import urljoin
+requests/__init__.py:61: in <module>
+    raise RuntimeError('Requests dependency \'urllib3\' must be version >= 1.21.1, < 1.22!')
+E   RuntimeError: Requests dependency 'urllib3' must be version >= 1.21.1, < 1.22!

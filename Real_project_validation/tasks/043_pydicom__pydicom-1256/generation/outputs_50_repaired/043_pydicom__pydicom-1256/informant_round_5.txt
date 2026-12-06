@@ -1,0 +1,5 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The test file contains a production-code patch (the entire function body of _linkcode_resolve and make_linkcode_resolve) which violates criterion 4. Additionally, the test imports from a local path that may not exist, and the style check indicates a patch or production-code change.",
+  "violations": ["4", "7"]
+}
