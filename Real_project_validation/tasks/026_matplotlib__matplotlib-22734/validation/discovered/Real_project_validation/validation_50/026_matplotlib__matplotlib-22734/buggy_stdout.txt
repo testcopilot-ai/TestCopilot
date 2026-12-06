@@ -1,0 +1,41 @@
+....FF.                                                                  [100%]
+=================================== FAILURES ===================================
+________________________ test_tripcolor_clim_with_norm _________________________
+
+    def test_tripcolor_clim_with_norm():
+        """Test that when both clim and norm are given, norm takes precedence."""
+        np.random.seed(19680801)
+        a, b, c = np.random.rand(10), np.random.rand(10), np.random.rand(10)
+        fig, ax = plt.subplots()
+        norm = Normalize(vmin=0.3, vmax=0.7)
+        collection = ax.tripcolor(a, b, c, clim=(0.0, 0.5), norm=norm)
+        assert collection.norm is norm, "The norm object should be the same as passed"
+>       assert norm.vmin == 0.3 and norm.vmax == 0.7, \
+            "norm should not be overridden by clim"
+E       AssertionError: norm should not be overridden by clim
+E       assert (0.0 == 0.3)
+E        +  where 0.0 = <matplotlib.colors.Normalize object at 0x7739df9f31f0>.vmin
+
+tests/testcopilot_generated/test_generated.py:68: AssertionError
+_________________________ test_tripcolor_default_norm __________________________
+
+    def test_tripcolor_default_norm():
+        """Test that tripcolor auto-scales norm to data range when no clim/vmin/vmax/norm given."""
+        np.random.seed(19680801)
+        a, b, c = np.random.rand(10), np.random.rand(10), np.random.rand(10)
+        fig, ax = plt.subplots()
+        collection = ax.tripcolor(a, b, c)
+        norm = collection.norm
+>       assert norm.vmin == c.min() and norm.vmax == c.max(), \
+            f"Expected vmin={c.min()}, vmax={c.max()}, got vmin={norm.vmin}, vmax={norm.vmax}"
+E       AssertionError: Expected vmin=0.13432538681304196, vmax=0.7998995281787147, got vmin=0.3837446981617712, vmax=0.5899659356537607
+E       assert (0.3837446981617712 == 0.13432538681304196)
+E        +  where 0.3837446981617712 = <matplotlib.colors.Normalize object at 0x7739dfa4d570>.vmin
+E        +  and   0.13432538681304196 = <built-in method min of numpy.ndarray object at 0x7739dfcabab0>()
+E        +    where <built-in method min of numpy.ndarray object at 0x7739dfcabab0> = array([0.65154547, 0.39680761, 0.54323939, 0.79989953, 0.72154473,\n       0.29536398, 0.16094588, 0.20612551, 0.13432539, 0.48060502]).min
+
+tests/testcopilot_generated/test_generated.py:80: AssertionError
+=========================== short test summary info ============================
+FAILED tests/testcopilot_generated/test_generated.py::test_tripcolor_clim_with_norm
+FAILED tests/testcopilot_generated/test_generated.py::test_tripcolor_default_norm
+2 failed, 5 passed in 0.82s
