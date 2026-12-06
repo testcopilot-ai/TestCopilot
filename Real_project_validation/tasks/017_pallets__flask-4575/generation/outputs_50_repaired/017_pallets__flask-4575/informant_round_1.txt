@@ -1,0 +1,5 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The test fails on both buggy and fixed versions due to conftest.py teardown error (AttributeError: _request_ctx_stack), not due to the issue logic. The test does not meaningfully validate the issue requirement.",
+  "violations": ["5", "7"]
+}

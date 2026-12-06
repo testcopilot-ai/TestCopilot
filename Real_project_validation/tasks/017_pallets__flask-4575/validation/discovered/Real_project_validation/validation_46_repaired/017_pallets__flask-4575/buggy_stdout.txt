@@ -1,0 +1,74 @@
+.E.E                                                                     [100%]
+==================================== ERRORS ====================================
+__________________ ERROR at teardown of test_redirect_no_app ___________________
+
+    @pytest.fixture(autouse=True)
+    def leak_detector():
+        yield
+    
+        # make sure we're not leaking a request context since we are
+        # testing flask internally in debug mode in a few cases
+        leaks = []
+>       while flask._request_ctx_stack.top is not None:
+
+tests/conftest.py:94: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = '_request_ctx_stack'
+
+    def __getattr__(name: str) -> t.Any:
+        if name == "__version__":
+            import importlib.metadata
+            import warnings
+    
+            warnings.warn(
+                "The '__version__' attribute is deprecated and will be removed in"
+                " Flask 3.2. Use feature detection or"
+                " 'importlib.metadata.version(\"flask\")' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return importlib.metadata.version("flask")
+    
+>       raise AttributeError(name)
+E       AttributeError: _request_ctx_stack
+
+../../../../miniconda3/envs/furqan_env/lib/python3.10/site-packages/flask/__init__.py:61: AttributeError
+_________________ ERROR at teardown of test_redirect_with_app __________________
+
+    @pytest.fixture(autouse=True)
+    def leak_detector():
+        yield
+    
+        # make sure we're not leaking a request context since we are
+        # testing flask internally in debug mode in a few cases
+        leaks = []
+>       while flask._request_ctx_stack.top is not None:
+
+tests/conftest.py:94: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = '_request_ctx_stack'
+
+    def __getattr__(name: str) -> t.Any:
+        if name == "__version__":
+            import importlib.metadata
+            import warnings
+    
+            warnings.warn(
+                "The '__version__' attribute is deprecated and will be removed in"
+                " Flask 3.2. Use feature detection or"
+                " 'importlib.metadata.version(\"flask\")' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return importlib.metadata.version("flask")
+    
+>       raise AttributeError(name)
+E       AttributeError: _request_ctx_stack
+
+../../../../miniconda3/envs/furqan_env/lib/python3.10/site-packages/flask/__init__.py:61: AttributeError
+=========================== short test summary info ============================
+ERROR tests/testcopilot_generated/test_generated.py::test_redirect_no_app - A...
+ERROR tests/testcopilot_generated/test_generated.py::test_redirect_with_app
+2 passed, 2 errors in 0.21s

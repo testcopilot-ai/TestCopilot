@@ -1,0 +1,5 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The test uses 'app' fixture which is not defined in the test file and may not exist in the repository.",
+  "violations": ["2", "3", "6"]
+}
