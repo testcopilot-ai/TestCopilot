@@ -1,0 +1,13 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The test includes invalid scenarios that fail on the fixed version (DataArray with conflicting index, multi-index setup) and some scenarios that fail on both versions (updating other coord, scalar coord). The test does not consistently fail on buggy and pass on fixed.",
+  "violations": [
+    "1: The test must align with the issue / functional requirement.",
+    "2: The test must be derived from the generated scenarios.",
+    "3: The test must not require fixed code.",
+    "5: The test must contain meaningful assertions.",
+    "6: The test must be consistent with Django regression-test methodology.",
+    "7: The test must be executable Python syntax.",
+    "8: The test must not use LeetCode style, from solution import Solution, or Solution()."
+  ]
+}

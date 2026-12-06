@@ -1,0 +1,8 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The test includes scenarios that fail on the fixed version (DataArray with own index, multi-index) and some that pass on both versions (updating coord itself). The test is not a focused regression test that fails on buggy and passes on fixed.",
+  "violations": [
+    "The test must be specific enough to fail on the buggy checkout and pass on the fixed checkout.",
+    "Prefer minimal focused tests over broad scenario collections."
+  ]
+}

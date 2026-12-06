@@ -1,0 +1,96 @@
+FF.FF                                                                    [100%]
+=================================== FAILURES ===================================
+____ TestAssignCoordsCustomIndex.test_assign_coords_preserves_custom_index _____
+
+self = <testcopilot_generated.test_generated.TestAssignCoordsCustomIndex object at 0x7bbbd6ffdc30>
+
+    def test_assign_coords_preserves_custom_index(self):
+        class CustomIndex(PandasIndex):
+            pass
+    
+        ds = (
+            xr.Dataset(coords={"x": [1, 2, 3]})
+            .drop_indexes("x")
+            .set_xindex("x", CustomIndex)
+        )
+        actual = ds.assign_coords(y=("x", [10, 20, 30]))
+>       assert isinstance(actual.xindexes["x"], CustomIndex), (
+            "Custom index on 'x' was reset after assign_coords with a new coordinate 'y'"
+        )
+E       AssertionError: Custom index on 'x' was reset after assign_coords with a new coordinate 'y'
+E       assert False
+E        +  where False = isinstance(PandasIndex(Index([1, 2, 3], dtype='int64', name='x')), <class 'testcopilot_generated.test_generated.TestAssignCoordsCustomIndex.test_assign_coords_preserves_custom_index.<locals>.CustomIndex'>)
+
+[LOCAL_PATH_OMITTED] AssertionError
+_ TestAssignCoordsCustomIndex.test_assign_coords_empty_dict_preserves_custom_index _
+
+self = <testcopilot_generated.test_generated.TestAssignCoordsCustomIndex object at 0x7bbbd6ffd7e0>
+
+    def test_assign_coords_empty_dict_preserves_custom_index(self):
+        class CustomIndex(PandasIndex):
+            pass
+    
+        ds = (
+            xr.Dataset(coords={"x": [1, 2, 3]})
+            .drop_indexes("x")
+            .set_xindex("x", CustomIndex)
+        )
+        actual = ds.assign_coords()
+>       assert isinstance(actual.xindexes["x"], CustomIndex), (
+            "Custom index on 'x' was reset after assign_coords() with no arguments"
+        )
+E       AssertionError: Custom index on 'x' was reset after assign_coords() with no arguments
+E       assert False
+E        +  where False = isinstance(PandasIndex(Index([1, 2, 3], dtype='int64', name='x')), <class 'testcopilot_generated.test_generated.TestAssignCoordsCustomIndex.test_assign_coords_empty_dict_preserves_custom_index.<locals>.CustomIndex'>)
+
+[LOCAL_PATH_OMITTED] AssertionError
+_ TestAssignCoordsCustomIndex.test_assign_coords_preserves_custom_index_when_updating_other_coord _
+
+self = <testcopilot_generated.test_generated.TestAssignCoordsCustomIndex object at 0x7bbbd6ffd3c0>
+
+    def test_assign_coords_preserves_custom_index_when_updating_other_coord(self):
+        class CustomIndex(PandasIndex):
+            pass
+    
+        ds = (
+            xr.Dataset(coords={"x": [1, 2, 3], "y": [4, 5, 6]})
+            .drop_indexes("x")
+            .set_xindex("x", CustomIndex)
+        )
+        actual = ds.assign_coords(y=("x", [10, 20, 30]))
+>       assert isinstance(actual.xindexes["x"], CustomIndex), (
+            "Custom index on 'x' was reset after assign_coords that updates 'y'"
+        )
+E       AssertionError: Custom index on 'x' was reset after assign_coords that updates 'y'
+E       assert False
+E        +  where False = isinstance(PandasIndex(Index([1, 2, 3], dtype='int64', name='x')), <class 'testcopilot_generated.test_generated.TestAssignCoordsCustomIndex.test_assign_coords_preserves_custom_index_when_updating_other_coord.<locals>.CustomIndex'>)
+
+[LOCAL_PATH_OMITTED] AssertionError
+_ TestAssignCoordsCustomIndex.test_assign_coords_preserves_custom_index_when_updating_scalar_coord _
+
+self = <testcopilot_generated.test_generated.TestAssignCoordsCustomIndex object at 0x7bbbd6ffcc10>
+
+    def test_assign_coords_preserves_custom_index_when_updating_scalar_coord(self):
+        class CustomIndex(PandasIndex):
+            pass
+    
+        ds = (
+            xr.Dataset(coords={"x": [1, 2, 3], "scalar": 0})
+            .drop_indexes("x")
+            .set_xindex("x", CustomIndex)
+        )
+        actual = ds.assign_coords(scalar=1)
+>       assert isinstance(actual.xindexes["x"], CustomIndex), (
+            "Custom index on 'x' was reset after assign_coords updating a scalar coordinate"
+        )
+E       AssertionError: Custom index on 'x' was reset after assign_coords updating a scalar coordinate
+E       assert False
+E        +  where False = isinstance(PandasIndex(Index([1, 2, 3], dtype='int64', name='x')), <class 'testcopilot_generated.test_generated.TestAssignCoordsCustomIndex.test_assign_coords_preserves_custom_index_when_updating_scalar_coord.<locals>.CustomIndex'>)
+
+[LOCAL_PATH_OMITTED] AssertionError
+=========================== short test summary info ============================
+FAILED tests/testcopilot_generated/test_generated.py::TestAssignCoordsCustomIndex::test_assign_coords_preserves_custom_index
+FAILED tests/testcopilot_generated/test_generated.py::TestAssignCoordsCustomIndex::test_assign_coords_empty_dict_preserves_custom_index
+FAILED tests/testcopilot_generated/test_generated.py::TestAssignCoordsCustomIndex::test_assign_coords_preserves_custom_index_when_updating_other_coord
+FAILED tests/testcopilot_generated/test_generated.py::TestAssignCoordsCustomIndex::test_assign_coords_preserves_custom_index_when_updating_scalar_coord
+4 failed, 1 passed in 1.00s

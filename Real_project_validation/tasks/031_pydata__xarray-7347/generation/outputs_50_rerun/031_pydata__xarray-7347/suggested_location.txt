@@ -1,0 +1,1 @@
+`xarray/tests/test_dataset.py` (as a new test class `TestAssignCoordsCustomIndex` or as additional test methods in the existing `TestDataset` class)

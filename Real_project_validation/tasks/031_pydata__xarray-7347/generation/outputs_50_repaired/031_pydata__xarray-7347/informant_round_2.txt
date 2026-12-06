@@ -1,0 +1,14 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The test includes scenarios that fail on the fixed version (test_assign_coords_with_dataarray_preserves_other_custom_index and test_assign_coords_preserves_multiindex) and also includes tests that fail on both versions (e.g., test_assign_coords_preserves_custom_index_when_dropping_coord and test_assign_coords_preserves_custom_index_when_updating_scalar_coord fail on buggy but pass on fixed? Actually from output: on buggy, 7 failed; on fixed, 2 failed. The test_assign_coords_preserves_custom_index_when_dropping_coord and test_assign_coords_preserves_custom_index_when_updating_scalar_coord are not in the fixed failure list, so they pass on fixed. However, the test_assign_coords_with_dataarray_preserves_other_custom_index and test_assign_coords_preserves_multiindex fail on fixed, violating the requirement that the test must pass on fixed. Also, the test_assign_coords_preserves_multiindex uses set_index incorrectly (different dimensions), which is not a valid test for the issue. The test must be repaired to only include scenarios that fail on buggy and pass on fixed.",
+  "violations": [
+    "1. The test must align with the issue / functional requirement.",
+    "2. The test must be derived from the generated scenarios.",
+    "3. The test must not require fixed code.",
+    "4. The test must not contain a production-code patch.",
+    "5. The test must contain meaningful assertions.",
+    "6. The test must be consistent with Django regression-test methodology.",
+    "7. The test must be executable Python syntax.",
+    "8. The test must not use LeetCode style, from solution import Solution, or Solution()."
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The test includes invalid scenarios that fail on the fixed version (DataArray with conflicting index, multi-index with different dims) and some scenarios that fail on both versions (updating other coord, scalar coord). The test does not consistently align with the issue requirement.",
+  "violations": [
+    "1. The test must align with the issue / functional requirement.",
+    "2. The test must be derived from the generated scenarios.",
+    "5. The test must contain meaningful assertions.",
+    "6. The test must be consistent with Django regression-test methodology.",
+    "7. The test must be executable Python syntax."
+  ]
+}
