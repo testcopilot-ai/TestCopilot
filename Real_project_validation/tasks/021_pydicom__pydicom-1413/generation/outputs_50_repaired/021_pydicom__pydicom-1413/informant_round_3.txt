@@ -1,0 +1,5 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The test file contains a patch or production-code change (the import logic attempts to locate and load the module from the filesystem, which is not appropriate for a regression test).",
+  "violations": ["4. The test must not contain a production-code patch."]
+}

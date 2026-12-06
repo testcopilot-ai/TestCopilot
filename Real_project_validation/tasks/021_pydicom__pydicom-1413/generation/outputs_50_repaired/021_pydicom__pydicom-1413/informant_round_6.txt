@@ -1,0 +1,5 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The test file contains a patch or production-code change (the import logic attempts to locate and load the module from the filesystem, which is not a standard test import and may include modifications). Additionally, the test for whitespace in owner expects the buggy behavior (whitespace preserved) rather than the correct behavior (whitespace stripped), contradicting the scenario requirement.",
+  "violations": ["3", "4", "5"]
+}

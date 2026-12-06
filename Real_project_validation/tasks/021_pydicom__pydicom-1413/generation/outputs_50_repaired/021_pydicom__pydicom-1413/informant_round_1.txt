@@ -1,0 +1,9 @@
+{
+  "verdict": "FAIL",
+  "feedback": "The test file contains a patch-like fallback import and the last test assertion contradicts the scenario requirement (expects whitespace not stripped).",
+  "violations": [
+    "The test must not contain a production-code patch.",
+    "The test must contain meaningful assertions.",
+    "The test must be consistent with Django regression-test methodology."
+  ]
+}
