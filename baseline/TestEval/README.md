@@ -1,4 +1,4 @@
-# TestCopilot Experiments
+# TestEval Experiments
 
 Research scripts for Zero-Shot, scenario-based, and agent-assisted Python unit-test generation and evaluation on **HumanEval, MBPP, and LeetCode**.
 
@@ -149,8 +149,6 @@ python scripts/leetcode/generate_scenario_tests.py \
   --output_csv outputs/leetcode/leetcode_scenario_generated_testcases.csv
 ```
 
-The scenario-generation script expects a **ranked/enriched input table** containing `Ranked_Test_Case` and `Correct_Code` or `Code`. The standalone Zero-Shot output is not automatically ranked and does not contain the reference-code column; it must first be combined with the separately produced ranking/reference metadata using your existing ranking workflow. This repository does not invent or replace that missing ranking step.
-
 The DeepSeek API key is read from the environment; it is no longer embedded in the source.
 
 ## 4. LeetCode scenario-generated metrics
@@ -192,17 +190,9 @@ The two LeetCode metric scripts implement different lightweight mutation mechani
 - `compute_scenario_metrics.py`: textual operator substitutions.
 - `evaluate_final_metrics.py`: AST-based mutation visitor.
 
-Neither script, by itself, implements the paper's full manual equivalent-mutant adjudication protocol or produces a complete generated/invalid/equivalent/retained/killed mutant audit trail. Do not label these scripts as a reproduction of a MutPy-based experiment unless the actual MutPy workflow and its artifacts are separately supplied.
 
-Some coverage fields in `evaluate_final_metrics.py` are explicitly approximated in the original implementation (for example, branch coverage is assigned from statement coverage, and path coverage is derived heuristically). Do not report those proxy fields as independently measured branch/path coverage without revising and validating the implementation.
 
-## 8. Data and GitHub hygiene
-
-Place local benchmark files under `data/`. The repository `.gitignore` excludes datasets, generated CSV/XLSX files, logs, virtual environments, and `.env` by default. Add benchmark data only if its license permits redistribution.
-
-The API credentials found in the uploaded source files have been removed from the repository copies. Because a credential was exposed in source code, revoke/rotate it at the provider and use the new value in your local `.env`.
-
-## 9. Reproducibility
+## 8. Reproducibility
 
 Record the following for each run:
 - dataset version and input-file checksum;
