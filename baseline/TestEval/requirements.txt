@@ -1,0 +1,7 @@
+pandas>=2.0
+openpyxl>=3.1
+requests>=2.31
+python-dotenv>=1.0
+pytest>=7.4
+coverage>=7.3
+radon>=6.0

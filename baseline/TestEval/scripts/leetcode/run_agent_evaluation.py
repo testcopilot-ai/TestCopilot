@@ -1,0 +1,345 @@
+#!/usr/bin/env python3
+import argparse
+import os
+import json
+import re
+import time
+from typing import Tuple, Optional, Dict, Any, List
+
+import pandas as pd
+import requests
+
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass
+try:
+    from radon.metrics import mi_visit
+except ImportError:
+    mi_visit = None
+
+
+# =========================================================
+# API configuration (loaded from environment variables)
+# =========================================================
+DEEPSEEK_API_KEY = os.getenv("DEEPSEEK_API_KEY", "")
+DEEPSEEK_BASE_URL = os.getenv("DEEPSEEK_BASE_URL", "https://api.deepseek.com/v1")
+DEEPSEEK_MODEL = os.getenv("DEEPSEEK_MODEL", "deepseek-coder")
+
+
+# =========================================================
+# Helper utilities
+# =========================================================
+def s(x) -> str:
+    """Safe stringify: converts NaN/None to empty string."""
+    if x is None:
+        return ""
+    try:
+        if pd.isna(x):
+            return ""
+    except Exception:
+        pass
+    return str(x)
+
+
+def extract_method_name_from_signature(signature: str) -> str:
+    # Example: def checkIfPrerequisite(self, ...) -> ...
+    m = re.search(r"def\s+([A-Za-z_]\w*)\s*\(", signature or "")
+    return m.group(1) if m else ""
+
+
+def extract_method_name_from_code(code: str) -> str:
+    # Extract first method inside class Solution if signature column missing
+    if not code:
+        return ""
+    # Prefer "class Solution" scope
+    m = re.search(r"class\s+Solution\s*:\s*(?:.|\n)*?def\s+([A-Za-z_]\w*)\s*\(", code)
+    if m:
+        return m.group(1)
+    # fallback: any def
+    m2 = re.search(r"def\s+([A-Za-z_]\w*)\s*\(", code)
+    return m2.group(1) if m2 else ""
+
+
+def fix_testcase_method_calls(testcase: str, method_name: str) -> str:
+    """
+    Replace sol.<anything>(  with sol.<method_name>(
+    and self.solution.<anything>( with self.solution.<method_name>(
+    """
+    if not isinstance(testcase, str) or not testcase.strip() or not method_name:
+        return testcase
+
+    # Replace patterns like sol.foo( -> sol.method_name(
+    testcase = re.sub(r"\bsol\s*\.\s*[A-Za-z_]\w*\s*\(", f"sol.{method_name}(", testcase)
+
+    # Replace patterns like self.solution.foo( -> self.solution.method_name(
+    testcase = re.sub(r"\bself\s*\.\s*solution\s*\.\s*[A-Za-z_]\w*\s*\(",
+                      f"self.solution.{method_name}(", testcase)
+
+    # Replace patterns like Solution().foo( -> Solution().method_name(
+    testcase = re.sub(r"\bSolution\s*\(\s*\)\s*\.\s*[A-Za-z_]\w*\s*\(",
+                      f"Solution().{method_name}(", testcase)
+
+    return testcase
+
+
+# =========================================================
+# DeepSeek chat call
+# =========================================================
+def chat_with_deepseek(user_input: str, model: str = DEEPSEEK_MODEL) -> str:
+    """
+    DeepSeek Chat Completions (REST).
+    """
+    if not DEEPSEEK_API_KEY or "PASTE_YOUR" in DEEPSEEK_API_KEY:
+        return "Error: Missing API key. Please paste your rotated DeepSeek key into DEEPSEEK_API_KEY."
+
+    url = f"{DEEPSEEK_BASE_URL.rstrip('/')}/chat/completions"
+    headers = {
+        "Authorization": f"Bearer {DEEPSEEK_API_KEY}",
+        "Content-Type": "application/json",
+    }
+    payload = {
+        "model": model,
+        "messages": [
+            {"role": "system", "content": "You are a helpful assistant."},
+            {"role": "user", "content": user_input},
+        ],
+        "stream": False,
+        "temperature": 0.1,
+    }
+
+    try:
+        r = requests.post(url, headers=headers, data=json.dumps(payload), timeout=120)
+        if r.status_code != 200:
+            return f"Error: HTTP {r.status_code}: {r.text}"
+        data = r.json()
+        return data["choices"][0]["message"]["content"]
+    except Exception as e:
+        return f"Error: {e}"
+
+
+# =========================================================
+# YOUR AGENTS (UNCHANGED RULES)
+# =========================================================
+def informant_agent(functional_requirement, scenario, testcase, code):
+    if not all([functional_requirement, scenario, testcase, code]):
+        return "Error: Missing required inputs.", False
+    prompt = f"""
+    Validate the following inputs:
+    Functional Requirement: {functional_requirement}
+    Scenario: {scenario}
+    Test Case: {testcase}
+    Code: {code}
+
+    Check if all inputs are well-defined and consistent.
+    """
+    response = chat_with_deepseek(prompt)
+    return response, "valid" in response.lower()
+
+# Fixer Agent: Evaluates and fixes test cases
+def fixer_agent(functional_requirement, scenario, testcase, code):
+    evaluation_prompt = f"""
+    Functional Requirement: {functional_requirement}
+    Scenario: {scenario}
+    Test Case: {testcase}
+    Code: {code}
+
+    Evaluate the following:
+    1. Read the functional requirement, Scanerio generated by self-RAG, further look at the test cases and code.
+    2. Evaluate testcases based on the functional requirement and self-RAG. Understand user intention and evaluate test cases based on the given code.
+    3. Does the test case adequately cover the functional requirement?
+    4. Specify what was the reason behind if the test case passes or fails.
+    5. If it fails, rewrite the correct code of the failing test case based on functional requirement and and ensure
+    the logic is such that it would pass the corresponding testcase provided
+    4. Evaluate code coverage (branch coverage, line coverage, functional coverage, Test Case Effectiveness, Defect Detection Percentage (DDP) 
+    Function Coverage, Statement Coverage, Path Coverage, Shallow Coverage, Deep Coverage, Integration Coverage).
+    5. Evaluate test case effectiveness and give the total percentage of evaluation matrics above.
+    6.If starting code is provided look at the issues mentioned and attempt to fix them
+    7. Ensure that the signature of the function is the same as the one provided by the user
+    """
+    evaluation = chat_with_deepseek(evaluation_prompt)
+
+    if "fail" in evaluation.lower():
+        fix_prompt = f"""
+        The following test case and code have issues. Identify the problems and provide corrected versions:
+
+        Test Case:
+        {testcase}
+
+        Code:
+        {code}
+
+        Provide fixed test cases and code.
+        """
+        fixed_response = chat_with_deepseek(fix_prompt)
+        return evaluation, fixed_response
+
+    return evaluation, None
+
+
+# =========================================================
+# Helper function for maintainability calculation
+# =========================================================
+def compute_maintainability_metrics(code: str) -> float:
+    """
+    Computes Maintainability Index (MI) for the given code using Radon.
+    Returns MI in the range [0, 100]. If code is invalid, returns -1.
+    """
+    if not code or not isinstance(code, str) or mi_visit is None:
+        return -1.0
+
+    try:
+        # Radon MI calculation using mi_visit (multi=True returns value for multiple lines of code)
+        mi = mi_visit(code, multi=True)
+        return round(float(mi), 2)
+    except Exception as e:
+        return -1.0  # In case of any error during MI calculation, return -1
+
+
+# =========================================================
+# Pipeline
+# =========================================================
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--input_csv", required=True, help="Input CSV (e.g., leetcode_scenario_generated_tests.csv)")
+    parser.add_argument("--out_per_row", default="outputs/leetcode/agent_per_row.csv", help="Per-row output CSV")
+    parser.add_argument("--out_summary", default="outputs/leetcode/agent_summary.csv", help="Summary output CSV")
+    parser.add_argument("--limit", type=int, default=None, help="Limit the number of rows to process")
+
+    args = parser.parse_args()
+
+    os.makedirs(os.path.dirname(args.out_per_row) or ".", exist_ok=True)
+    os.makedirs(os.path.dirname(args.out_summary) or ".", exist_ok=True)
+    df = pd.read_csv(args.input_csv)
+
+    # Apply the limit if provided
+    if args.limit:
+        df = df.head(args.limit)  # This limits the rows to the first 'args.limit' rows
+
+    # Normalize column names (strip spaces)
+    df.columns = [c.strip() for c in df.columns]
+
+    # Expected columns (your dataset)
+    results: List[Dict[str, Any]] = []
+
+    pass_count = 0
+    fail_count = 0
+    invalid_count = 0
+
+    max_retries = 3
+
+    for idx, row in df.iterrows():
+        dataset_id = row.get("Dataset_ID", idx)
+
+        functional_requirement = s(row.get("functional_requirement"))
+        scenario = s(row.get("scenarios"))
+        testcase = s(row.get("testcases"))
+
+        # IMPORTANT: prevent leakage — send Buggy_Code to LLM, not correct 'code'
+        buggy_code = s(row.get("Buggy_Code"))
+        correct_code = s(row.get("code"))  # kept for your later metric pipeline (NOT sent to LLM)
+
+        # Method signature handling: if missing, infer from Buggy_Code (still no leakage)
+        method_signature = s(row.get("method_signature"))
+        method_name = extract_method_name_from_signature(method_signature)
+        if not method_name:
+            method_name = extract_method_name_from_code(buggy_code)
+
+        # Pre-fix testcase method calls BEFORE calling agents (doesn't change your prompts)
+        testcase_fixed = fix_testcase_method_calls(testcase, method_name)
+
+        # Informant Agent validation (unchanged rules)
+        informant_response, is_valid = informant_agent(
+            functional_requirement,
+            scenario,
+            testcase_fixed,
+            buggy_code  # LLM sees buggy only
+        )
+
+        if not is_valid:
+            invalid_count += 1
+            results.append({
+                "Dataset_ID": dataset_id,
+                "Status": "INVALID",
+                "Informant_Response": informant_response,
+                "Evaluation": "",
+                "Fixed_Response": "",
+                "Method_Inferred": method_name,
+                "Leakage_Prevented": True,
+                "Buggy_Code_Sent": True,
+                "Correct_Code_Sent": False,
+            })
+            continue
+
+        # Fixer Agent loop (unchanged rules)
+        retries = 0
+        final_eval = ""
+        final_fix = ""
+        status = "FAIL"
+
+        while retries < max_retries:
+            evaluation, fixed_response = fixer_agent(
+                functional_requirement,
+                scenario,
+                testcase_fixed,
+                buggy_code  # LLM sees buggy only
+            )
+            final_eval = evaluation
+            final_fix = fixed_response if fixed_response else ""
+
+            # Your original logic: if "pass" appears in evaluation, mark pass
+            if "pass" in (evaluation or "").lower():
+                status = "PASS"
+                break
+
+            retries += 1
+            # optional: small sleep to avoid rate limits
+            time.sleep(0.2)
+
+        if status == "PASS":
+            pass_count += 1
+        else:
+            fail_count += 1
+
+        # Calculate maintainability for both buggy and correct code
+        maintainability_metrics_buggy = compute_maintainability_metrics(buggy_code)
+        maintainability_metrics_correct = compute_maintainability_metrics(correct_code)
+
+        results.append({
+            "Dataset_ID": dataset_id,
+            "Status": status,
+            "Informant_Response": informant_response,
+            "Evaluation": final_eval,
+            "Fixed_Response": final_fix,
+            "Method_Inferred": method_name,
+            "Leakage_Prevented": True,
+            "Buggy_Code_Sent": True,
+            "Correct_Code_Sent": False,
+            "MI_Buggy": maintainability_metrics_buggy,  # Add buggy code MI
+            "MI_Correct": maintainability_metrics_correct,  # Add correct code MI
+            "Testcases_Original": testcase,
+            "Testcases_After_MethodFix": testcase_fixed,
+            "Buggy_Code": buggy_code,
+            "Correct_Code_Kept_Local": bool(correct_code.strip()),
+        })
+
+    out_df = pd.DataFrame(results)
+    out_df.to_csv(args.out_per_row, index=False)
+
+    summary = pd.DataFrame([{
+        "Rows_Total": len(df),
+        "Rows_Invalid": invalid_count,
+        "Rows_Pass": pass_count,
+        "Rows_Fail": fail_count,
+        "Leakage_Prevented": True,
+        "Model": DEEPSEEK_MODEL,
+    }])
+    summary.to_csv(args.out_summary, index=False)
+
+    print("DONE")
+    print(summary.to_string(index=False))
+
+
+if __name__ == "__main__":
+    main()
