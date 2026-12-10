@@ -87,7 +87,7 @@ For the standard MBPP JSONL format, `text` is the natural-language task descript
 ```bash
 python scripts/common/generate_zeroshot_tests.py \
   --dataset mbpp \
-  --input data/mbpp/mbpp.jsonl \
+  --input data/mbpp/mbpp_leetcode_schema.jsonl \
   --id-col task_id \
   --requirement-col text \
   --signature-col auto \
@@ -214,17 +214,3 @@ Record the following for each run:
 The generated output CSVs are local experiment artifacts and are intentionally not committed by default.
 
 
-## 10. Push to GitHub
-
-Create an empty repository on GitHub, then run these commands from the project folder:
-
-```bash
-git init
-git add .
-git commit -m "Prepare TestCopilot experimental scripts"
-git branch -M main
-git remote add origin https://github.com/YOUR-USERNAME/YOUR-REPOSITORY.git
-git push -u origin main
-```
-
-Replace the remote URL with your actual GitHub repository URL. Check `git status` and `git diff --cached` before committing to confirm that no dataset, generated result, `.env`, or private credential is staged.
