@@ -1,0 +1,84 @@
+{
+  "target_n": 34,
+  "acr_status_counts": {
+    "NO_STRICT_REGRESSION": 13,
+    "UNRESOLVED": 21
+  },
+  "historical_comparable_complete_case": {
+    "n": 13,
+    "both_success": 0,
+    "tc_only": 7,
+    "acr_only": 0,
+    "neither": 6,
+    "tc_valid": 7,
+    "acr_valid": 0,
+    "difference_pp": 53.84615384615385,
+    "mcnemar_exact_two_sided_p": 0.015625,
+    "paired_bootstrap_95ci_pp": [
+      23.076923076923077,
+      76.92307692307692
+    ]
+  },
+  "alternate_environment_complete_case": {
+    "n": 0,
+    "both_success": 0,
+    "tc_only": 0,
+    "acr_only": 0,
+    "neither": 0,
+    "tc_valid": 0,
+    "acr_valid": 0,
+    "difference_pp": null,
+    "mcnemar_exact_two_sided_p": null,
+    "paired_bootstrap_95ci_pp": null
+  },
+  "historical_tc_error_tasks": [
+    "django__django-10853",
+    "django__django-13824"
+  ],
+  "note": "Retrospective cohort. Complete-case results are conditional on executed tasks; historical interpreter identity is verified but exact historical dependency versions are not established. Offline compiled builds use private targets, not historical editable installs. Alternate environment results are not included in the historical comparison.",
+  "historical_cohort_sizes": {
+    "TestCopilot": 50,
+    "AutoCodeRover": 50
+  },
+  "common_task_count": 43,
+  "common_tasks_missing_revision_or_patch_metadata": [
+    "pydicom__pydicom-1139",
+    "pydicom__pydicom-1256",
+    "pydicom__pydicom-1413",
+    "pydicom__pydicom-901",
+    "pyvista__pyvista-4315",
+    "sqlfluff__sqlfluff-1517",
+    "sqlfluff__sqlfluff-1625",
+    "sqlfluff__sqlfluff-1733",
+    "sqlfluff__sqlfluff-1763"
+  ],
+  "TestCopilot_only_task_ids": [
+    "django_32332",
+    "django_32347",
+    "django__django-11133",
+    "pvlib__pvlib-python-1072",
+    "pvlib__pvlib-python-1154",
+    "pvlib__pvlib-python-1707",
+    "pvlib__pvlib-python-1854"
+  ],
+  "AutoCodeRover_only_task_ids": [
+    "astropy__astropy-13033",
+    "astropy__astropy-13438",
+    "astropy__astropy-14379",
+    "django__django-11239",
+    "mwaskom__seaborn-3276",
+    "psf__requests-2678",
+    "sympy__sympy-12472"
+  ],
+  "original_ACR_test_hash_matches": 34,
+  "bootstrap": {
+    "method": "paired percentile bootstrap",
+    "resamples": 10000,
+    "seed": 42,
+    "unit": "task pair",
+    "repository_clustering_adjustment": false
+  },
+  "unresolved_pairs": 21,
+  "historical_ACR_17_of_50_verified": false,
+  "interpretation": "Exploratory complete-case analysis; unresolved pairs are not coded as baseline failures. No full-cohort superiority inference."
+}
