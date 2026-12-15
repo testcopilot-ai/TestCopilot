@@ -1,0 +1,74 @@
+diff --git a/app/model/gptlitellm.py b/app/model/gptlitellm.py
+index 07e14315..191dd95b 100644
+--- a/app/model/gptlitellm.py
++++ b/app/model/gptlitellm.py
+@@ -81,12 +81,19 @@ class OpenaiLiteLLMModel(Model):
+             if response_format == "json_object":  # prefill
+                 messages.append({"role": "assistant", "content": prefill_content})
+ 
+-            response = litellm.completion(
+-                model=(
++            model_name = getattr(self, "model", None)
++
++            if model_name is None:
++                model_name = (
+                     self.name
+                     if not self.name.startswith("litellm-")
+                     else self.name[len("litellm-") :]
+-                ),
++                )
++
++            print("ACR_LITELLM_MODEL =", model_name)
++
++            response = litellm.completion(
++                model=model_name,
+                 messages=messages,
+                 temperature=common.MODEL_TEMP,
+                 max_tokens=1024,
+@@ -95,6 +102,20 @@ class OpenaiLiteLLMModel(Model):
+                 base_url=os.getenv("OPENAI_API_BASE_URL", None),
+                 stream=False,
+             )
++            # response = litellm.completion(
++            #     model=(
++            #         self.name
++            #         if not self.name.startswith("litellm-")
++            #         else self.name[len("litellm-") :]
++            #     ),
++            #     messages=messages,
++            #     temperature=common.MODEL_TEMP,
++            #     max_tokens=1024,
++            #     response_format={"type": response_format},
++            #     top_p=top_p,
++            #     base_url=os.getenv("OPENAI_API_BASE_URL", None),
++            #     stream=False,
++            # )
+             assert isinstance(response, ModelResponse)
+             resp_usage = response.usage
+             assert resp_usage is not None
+@@ -188,3 +209,15 @@ class Gpt4_0613LiteLLM(OpenaiLiteLLMModel):
+     def __init__(self):
+         super().__init__("litellm-gpt-4-0613", 0.00003, 0.00006)
+         self.note = "Not turbo. Up to Sep 2021."
++
++
++class DeepSeekChatLiteLLM(OpenaiLiteLLMModel):
++    def __init__(self):
++        super().__init__(
++            "litellm-deepseek-chat",
++            0.00000028,
++            0.00000042,
++            parallel_tool_call=True,
++        )
++        self.model = "deepseek/deepseek-chat"
++        self.note = "DeepSeek chat model via LiteLLM."
+diff --git a/app/model/register.py b/app/model/register.py
+index 077ea4b4..e387df3c 100644
+--- a/app/model/register.py
++++ b/app/model/register.py
+@@ -72,3 +72,5 @@ def register_all_models() -> None:
+ 
+     # register default model as selected
+     common.SELECTED_MODEL = gpt.Gpt35_Turbo0125()
++
++    common.register_model(gptlitellm.DeepSeekChatLiteLLM())
