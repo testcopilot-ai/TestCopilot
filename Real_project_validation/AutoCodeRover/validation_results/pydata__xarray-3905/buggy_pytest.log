@@ -1,0 +1,49 @@
+
+==================================== ERRORS ====================================
+____________________ ERROR collecting test_acr_generated.py ____________________
+test_acr_generated.py:3: in <module>
+    import xarray as xr
+xarray/__init__.py:3: in <module>
+    from . import testing, tutorial, ufuncs
+xarray/testing.py:8: in <module>
+    from xarray.core import duck_array_ops, formatting, utils
+xarray/core/duck_array_ops.py:15: in <module>
+    from . import dask_array_compat, dask_array_ops, dtypes, npcompat, nputils
+xarray/core/dask_array_ops.py:3: in <module>
+    from . import dtypes, nputils
+xarray/core/dtypes.py:41: in <module>
+    {np.bytes_, np.unicode_},  # numpy promotes to unicode
+                ^^^^^^^^^^^
+/home/furqan/miniconda3/envs/auto-code-rover/lib/python3.12/site-packages/numpy/__init__.py:778: in __getattr__
+    raise AttributeError(
+E   AttributeError: `np.unicode_` was removed in the NumPy 2.0 release. Use `np.str_` instead.
+=============================== warnings summary ===============================
+../../../../../miniconda3/envs/auto-code-rover/lib/python3.12/site-packages/_pytest/config/__init__.py:1434
+  /home/furqan/miniconda3/envs/auto-code-rover/lib/python3.12/site-packages/_pytest/config/__init__.py:1434: PytestConfigWarning: Unknown config option: env
+  
+    self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
+
+xarray/__init__.py:1
+  /home/furqan/ScenarioGenerated/auto-code-rover/acr_real_project_50_validation_output/pydata__xarray-3905/buggy_repo/xarray/__init__.py:1: DeprecationWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html
+    import pkg_resources
+
+xarray/core/dask_array_compat.py:16
+xarray/core/dask_array_compat.py:16
+  /home/furqan/ScenarioGenerated/auto-code-rover/acr_real_project_50_validation_output/pydata__xarray-3905/buggy_repo/xarray/core/dask_array_compat.py:16: DeprecationWarning: distutils Version classes are deprecated. Use packaging.version instead.
+    if LooseVersion(dask_version) >= LooseVersion("2.0.0"):
+
+xarray/core/dask_array_compat.py:149
+xarray/core/dask_array_compat.py:149
+  /home/furqan/ScenarioGenerated/auto-code-rover/acr_real_project_50_validation_output/pydata__xarray-3905/buggy_repo/xarray/core/dask_array_compat.py:149: DeprecationWarning: distutils Version classes are deprecated. Use packaging.version instead.
+    if LooseVersion(dask_version) >= LooseVersion("2.8.1"):
+
+xarray/core/dask_array_compat.py:186
+xarray/core/dask_array_compat.py:186
+  /home/furqan/ScenarioGenerated/auto-code-rover/acr_real_project_50_validation_output/pydata__xarray-3905/buggy_repo/xarray/core/dask_array_compat.py:186: DeprecationWarning: distutils Version classes are deprecated. Use packaging.version instead.
+    if LooseVersion(dask_version) > LooseVersion("2.9.0"):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+ERROR test_acr_generated.py - AttributeError: `np.unicode_` was removed in th...
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+8 warnings, 1 error in 1.47s

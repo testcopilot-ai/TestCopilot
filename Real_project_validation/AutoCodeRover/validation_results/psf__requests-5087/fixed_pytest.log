@@ -1,0 +1,18 @@
+
+==================================== ERRORS ====================================
+____________________ ERROR collecting test_acr_generated.py ____________________
+requests/__init__.py:57: in <module>
+    assert major == 1
+           ^^^^^^^^^^
+E   AssertionError
+
+During handling of the above exception, another exception occurred:
+test_acr_generated.py:2: in <module>
+    import requests
+requests/__init__.py:61: in <module>
+    raise RuntimeError('Requests dependency \'urllib3\' must be version >= 1.21.1, < 1.22!')
+E   RuntimeError: Requests dependency 'urllib3' must be version >= 1.21.1, < 1.22!
+=========================== short test summary info ============================
+ERROR test_acr_generated.py - RuntimeError: Requests dependency 'urllib3' mus...
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 0.33s
