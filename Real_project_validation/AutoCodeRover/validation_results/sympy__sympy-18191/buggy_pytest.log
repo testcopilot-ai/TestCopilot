@@ -1,0 +1,6 @@
+ImportError while loading conftest '/home/furqan/ScenarioGenerated/auto-code-rover/acr_real_project_50_validation_output/sympy__sympy-18191/buggy_repo/conftest.py'.
+conftest.py:11: in <module>
+    from sympy.utilities.runtests import setup_pprint, _get_doctest_blacklist
+sympy/__init__.py:21: in <module>
+    raise ImportError("SymPy now depends on mpmath as an external library. "
+E   ImportError: SymPy now depends on mpmath as an external library. See https://docs.sympy.org/latest/install.html#mpmath for more information.

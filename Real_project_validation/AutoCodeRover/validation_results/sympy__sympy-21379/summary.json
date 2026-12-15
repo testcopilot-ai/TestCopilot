@@ -1,0 +1,11 @@
+{
+  "task_id": "sympy__sympy-21379",
+  "repo": "sympy/sympy",
+  "generated_test": "/home/furqan/ScenarioGenerated/auto-code-rover/generated_tests_real_project_50_acr/real_project_50_same191/sympy__sympy-21379/test_solution.py",
+  "buggy_status": "FAIL",
+  "fixed_status": "FAIL",
+  "buggy_rc": 4,
+  "fixed_rc": 4,
+  "patch_rc": 0,
+  "final_status": "FAIL_BOTH_INVALID_OR_ENV"
+}
