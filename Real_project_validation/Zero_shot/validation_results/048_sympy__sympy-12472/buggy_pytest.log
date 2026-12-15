@@ -1,0 +1,298 @@
+.........F.....FFFFFF.FF....FF.F.FF.F...F.F.FFFFF..........              [100%]
+=================================== FAILURES ===================================
+__________________________ test_mul_is_real_imaginary __________________________
+
+    def test_mul_is_real_imaginary():
+        i = symbols('i', imaginary=True)
+>       ni = Symbol('ni', imaginary=False, complex=True)
+E       NameError: name 'Symbol' is not defined
+
+test_zeroshot_generated.py:161: NameError
+_______________________________ test_issue_8650 ________________________________
+
+    def test_issue_8650():
+>       n = Symbol('n', integer=True, nonnegative=True)
+E       NameError: name 'Symbol' is not defined
+
+test_zeroshot_generated.py:225: NameError
+_______________________________ test_issue_10304 _______________________________
+
+    def test_issue_10304():
+>       d = cos(1)**2 + sin(1)**2 - 1
+E       NameError: name 'cos' is not defined
+
+test_zeroshot_generated.py:230: NameError
+_____________________________ test_issue_2840_8155 _____________________________
+
+    def test_issue_2840_8155():
+        # Test that solve returns correct results for sin(3*x) + sin(6*x)
+>       result = solve(sin(3*x) + sin(6*x))
+E       NameError: name 'solve' is not defined
+
+test_zeroshot_generated.py:237: NameError
+_____________________________ test_holonomic_evalf _____________________________
+
+    def test_holonomic_evalf():
+        # Test that evalf returns correct string representation
+        from sympy.holonomic.holonomic import HolonomicFunction
+>       from sympy import Dx, sin
+E       ImportError: cannot import name 'Dx' from 'sympy' (/home/furqan/ScenarioGenerated/zeroshot_deepseek_validation_output/048_sympy__sympy-12472/buggy_repo/sympy/__init__.py)
+
+test_zeroshot_generated.py:255: ImportError
+_____________________________ test_polys_partfrac ______________________________
+
+    def test_polys_partfrac():
+>       from sympy import apart, factor, together, I, x
+E       ImportError: cannot import name 'x' from 'sympy' (/home/furqan/ScenarioGenerated/zeroshot_deepseek_validation_output/048_sympy__sympy-12472/buggy_repo/sympy/__init__.py)
+
+test_zeroshot_generated.py:263: ImportError
+____________________________ test_radsimp_fraction _____________________________
+
+    def test_radsimp_fraction():
+        from sympy.simplify.radsimp import fraction
+        from sympy import Mul
+>       u = Mul(2, x + 1, evaluate=False)
+E       NameError: name 'x' is not defined
+
+test_zeroshot_generated.py:270: NameError
+_____________________________ test_radsimp_ispow2 ______________________________
+
+    def test_radsimp_ispow2():
+        from sympy.simplify.radsimp import radsimp
+        # Test that radsimp works correctly
+        result = radsimp(1/(2 + sqrt(2)))
+        expected = (-sqrt(2) + 2)/2
+>       assert result == expected, f"Expected {expected}, got {result}"
+E       AssertionError: Expected 1 - sqrt(2)/2, got (2 - sqrt(2))/2
+E       assert (2 - sqrt(2))/2 == 1 - sqrt(2)/2
+
+test_zeroshot_generated.py:293: AssertionError
+_________________________ test_radsimp_fraction_denom __________________________
+
+    def test_radsimp_fraction_denom():
+        from sympy.simplify.radsimp import fraction
+        from sympy import exp, Mul
+        # Test fraction with exact flag
+>       u = Mul(2, x + 1, evaluate=False)
+E       NameError: name 'x' is not defined
+
+test_zeroshot_generated.py:299: NameError
+________________________ test_power_eval_power_neg_one _________________________
+
+    def test_power_eval_power_neg_one():
+        from sympy import I, sqrt
+        # Test that (1 + I)**(-1) works correctly
+        result = (1 + I)**(-1)
+        expected = (1 - I)/2
+>       assert result == expected, f"Expected {expected}, got {result}"
+E       AssertionError: Expected 1/2 - I/2, got (1 - I)/2
+E       assert (1 - I)/2 == 1/2 - I/2
+
+test_zeroshot_generated.py:349: AssertionError
+_________________________ test_add_eval_power_neg_one __________________________
+
+    def test_add_eval_power_neg_one():
+        from sympy import I
+        # Test that (3 + 4*I)**(-1) works correctly
+        result = (3 + 4*I)**(-1)
+        expected = (3 - 4*I)/25
+>       assert result == expected, f"Expected {expected}, got {result}"
+E       AssertionError: Expected 3/25 - 4*I/25, got (3 - 4*I)/25
+E       assert (3 - 4*I)/25 == 3/25 - 4*I/25
+
+test_zeroshot_generated.py:360: AssertionError
+____________________ test_add_eval_power_rational_negative _____________________
+
+    def test_add_eval_power_rational_negative():
+        from sympy import I, Rational
+        # Test that (3 + 4*I)**(-1/2) works correctly
+        result = (3 + 4*I)**Rational(-1, 2)
+        expected = (2 - I)/5
+>       assert result == expected, f"Expected {expected}, got {result}"
+E       AssertionError: Expected 2/5 - I/5, got (2 - I)/5
+E       assert (2 - I)/5 == 2/5 - I/5
+
+test_zeroshot_generated.py:380: AssertionError
+______________ test_add_eval_power_rational_negative_three_halves ______________
+
+    def test_add_eval_power_rational_negative_three_halves():
+        from sympy import I, Rational
+        # Test that (3 + 4*I)**(-3/2) works correctly
+        result = (3 + 4*I)**Rational(-3, 2)
+        expected = (2 - 11*I)/125
+>       assert result == expected, f"Expected {expected}, got {result}"
+E       AssertionError: Expected 2/125 - 11*I/125, got (2 - 11*I)/125
+E       assert (2 - 11*I)/125 == 2/125 - 11*I/125
+
+test_zeroshot_generated.py:400: AssertionError
+______________________ test_mul_eval_power_imaginary_sqrt ______________________
+
+    def test_mul_eval_power_imaginary_sqrt():
+        from sympy import I, sqrt, Mul
+        # Test sqrt of pure imaginary numbers
+        result = sqrt(2*I)
+        assert result == 1 + I, f"Expected 1 + I, got {result}"
+    
+        result = sqrt(-2*I)
+        assert result == 1 - I, f"Expected 1 - I, got {result}"
+    
+        result = sqrt(4*I)
+>       assert result == sqrt(2)*(1 + I), f"Expected sqrt(2)*(1 + I), got {result}"
+E       AssertionError: Expected sqrt(2)*(1 + I), got 2*sqrt(I)
+E       assert 2*sqrt(I) == (sqrt(2) * (1 + I))
+E        +  where sqrt(2) = <function sqrt at 0x71ef173f9d80>(2)
+
+test_zeroshot_generated.py:416: AssertionError
+___________________ test_mul_eval_power_imaginary_fractional ___________________
+
+    def test_mul_eval_power_imaginary_fractional():
+        from sympy import I, sqrt, Mul, Rational
+        # Test sqrt of fractional imaginary numbers
+        result = sqrt(I/2)
+        expected = Mul(S.Half, 1 + I, evaluate=False)
+        assert result == expected, f"Expected {expected}, got {result}"
+    
+        result = sqrt(-I/2)
+        expected = Mul(S.Half, 1 - I, evaluate=False)
+        assert result == expected, f"Expected {expected}, got {result}"
+    
+        result = sqrt(9*I/2)
+        expected = Mul(3, sqrt(I/2), evaluate=False)
+>       assert result == expected, f"Expected {expected}, got {result}"
+E       AssertionError: Expected 3*((1 + I)/2), got 3*(1 + I)/2
+E       assert 3*(1 + I)/2 == 3*((1 + I)/2)
+
+test_zeroshot_generated.py:445: AssertionError
+______________________ test_mul_eval_power_imaginary_one _______________________
+
+    def test_mul_eval_power_imaginary_one():
+        from sympy import I, sqrt
+        # Test sqrt of I
+        result = sqrt(I)
+        expected = sqrt(2)/2*(1 + I)
+>       assert result == expected, f"Expected {expected}, got {result}"
+E       AssertionError: Expected sqrt(2)*(1 + I)/2, got sqrt(I)
+E       assert sqrt(I) == sqrt(2)*(1 + I)/2
+
+test_zeroshot_generated.py:480: AssertionError
+____________________ test_mul_eval_power_imaginary_rational ____________________
+
+    def test_mul_eval_power_imaginary_rational():
+        from sympy import I, sqrt, Rational
+        # Test sqrt of rational imaginary numbers
+        result = sqrt(Rational(1, 2)*I)
+        expected = sqrt(2)/2*sqrt(I)
+>       assert result == expected, f"Expected {expected}, got {result}"
+E       AssertionError: Expected sqrt(2)*sqrt(I)/2, got (1 + I)/2
+E       assert (1 + I)/2 == sqrt(2)*sqrt(I)/2
+
+test_zeroshot_generated.py:506: AssertionError
+______________________ test_mul_eval_power_imaginary_abs _______________________
+
+    def test_mul_eval_power_imaginary_abs():
+        from sympy import I, sqrt, symbols, Mul, sign
+        i = symbols('i', imaginary=True)
+        # Test sqrt of imaginary numbers with absolute value
+        result = sqrt(3/i)
+        expected = Mul(sqrt(3), sqrt(-i)/abs(i), evaluate=False)
+        assert result == expected, f"Expected {expected}, got {result}"
+    
+        result = sqrt(-3/i)
+        expected = Mul(sqrt(3), sqrt(i)/abs(i), evaluate=False)
+>       assert result == expected, f"Expected {expected}, got {result}"
+E       AssertionError: Expected sqrt(3)*(sqrt(i)/Abs(i)), got sqrt(3)*sqrt(-1/i)
+E       assert sqrt(3)*sqrt(-1/i) == sqrt(3)*(sqrt(i)/Abs(i))
+
+test_zeroshot_generated.py:534: AssertionError
+________________ test_mul_eval_power_imaginary_pow_three_halves ________________
+
+    def test_mul_eval_power_imaginary_pow_three_halves():
+        from sympy import I, Pow, Rational
+        # Test Pow of imaginary numbers with exponent 3/2
+        result = Pow(2*I, Rational(3, 2))
+        expected = (1 + I)**3
+        assert result == expected, f"Expected {expected}, got {result}"
+    
+        result = Pow(-2*I, Rational(3, 2))
+        expected = (1 - I)**3
+        assert result == expected, f"Expected {expected}, got {result}"
+    
+        result = Pow(4*I, Rational(3, 2))
+        expected = 2*sqrt(2)*(1 + I)**3
+>       assert result == expected, f"Expected {expected}, got {result}"
+E       AssertionError: Expected 2*sqrt(2)*(1 + I)**3, got 8*I**(3/2)
+E       assert 8*I**(3/2) == 2*sqrt(2)*(1 + I)**3
+
+test_zeroshot_generated.py:549: AssertionError
+___________ test_mul_eval_power_imaginary_pow_negative_three_halves ____________
+
+    def test_mul_eval_power_imaginary_pow_negative_three_halves():
+        from sympy import I, Pow, Rational
+        # Test Pow of imaginary numbers with exponent -3/2
+        result = Pow(2*I, Rational(-3, 2))
+        expected = (1 - I)**3/8
+>       assert result == expected, f"Expected {expected}, got {result}"
+E       AssertionError: Expected (1 - I)**3/8, got (1 + I)**(-3)
+E       assert (1 + I)**(-3) == (1 - I)**3/8
+
+test_zeroshot_generated.py:560: AssertionError
+_________________ test_mul_eval_power_imaginary_pow_fractional _________________
+
+    def test_mul_eval_power_imaginary_pow_fractional():
+        from sympy import I, Pow, Rational
+        # Test Pow of imaginary numbers with fractional exponent
+        result = Pow(2*I, Rational(1, 3))
+        # Just check that it's a Pow object
+>       assert isinstance(result, Pow), f"Expected Pow, got {type(result)}"
+E       AssertionError: Expected Pow, got <class 'sympy.core.mul.Mul'>
+E       assert False
+E        +  where False = isinstance(2**(1/3)*I**(1/3), <class 'sympy.core.power.Pow'>)
+
+test_zeroshot_generated.py:571: AssertionError
+____________ test_mul_eval_power_imaginary_pow_negative_fractional _____________
+
+    def test_mul_eval_power_imaginary_pow_negative_fractional():
+        from sympy import I, Pow, Rational
+        # Test Pow of imaginary numbers with negative fractional exponent
+        result = Pow(2*I, Rational(-1, 3))
+>       assert isinstance(result, Pow), f"Expected Pow, got {type(result)}"
+E       AssertionError: Expected Pow, got <class 'sympy.core.mul.Mul'>
+E       assert False
+E        +  where False = isinstance(2**(2/3)/(2*I**(1/3)), <class 'sympy.core.power.Pow'>)
+
+test_zeroshot_generated.py:580: AssertionError
+=============================== warnings summary ===============================
+sympy/external/importtools.py:159
+  /home/furqan/ScenarioGenerated/zeroshot_deepseek_validation_output/048_sympy__sympy-12472/buggy_repo/sympy/external/importtools.py:159: DeprecationWarning: distutils Version classes are deprecated. Use packaging.version instead.
+    if LooseVersion(modversion) < LooseVersion(min_module_version):
+
+../../../../miniconda3/envs/furqan_env/lib/python3.10/site-packages/_pytest/config/__init__.py:1373
+  /home/furqan/miniconda3/envs/furqan_env/lib/python3.10/site-packages/_pytest/config/__init__.py:1373: PytestConfigWarning: Unknown config option: doctestplus
+  
+    self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED test_zeroshot_generated.py::test_mul_is_real_imaginary - NameError: na...
+FAILED test_zeroshot_generated.py::test_issue_8650 - NameError: name 'Symbol'...
+FAILED test_zeroshot_generated.py::test_issue_10304 - NameError: name 'cos' i...
+FAILED test_zeroshot_generated.py::test_issue_2840_8155 - NameError: name 'so...
+FAILED test_zeroshot_generated.py::test_holonomic_evalf - ImportError: cannot...
+FAILED test_zeroshot_generated.py::test_polys_partfrac - ImportError: cannot ...
+FAILED test_zeroshot_generated.py::test_radsimp_fraction - NameError: name 'x...
+FAILED test_zeroshot_generated.py::test_radsimp_ispow2 - AssertionError: Expe...
+FAILED test_zeroshot_generated.py::test_radsimp_fraction_denom - NameError: n...
+FAILED test_zeroshot_generated.py::test_power_eval_power_neg_one - AssertionE...
+FAILED test_zeroshot_generated.py::test_add_eval_power_neg_one - AssertionErr...
+FAILED test_zeroshot_generated.py::test_add_eval_power_rational_negative - As...
+FAILED test_zeroshot_generated.py::test_add_eval_power_rational_negative_three_halves
+FAILED test_zeroshot_generated.py::test_mul_eval_power_imaginary_sqrt - Asser...
+FAILED test_zeroshot_generated.py::test_mul_eval_power_imaginary_fractional
+FAILED test_zeroshot_generated.py::test_mul_eval_power_imaginary_one - Assert...
+FAILED test_zeroshot_generated.py::test_mul_eval_power_imaginary_rational - A...
+FAILED test_zeroshot_generated.py::test_mul_eval_power_imaginary_abs - Assert...
+FAILED test_zeroshot_generated.py::test_mul_eval_power_imaginary_pow_three_halves
+FAILED test_zeroshot_generated.py::test_mul_eval_power_imaginary_pow_negative_three_halves
+FAILED test_zeroshot_generated.py::test_mul_eval_power_imaginary_pow_fractional
+FAILED test_zeroshot_generated.py::test_mul_eval_power_imaginary_pow_negative_fractional
+22 failed, 37 passed, 2 warnings in 2.22s

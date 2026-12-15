@@ -1,0 +1,487 @@
+FFFFFFFFFF                                                               [100%]
+=================================== FAILURES ===================================
+___________ TestPairGridMultiIndex.test_pairplot_multiindex_columns ____________
+
+self = <test_zeroshot_generated.TestPairGridMultiIndex object at 0x7553d5a5d300>
+
+    def test_pairplot_multiindex_columns(self):
+        """pairplot should not raise KeyError with MultiIndex DataFrame."""
+        data = {
+            ("A", "1"): np.random.rand(100),
+            ("A", "2"): np.random.rand(100),
+            ("B", "1"): np.random.rand(100),
+            ("B", "2"): np.random.rand(100),
+        }
+        df = pd.DataFrame(data)
+        # This should not raise KeyError
+>       g = sns.pairplot(df)
+
+test_zeroshot_generated.py:21: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+seaborn/axisgrid.py:2144: in pairplot
+    grid.map_diag(histplot, **diag_kws)
+seaborn/axisgrid.py:1490: in map_diag
+    vector = self.data[var]
+../../../../miniconda3/envs/furqan_env/lib/python3.10/site-packages/pandas/core/frame.py:4119: in __getitem__
+    indexer = self.columns._get_indexer_strict(key, "columns")[1]
+../../../../miniconda3/envs/furqan_env/lib/python3.10/site-packages/pandas/core/indexes/multi.py:2782: in _get_indexer_strict
+    self._raise_if_missing(key, indexer, axis_name)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = MultiIndex([('A', '1'),
+            ('A', '2'),
+            ('B', '1'),
+            ('B', '2')],
+           )
+key = array(['A', '1'], dtype=object), indexer = array([ 0,  1, -1])
+axis_name = 'columns'
+
+    def _raise_if_missing(self, key, indexer, axis_name: str) -> None:
+        keyarr = key
+        if not isinstance(key, Index):
+            keyarr = com.asarray_tuplesafe(key)
+    
+        if len(keyarr) and not isinstance(keyarr[0], tuple):
+            # i.e. same condition for special case in MultiIndex._get_indexer_strict
+    
+            mask = indexer == -1
+            if mask.any():
+                check = self.levels[0].get_indexer(keyarr)
+                cmask = check == -1
+                if cmask.any():
+>                   raise KeyError(f"{keyarr[cmask]} not in index")
+E                   KeyError: "['1'] not in index"
+
+../../../../miniconda3/envs/furqan_env/lib/python3.10/site-packages/pandas/core/indexes/multi.py:2800: KeyError
+___________ TestPairGridMultiIndex.test_pairgrid_multiindex_columns ____________
+
+self = <test_zeroshot_generated.TestPairGridMultiIndex object at 0x7553d5a5ca90>
+
+    def test_pairgrid_multiindex_columns(self):
+        """PairGrid should handle MultiIndex columns directly."""
+        cols = pd.MultiIndex.from_arrays([["x", "y"], [1, 2]])
+        df = pd.DataFrame(np.random.rand(100, 2), columns=cols)
+        g = ag.PairGrid(df)
+        # This should not raise KeyError
+>       g.map_diag(sns.histplot)
+
+test_zeroshot_generated.py:32: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+seaborn/axisgrid.py:1490: in map_diag
+    vector = self.data[var]
+../../../../miniconda3/envs/furqan_env/lib/python3.10/site-packages/pandas/core/frame.py:4119: in __getitem__
+    indexer = self.columns._get_indexer_strict(key, "columns")[1]
+../../../../miniconda3/envs/furqan_env/lib/python3.10/site-packages/pandas/core/indexes/multi.py:2782: in _get_indexer_strict
+    self._raise_if_missing(key, indexer, axis_name)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = MultiIndex([('x', 1),
+            ('y', 2)],
+           )
+key = array(['x', 1], dtype=object), indexer = array([ 0, -1])
+axis_name = 'columns'
+
+    def _raise_if_missing(self, key, indexer, axis_name: str) -> None:
+        keyarr = key
+        if not isinstance(key, Index):
+            keyarr = com.asarray_tuplesafe(key)
+    
+        if len(keyarr) and not isinstance(keyarr[0], tuple):
+            # i.e. same condition for special case in MultiIndex._get_indexer_strict
+    
+            mask = indexer == -1
+            if mask.any():
+                check = self.levels[0].get_indexer(keyarr)
+                cmask = check == -1
+                if cmask.any():
+>                   raise KeyError(f"{keyarr[cmask]} not in index")
+E                   KeyError: '[1] not in index'
+
+../../../../miniconda3/envs/furqan_env/lib/python3.10/site-packages/pandas/core/indexes/multi.py:2800: KeyError
+___________ TestPairGridMultiIndex.test_pairplot_multiindex_with_hue ___________
+
+self = <test_zeroshot_generated.TestPairGridMultiIndex object at 0x7553d5a5c2b0>
+
+    def test_pairplot_multiindex_with_hue(self):
+        """pairplot with MultiIndex columns and hue should work."""
+        cols = pd.MultiIndex.from_arrays([["x", "y"], [1, 2]])
+        df = pd.DataFrame(np.random.rand(100, 2), columns=cols)
+        df["hue"] = np.random.choice(["a", "b"], 100)
+        # This should not raise KeyError
+>       g = sns.pairplot(df, hue="hue")
+
+test_zeroshot_generated.py:42: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+seaborn/axisgrid.py:2148: in pairplot
+    grid.map_diag(kdeplot, **diag_kws)
+seaborn/axisgrid.py:1490: in map_diag
+    vector = self.data[var]
+../../../../miniconda3/envs/furqan_env/lib/python3.10/site-packages/pandas/core/frame.py:4119: in __getitem__
+    indexer = self.columns._get_indexer_strict(key, "columns")[1]
+../../../../miniconda3/envs/furqan_env/lib/python3.10/site-packages/pandas/core/indexes/multi.py:2782: in _get_indexer_strict
+    self._raise_if_missing(key, indexer, axis_name)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = MultiIndex([(  'x',  1),
+            (  'y',  2),
+            ('hue', '')],
+           )
+key = array(['x', 1], dtype=object), indexer = array([ 0, -1])
+axis_name = 'columns'
+
+    def _raise_if_missing(self, key, indexer, axis_name: str) -> None:
+        keyarr = key
+        if not isinstance(key, Index):
+            keyarr = com.asarray_tuplesafe(key)
+    
+        if len(keyarr) and not isinstance(keyarr[0], tuple):
+            # i.e. same condition for special case in MultiIndex._get_indexer_strict
+    
+            mask = indexer == -1
+            if mask.any():
+                check = self.levels[0].get_indexer(keyarr)
+                cmask = check == -1
+                if cmask.any():
+>                   raise KeyError(f"{keyarr[cmask]} not in index")
+E                   KeyError: '[1] not in index'
+
+../../../../miniconda3/envs/furqan_env/lib/python3.10/site-packages/pandas/core/indexes/multi.py:2800: KeyError
+___________ TestPairGridMultiIndex.test_pairgrid_multiindex_map_diag ___________
+
+self = <test_zeroshot_generated.TestPairGridMultiIndex object at 0x7553d5a5c610>
+
+    def test_pairgrid_multiindex_map_diag(self):
+        """PairGrid.map_diag should work with MultiIndex columns."""
+        cols = pd.MultiIndex.from_arrays([["x", "y"], [1, 2]])
+        df = pd.DataFrame(np.random.rand(100, 2), columns=cols)
+        g = ag.PairGrid(df)
+        # This should not raise KeyError
+>       g.map_diag(sns.kdeplot)
+
+test_zeroshot_generated.py:52: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+seaborn/axisgrid.py:1490: in map_diag
+    vector = self.data[var]
+../../../../miniconda3/envs/furqan_env/lib/python3.10/site-packages/pandas/core/frame.py:4119: in __getitem__
+    indexer = self.columns._get_indexer_strict(key, "columns")[1]
+../../../../miniconda3/envs/furqan_env/lib/python3.10/site-packages/pandas/core/indexes/multi.py:2782: in _get_indexer_strict
+    self._raise_if_missing(key, indexer, axis_name)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = MultiIndex([('x', 1),
+            ('y', 2)],
+           )
+key = array(['x', 1], dtype=object), indexer = array([ 0, -1])
+axis_name = 'columns'
+
+    def _raise_if_missing(self, key, indexer, axis_name: str) -> None:
+        keyarr = key
+        if not isinstance(key, Index):
+            keyarr = com.asarray_tuplesafe(key)
+    
+        if len(keyarr) and not isinstance(keyarr[0], tuple):
+            # i.e. same condition for special case in MultiIndex._get_indexer_strict
+    
+            mask = indexer == -1
+            if mask.any():
+                check = self.levels[0].get_indexer(keyarr)
+                cmask = check == -1
+                if cmask.any():
+>                   raise KeyError(f"{keyarr[cmask]} not in index")
+E                   KeyError: '[1] not in index'
+
+../../../../miniconda3/envs/furqan_env/lib/python3.10/site-packages/pandas/core/indexes/multi.py:2800: KeyError
+____________ TestPairGridMultiIndex.test_pairplot_multiindex_corner ____________
+
+self = <test_zeroshot_generated.TestPairGridMultiIndex object at 0x7553d5a5c970>
+
+    def test_pairplot_multiindex_corner(self):
+        """pairplot with corner=True and MultiIndex columns."""
+        cols = pd.MultiIndex.from_arrays([["x", "y", "z"], [1, 2, 3]])
+        df = pd.DataFrame(np.random.rand(100, 3), columns=cols)
+        # This should not raise KeyError
+>       g = sns.pairplot(df, corner=True)
+
+test_zeroshot_generated.py:61: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+seaborn/axisgrid.py:2144: in pairplot
+    grid.map_diag(histplot, **diag_kws)
+seaborn/axisgrid.py:1490: in map_diag
+    vector = self.data[var]
+../../../../miniconda3/envs/furqan_env/lib/python3.10/site-packages/pandas/core/frame.py:4119: in __getitem__
+    indexer = self.columns._get_indexer_strict(key, "columns")[1]
+../../../../miniconda3/envs/furqan_env/lib/python3.10/site-packages/pandas/core/indexes/multi.py:2782: in _get_indexer_strict
+    self._raise_if_missing(key, indexer, axis_name)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = MultiIndex([('x', 1),
+            ('y', 2),
+            ('z', 3)],
+           )
+key = array(['x', 1], dtype=object), indexer = array([ 0, -1])
+axis_name = 'columns'
+
+    def _raise_if_missing(self, key, indexer, axis_name: str) -> None:
+        keyarr = key
+        if not isinstance(key, Index):
+            keyarr = com.asarray_tuplesafe(key)
+    
+        if len(keyarr) and not isinstance(keyarr[0], tuple):
+            # i.e. same condition for special case in MultiIndex._get_indexer_strict
+    
+            mask = indexer == -1
+            if mask.any():
+                check = self.levels[0].get_indexer(keyarr)
+                cmask = check == -1
+                if cmask.any():
+>                   raise KeyError(f"{keyarr[cmask]} not in index")
+E                   KeyError: '[1] not in index'
+
+../../../../miniconda3/envs/furqan_env/lib/python3.10/site-packages/pandas/core/indexes/multi.py:2800: KeyError
+_________ TestPairGridMultiIndex.test_pairplot_multiindex_vars_subset __________
+
+self = <test_zeroshot_generated.TestPairGridMultiIndex object at 0x7553d5a5ded0>
+
+    def test_pairplot_multiindex_vars_subset(self):
+        """pairplot with vars parameter and MultiIndex columns."""
+        cols = pd.MultiIndex.from_arrays([["x", "y", "z"], [1, 2, 3]])
+        df = pd.DataFrame(np.random.rand(100, 3), columns=cols)
+        selected_vars = [("x", 1), ("y", 2)]
+        # This should not raise KeyError
+>       g = sns.pairplot(df, vars=selected_vars)
+
+test_zeroshot_generated.py:71: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+seaborn/axisgrid.py:2144: in pairplot
+    grid.map_diag(histplot, **diag_kws)
+seaborn/axisgrid.py:1490: in map_diag
+    vector = self.data[var]
+../../../../miniconda3/envs/furqan_env/lib/python3.10/site-packages/pandas/core/frame.py:4119: in __getitem__
+    indexer = self.columns._get_indexer_strict(key, "columns")[1]
+../../../../miniconda3/envs/furqan_env/lib/python3.10/site-packages/pandas/core/indexes/multi.py:2782: in _get_indexer_strict
+    self._raise_if_missing(key, indexer, axis_name)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = MultiIndex([('x', 1),
+            ('y', 2),
+            ('z', 3)],
+           )
+key = array(['x', 1], dtype=object), indexer = array([ 0, -1])
+axis_name = 'columns'
+
+    def _raise_if_missing(self, key, indexer, axis_name: str) -> None:
+        keyarr = key
+        if not isinstance(key, Index):
+            keyarr = com.asarray_tuplesafe(key)
+    
+        if len(keyarr) and not isinstance(keyarr[0], tuple):
+            # i.e. same condition for special case in MultiIndex._get_indexer_strict
+    
+            mask = indexer == -1
+            if mask.any():
+                check = self.levels[0].get_indexer(keyarr)
+                cmask = check == -1
+                if cmask.any():
+>                   raise KeyError(f"{keyarr[cmask]} not in index")
+E                   KeyError: '[1] not in index'
+
+../../../../miniconda3/envs/furqan_env/lib/python3.10/site-packages/pandas/core/indexes/multi.py:2800: KeyError
+________ TestPairGridMultiIndex.test_pairplot_multiindex_diag_kind_hist ________
+
+self = <test_zeroshot_generated.TestPairGridMultiIndex object at 0x7553d5a5d900>
+
+    def test_pairplot_multiindex_diag_kind_hist(self):
+        """pairplot with diag_kind='hist' and MultiIndex columns."""
+        cols = pd.MultiIndex.from_arrays([["x", "y"], [1, 2]])
+        df = pd.DataFrame(np.random.rand(100, 2), columns=cols)
+        # This should not raise KeyError
+>       g = sns.pairplot(df, diag_kind="hist")
+
+test_zeroshot_generated.py:79: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+seaborn/axisgrid.py:2144: in pairplot
+    grid.map_diag(histplot, **diag_kws)
+seaborn/axisgrid.py:1490: in map_diag
+    vector = self.data[var]
+../../../../miniconda3/envs/furqan_env/lib/python3.10/site-packages/pandas/core/frame.py:4119: in __getitem__
+    indexer = self.columns._get_indexer_strict(key, "columns")[1]
+../../../../miniconda3/envs/furqan_env/lib/python3.10/site-packages/pandas/core/indexes/multi.py:2782: in _get_indexer_strict
+    self._raise_if_missing(key, indexer, axis_name)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = MultiIndex([('x', 1),
+            ('y', 2)],
+           )
+key = array(['x', 1], dtype=object), indexer = array([ 0, -1])
+axis_name = 'columns'
+
+    def _raise_if_missing(self, key, indexer, axis_name: str) -> None:
+        keyarr = key
+        if not isinstance(key, Index):
+            keyarr = com.asarray_tuplesafe(key)
+    
+        if len(keyarr) and not isinstance(keyarr[0], tuple):
+            # i.e. same condition for special case in MultiIndex._get_indexer_strict
+    
+            mask = indexer == -1
+            if mask.any():
+                check = self.levels[0].get_indexer(keyarr)
+                cmask = check == -1
+                if cmask.any():
+>                   raise KeyError(f"{keyarr[cmask]} not in index")
+E                   KeyError: '[1] not in index'
+
+../../../../miniconda3/envs/furqan_env/lib/python3.10/site-packages/pandas/core/indexes/multi.py:2800: KeyError
+________ TestPairGridMultiIndex.test_pairplot_multiindex_diag_kind_kde _________
+
+self = <test_zeroshot_generated.TestPairGridMultiIndex object at 0x7553d5a5d3c0>
+
+    def test_pairplot_multiindex_diag_kind_kde(self):
+        """pairplot with diag_kind='kde' and MultiIndex columns."""
+        cols = pd.MultiIndex.from_arrays([["x", "y"], [1, 2]])
+        df = pd.DataFrame(np.random.rand(100, 2), columns=cols)
+        # This should not raise KeyError
+>       g = sns.pairplot(df, diag_kind="kde")
+
+test_zeroshot_generated.py:88: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+seaborn/axisgrid.py:2148: in pairplot
+    grid.map_diag(kdeplot, **diag_kws)
+seaborn/axisgrid.py:1490: in map_diag
+    vector = self.data[var]
+../../../../miniconda3/envs/furqan_env/lib/python3.10/site-packages/pandas/core/frame.py:4119: in __getitem__
+    indexer = self.columns._get_indexer_strict(key, "columns")[1]
+../../../../miniconda3/envs/furqan_env/lib/python3.10/site-packages/pandas/core/indexes/multi.py:2782: in _get_indexer_strict
+    self._raise_if_missing(key, indexer, axis_name)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = MultiIndex([('x', 1),
+            ('y', 2)],
+           )
+key = array(['x', 1], dtype=object), indexer = array([ 0, -1])
+axis_name = 'columns'
+
+    def _raise_if_missing(self, key, indexer, axis_name: str) -> None:
+        keyarr = key
+        if not isinstance(key, Index):
+            keyarr = com.asarray_tuplesafe(key)
+    
+        if len(keyarr) and not isinstance(keyarr[0], tuple):
+            # i.e. same condition for special case in MultiIndex._get_indexer_strict
+    
+            mask = indexer == -1
+            if mask.any():
+                check = self.levels[0].get_indexer(keyarr)
+                cmask = check == -1
+                if cmask.any():
+>                   raise KeyError(f"{keyarr[cmask]} not in index")
+E                   KeyError: '[1] not in index'
+
+../../../../miniconda3/envs/furqan_env/lib/python3.10/site-packages/pandas/core/indexes/multi.py:2800: KeyError
+____________ TestPairGridMultiIndex.test_pairplot_multiindex_dropna ____________
+
+self = <test_zeroshot_generated.TestPairGridMultiIndex object at 0x7553d5a5c940>
+
+    def test_pairplot_multiindex_dropna(self):
+        """pairplot with dropna=True and MultiIndex columns."""
+        cols = pd.MultiIndex.from_arrays([["x", "y"], [1, 2]])
+        df = pd.DataFrame(np.random.rand(100, 2), columns=cols)
+        df.iloc[0, 0] = np.nan
+        # This should not raise KeyError
+>       g = sns.pairplot(df, dropna=True)
+
+test_zeroshot_generated.py:98: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+seaborn/axisgrid.py:2144: in pairplot
+    grid.map_diag(histplot, **diag_kws)
+seaborn/axisgrid.py:1490: in map_diag
+    vector = self.data[var]
+../../../../miniconda3/envs/furqan_env/lib/python3.10/site-packages/pandas/core/frame.py:4119: in __getitem__
+    indexer = self.columns._get_indexer_strict(key, "columns")[1]
+../../../../miniconda3/envs/furqan_env/lib/python3.10/site-packages/pandas/core/indexes/multi.py:2782: in _get_indexer_strict
+    self._raise_if_missing(key, indexer, axis_name)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = MultiIndex([('x', 1),
+            ('y', 2)],
+           )
+key = array(['x', 1], dtype=object), indexer = array([ 0, -1])
+axis_name = 'columns'
+
+    def _raise_if_missing(self, key, indexer, axis_name: str) -> None:
+        keyarr = key
+        if not isinstance(key, Index):
+            keyarr = com.asarray_tuplesafe(key)
+    
+        if len(keyarr) and not isinstance(keyarr[0], tuple):
+            # i.e. same condition for special case in MultiIndex._get_indexer_strict
+    
+            mask = indexer == -1
+            if mask.any():
+                check = self.levels[0].get_indexer(keyarr)
+                cmask = check == -1
+                if cmask.any():
+>                   raise KeyError(f"{keyarr[cmask]} not in index")
+E                   KeyError: '[1] not in index'
+
+../../../../miniconda3/envs/furqan_env/lib/python3.10/site-packages/pandas/core/indexes/multi.py:2800: KeyError
+___________ TestPairGridMultiIndex.test_pairplot_multiindex_markers ____________
+
+self = <test_zeroshot_generated.TestPairGridMultiIndex object at 0x7553d5a49060>
+
+    def test_pairplot_multiindex_markers(self):
+        """pairplot with markers and MultiIndex columns."""
+        cols = pd.MultiIndex.from_arrays([["x", "y"], [1, 2]])
+        df = pd.DataFrame(np.random.rand(100, 2), columns=cols)
+        df["hue"] = np.random.choice(["a", "b"], 100)
+        # This should not raise KeyError
+>       g = sns.pairplot(df, hue="hue", markers=["o", "s"])
+
+test_zeroshot_generated.py:108: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+seaborn/axisgrid.py:2148: in pairplot
+    grid.map_diag(kdeplot, **diag_kws)
+seaborn/axisgrid.py:1490: in map_diag
+    vector = self.data[var]
+../../../../miniconda3/envs/furqan_env/lib/python3.10/site-packages/pandas/core/frame.py:4119: in __getitem__
+    indexer = self.columns._get_indexer_strict(key, "columns")[1]
+../../../../miniconda3/envs/furqan_env/lib/python3.10/site-packages/pandas/core/indexes/multi.py:2782: in _get_indexer_strict
+    self._raise_if_missing(key, indexer, axis_name)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = MultiIndex([(  'x',  1),
+            (  'y',  2),
+            ('hue', '')],
+           )
+key = array(['x', 1], dtype=object), indexer = array([ 0, -1])
+axis_name = 'columns'
+
+    def _raise_if_missing(self, key, indexer, axis_name: str) -> None:
+        keyarr = key
+        if not isinstance(key, Index):
+            keyarr = com.asarray_tuplesafe(key)
+    
+        if len(keyarr) and not isinstance(keyarr[0], tuple):
+            # i.e. same condition for special case in MultiIndex._get_indexer_strict
+    
+            mask = indexer == -1
+            if mask.any():
+                check = self.levels[0].get_indexer(keyarr)
+                cmask = check == -1
+                if cmask.any():
+>                   raise KeyError(f"{keyarr[cmask]} not in index")
+E                   KeyError: '[1] not in index'
+
+../../../../miniconda3/envs/furqan_env/lib/python3.10/site-packages/pandas/core/indexes/multi.py:2800: KeyError
+=========================== short test summary info ============================
+FAILED test_zeroshot_generated.py::TestPairGridMultiIndex::test_pairplot_multiindex_columns
+FAILED test_zeroshot_generated.py::TestPairGridMultiIndex::test_pairgrid_multiindex_columns
+FAILED test_zeroshot_generated.py::TestPairGridMultiIndex::test_pairplot_multiindex_with_hue
+FAILED test_zeroshot_generated.py::TestPairGridMultiIndex::test_pairgrid_multiindex_map_diag
+FAILED test_zeroshot_generated.py::TestPairGridMultiIndex::test_pairplot_multiindex_corner
+FAILED test_zeroshot_generated.py::TestPairGridMultiIndex::test_pairplot_multiindex_vars_subset
+FAILED test_zeroshot_generated.py::TestPairGridMultiIndex::test_pairplot_multiindex_diag_kind_hist
+FAILED test_zeroshot_generated.py::TestPairGridMultiIndex::test_pairplot_multiindex_diag_kind_kde
+FAILED test_zeroshot_generated.py::TestPairGridMultiIndex::test_pairplot_multiindex_dropna
+FAILED test_zeroshot_generated.py::TestPairGridMultiIndex::test_pairplot_multiindex_markers
+10 failed in 15.50s

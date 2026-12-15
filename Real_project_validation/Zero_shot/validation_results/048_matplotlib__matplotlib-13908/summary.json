@@ -1,0 +1,11 @@
+{
+  "task": "048_matplotlib__matplotlib-13908",
+  "repo": "matplotlib/matplotlib",
+  "generated_test": "/home/furqan/ScenarioGenerated/zeroshot_deepseek_real_project_output/048_matplotlib__matplotlib-13908/test_zeroshot_generated.py",
+  "buggy_status": "FAIL",
+  "fixed_status": "FAIL",
+  "buggy_rc": 1,
+  "fixed_rc": 1,
+  "patch_rc": 0,
+  "final_status": "FAIL_BOTH_INVALID_OR_ENV"
+}

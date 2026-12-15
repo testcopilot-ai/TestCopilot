@@ -1,0 +1,28 @@
+[PATCH APPLY FAILED]
+error: patch failed: django/db/backends/postgresql/client.py:17
+error: django/db/backends/postgresql/client.py: patch does not apply
+
+
+--- RETRY ---
+Checking patch django/db/backends/postgresql/client.py...
+error: while searching for:
+        dbname = conn_params.get('database', '')
+        user = conn_params.get('user', '')
+        passwd = conn_params.get('password', '')
+
+        if user:
+            args += ['-U', user]
+
+error: patch failed: django/db/backends/postgresql/client.py:17
+error: while searching for:
+        subprocess_env = os.environ.copy()
+        if passwd:
+            subprocess_env['PGPASSWORD'] = str(passwd)
+        try:
+            # Allow SIGINT to pass to psql to abort queries.
+            signal.signal(signal.SIGINT, signal.SIG_IGN)
+
+error: patch failed: django/db/backends/postgresql/client.py:30
+Applying patch django/db/backends/postgresql/client.py with 2 rejects...
+Rejected hunk #1.
+Rejected hunk #2.

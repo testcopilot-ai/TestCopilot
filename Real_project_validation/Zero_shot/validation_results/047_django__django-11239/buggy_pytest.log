@@ -1,0 +1,130 @@
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+______________ TestPostgreSQLClientSSL.test_ssl_parameters_passed ______________
+
+self = <test_zeroshot_generated.TestPostgreSQLClientSSL object at 0x72bbb2daa0e0>
+
+    def test_ssl_parameters_passed(self):
+        """SSL parameters should be set as environment variables."""
+        dbinfo = {
+            'database': 'testdb',
+            'user': 'testuser',
+            'host': 'testhost',
+            'port': '5432',
+            'sslmode': 'verify-full',
+            'sslrootcert': '/etc/ssl/certs/ca-certificates.crt',
+            'sslcert': '/home/user/.postgresql/postgresql.crt',
+            'sslkey': '/home/user/.postgresql/postgresql.key',
+        }
+>       args, pg_env = self._run_it(dbinfo)
+
+test_zeroshot_generated.py:42: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <test_zeroshot_generated.TestPostgreSQLClientSSL object at 0x72bbb2daa0e0>
+dbinfo = {'database': 'testdb', 'host': 'testhost', 'port': '5432', 'sslcert': '/home/user/.postgresql/postgresql.crt', ...}
+
+    def _run_it(self, dbinfo):
+        """
+        Run runshell_db with mocked subprocess.run.
+        Returns (command_line_args, pg_env_dict).
+        """
+        self.subprocess_args = None
+        self.pg_env = {}
+    
+        def _mock_subprocess_run(*args, env=os.environ, **kwargs):
+            self.subprocess_args = list(*args)
+            # Collect all PG* environment variables
+            self.pg_env = {key: env[key] for key in env if key.startswith('PG')}
+            return subprocess.CompletedProcess(self.subprocess_args, 0)
+    
+        with mock.patch('subprocess.run', new=_mock_subprocess_run):
+>           DatabaseClient.runshell_db(dbinfo)
+E           AttributeError: type object 'DatabaseClient' has no attribute 'runshell_db'. Did you mean: 'runshell'?
+
+test_zeroshot_generated.py:27: AttributeError
+_____________ TestPostgreSQLClientSSL.test_ssl_parameters_not_set ______________
+
+self = <test_zeroshot_generated.TestPostgreSQLClientSSL object at 0x72bbb2daa950>
+
+    def test_ssl_parameters_not_set(self):
+        """When no SSL parameters are provided, no PGSSL* env vars should be set."""
+        dbinfo = {
+            'database': 'testdb',
+            'user': 'testuser',
+            'host': 'testhost',
+            'port': '5432',
+        }
+>       args, pg_env = self._run_it(dbinfo)
+
+test_zeroshot_generated.py:61: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <test_zeroshot_generated.TestPostgreSQLClientSSL object at 0x72bbb2daa950>
+dbinfo = {'database': 'testdb', 'host': 'testhost', 'port': '5432', 'user': 'testuser'}
+
+    def _run_it(self, dbinfo):
+        """
+        Run runshell_db with mocked subprocess.run.
+        Returns (command_line_args, pg_env_dict).
+        """
+        self.subprocess_args = None
+        self.pg_env = {}
+    
+        def _mock_subprocess_run(*args, env=os.environ, **kwargs):
+            self.subprocess_args = list(*args)
+            # Collect all PG* environment variables
+            self.pg_env = {key: env[key] for key in env if key.startswith('PG')}
+            return subprocess.CompletedProcess(self.subprocess_args, 0)
+    
+        with mock.patch('subprocess.run', new=_mock_subprocess_run):
+>           DatabaseClient.runshell_db(dbinfo)
+E           AttributeError: type object 'DatabaseClient' has no attribute 'runshell_db'. Did you mean: 'runshell'?
+
+test_zeroshot_generated.py:27: AttributeError
+_____________ TestPostgreSQLClientSSL.test_ssl_partial_parameters ______________
+
+self = <test_zeroshot_generated.TestPostgreSQLClientSSL object at 0x72bbb2daa560>
+
+    def test_ssl_partial_parameters(self):
+        """Only provided SSL parameters should be set."""
+        dbinfo = {
+            'database': 'testdb',
+            'user': 'testuser',
+            'host': 'testhost',
+            'port': '5432',
+            'sslmode': 'require',
+            'sslcert': '/home/user/.postgresql/postgresql.crt',
+        }
+>       args, pg_env = self._run_it(dbinfo)
+
+test_zeroshot_generated.py:80: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <test_zeroshot_generated.TestPostgreSQLClientSSL object at 0x72bbb2daa560>
+dbinfo = {'database': 'testdb', 'host': 'testhost', 'port': '5432', 'sslcert': '/home/user/.postgresql/postgresql.crt', ...}
+
+    def _run_it(self, dbinfo):
+        """
+        Run runshell_db with mocked subprocess.run.
+        Returns (command_line_args, pg_env_dict).
+        """
+        self.subprocess_args = None
+        self.pg_env = {}
+    
+        def _mock_subprocess_run(*args, env=os.environ, **kwargs):
+            self.subprocess_args = list(*args)
+            # Collect all PG* environment variables
+            self.pg_env = {key: env[key] for key in env if key.startswith('PG')}
+            return subprocess.CompletedProcess(self.subprocess_args, 0)
+    
+        with mock.patch('subprocess.run', new=_mock_subprocess_run):
+>           DatabaseClient.runshell_db(dbinfo)
+E           AttributeError: type object 'DatabaseClient' has no attribute 'runshell_db'. Did you mean: 'runshell'?
+
+test_zeroshot_generated.py:27: AttributeError
+=========================== short test summary info ============================
+FAILED test_zeroshot_generated.py::TestPostgreSQLClientSSL::test_ssl_parameters_passed
+FAILED test_zeroshot_generated.py::TestPostgreSQLClientSSL::test_ssl_parameters_not_set
+FAILED test_zeroshot_generated.py::TestPostgreSQLClientSSL::test_ssl_partial_parameters
+3 failed in 0.55s

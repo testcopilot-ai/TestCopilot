@@ -1,0 +1,158 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_____________________ test_context_processor_returns_none ______________________
+
+    @override_settings(
+        TEMPLATES=[
+            {
+                "BACKEND": "django.template.backends.django.DjangoTemplates",
+                "OPTIONS": {
+                    "context_processors": [
+                        "django.template.context_processors.request",
+                        "test_context_processors.context_processor_returning_none",
+                    ],
+                },
+            }
+        ],
+    )
+    def test_context_processor_returns_none():
+>       request = HttpRequest()
+
+test_zeroshot_generated.py:29: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+django/http/request.py:65: in __init__
+    self.GET = QueryDict(mutable=True)
+django/http/request.py:514: in __init__
+    self.encoding = encoding or settings.DEFAULT_CHARSET
+django/conf/__init__.py:86: in __getattr__
+    val = getattr(_wrapped, name)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <UserSettingsHolder>, name = 'DEFAULT_CHARSET'
+
+    def __getattr__(self, name):
+        if not name.isupper() or name in self._deleted:
+            raise AttributeError
+>       return getattr(self.default_settings, name)
+E       AttributeError: 'object' object has no attribute 'DEFAULT_CHARSET'
+
+django/conf/__init__.py:262: AttributeError
+
+During handling of the above exception, another exception occurred:
+
+args = (), kwargs = {}, context = None
+
+    @wraps(func)
+    def inner(*args, **kwargs):
+>       with self as context:
+
+django/test/utils.py:440: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+django/test/utils.py:408: in __exit__
+    self.disable()
+django/test/utils.py:502: in disable
+    new_value = getattr(settings, key, None)
+django/conf/__init__.py:84: in __getattr__
+    self._setup(name)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <LazySettings [Unevaluated]>, name = 'TEMPLATES'
+
+    def _setup(self, name=None):
+        """
+        Load the settings module pointed to by the environment variable. This
+        is used the first time settings are needed, if the user hasn't
+        configured settings manually.
+        """
+        settings_module = os.environ.get(ENVIRONMENT_VARIABLE)
+        if not settings_module:
+            desc = ("setting %s" % name) if name else "settings"
+>           raise ImproperlyConfigured(
+                "Requested %s, but settings are not configured. "
+                "You must either define the environment variable %s "
+                "or call settings.configure() before accessing settings."
+                % (desc, ENVIRONMENT_VARIABLE)
+            )
+E           django.core.exceptions.ImproperlyConfigured: Requested setting TEMPLATES, but settings are not configured. You must either define the environment variable DJANGO_SETTINGS_MODULE or call settings.configure() before accessing settings.
+
+django/conf/__init__.py:64: ImproperlyConfigured
+____________________ test_context_processor_returns_string _____________________
+
+    @override_settings(
+        TEMPLATES=[
+            {
+                "BACKEND": "django.template.backends.django.DjangoTemplates",
+                "OPTIONS": {
+                    "context_processors": [
+                        "django.template.context_processors.request",
+                        "test_context_processors.context_processor_returning_string",
+                    ],
+                },
+            }
+        ],
+    )
+    def test_context_processor_returns_string():
+>       request = HttpRequest()
+
+test_zeroshot_generated.py:50: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+django/http/request.py:65: in __init__
+    self.GET = QueryDict(mutable=True)
+django/http/request.py:514: in __init__
+    self.encoding = encoding or settings.DEFAULT_CHARSET
+django/conf/__init__.py:86: in __getattr__
+    val = getattr(_wrapped, name)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <UserSettingsHolder>, name = 'DEFAULT_CHARSET'
+
+    def __getattr__(self, name):
+        if not name.isupper() or name in self._deleted:
+            raise AttributeError
+>       return getattr(self.default_settings, name)
+E       AttributeError: 'object' object has no attribute 'DEFAULT_CHARSET'
+
+django/conf/__init__.py:262: AttributeError
+
+During handling of the above exception, another exception occurred:
+
+args = (), kwargs = {}, context = None
+
+    @wraps(func)
+    def inner(*args, **kwargs):
+>       with self as context:
+
+django/test/utils.py:440: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+django/test/utils.py:408: in __exit__
+    self.disable()
+django/test/utils.py:502: in disable
+    new_value = getattr(settings, key, None)
+django/conf/__init__.py:84: in __getattr__
+    self._setup(name)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <LazySettings [Unevaluated]>, name = 'TEMPLATES'
+
+    def _setup(self, name=None):
+        """
+        Load the settings module pointed to by the environment variable. This
+        is used the first time settings are needed, if the user hasn't
+        configured settings manually.
+        """
+        settings_module = os.environ.get(ENVIRONMENT_VARIABLE)
+        if not settings_module:
+            desc = ("setting %s" % name) if name else "settings"
+>           raise ImproperlyConfigured(
+                "Requested %s, but settings are not configured. "
+                "You must either define the environment variable %s "
+                "or call settings.configure() before accessing settings."
+                % (desc, ENVIRONMENT_VARIABLE)
+            )
+E           django.core.exceptions.ImproperlyConfigured: Requested setting TEMPLATES, but settings are not configured. You must either define the environment variable DJANGO_SETTINGS_MODULE or call settings.configure() before accessing settings.
+
+django/conf/__init__.py:64: ImproperlyConfigured
+=========================== short test summary info ============================
+FAILED test_zeroshot_generated.py::test_context_processor_returns_none - djan...
+FAILED test_zeroshot_generated.py::test_context_processor_returns_string - dj...
+2 failed in 1.70s
