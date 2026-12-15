@@ -1,0 +1,21 @@
+
+==================================== ERRORS ====================================
+_ ERROR collecting acr_real_project_50_validation_output/mwaskom__seaborn-2576/fixed_repo/test_acr_generated.py _
+ImportError while importing test module '/home/furqan/ScenarioGenerated/auto-code-rover/acr_real_project_50_validation_output/mwaskom__seaborn-2576/fixed_repo/test_acr_generated.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/home/furqan/miniconda3/envs/auto-code-rover/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test_acr_generated.py:4: in <module>
+    import seaborn as sns
+seaborn/__init__.py:2: in <module>
+    from .rcmod import *  # noqa: F401,F403
+    ^^^^^^^^^^^^^^^^^^^^
+seaborn/rcmod.py:3: in <module>
+    import matplotlib as mpl
+E   ModuleNotFoundError: No module named 'matplotlib'
+=========================== short test summary info ============================
+ERROR test_acr_generated.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 1.19s

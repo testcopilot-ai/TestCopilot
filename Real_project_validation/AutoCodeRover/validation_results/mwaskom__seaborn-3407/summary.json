@@ -1,0 +1,11 @@
+{
+  "task_id": "mwaskom__seaborn-3407",
+  "repo": "mwaskom/seaborn",
+  "generated_test": "/home/furqan/ScenarioGenerated/auto-code-rover/generated_tests_real_project_50_acr/real_project_50_same191/mwaskom__seaborn-3407/test_solution.py",
+  "buggy_status": "FAIL",
+  "fixed_status": "FAIL",
+  "buggy_rc": 2,
+  "fixed_rc": 2,
+  "patch_rc": 0,
+  "final_status": "FAIL_BOTH_INVALID_OR_ENV"
+}

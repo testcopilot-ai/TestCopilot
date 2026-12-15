@@ -1,0 +1,22 @@
+
+==================================== ERRORS ====================================
+_ ERROR collecting acr_real_project_50_validation_output/django__django-12796/buggy_repo/test_acr_generated.py _
+ImportError while importing test module '/home/furqan/ScenarioGenerated/auto-code-rover/acr_real_project_50_validation_output/django__django-12796/buggy_repo/test_acr_generated.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/home/furqan/miniconda3/envs/auto-code-rover/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test_acr_generated.py:3: in <module>
+    from django.core.management import call_command
+django/core/management/__init__.py:17: in <module>
+    from django.conf import settings
+django/conf/__init__.py:19: in <module>
+    from django.utils.deprecation import RemovedInDjango51Warning
+django/utils/deprecation.py:4: in <module>
+    from asgiref.sync import iscoroutinefunction, markcoroutinefunction, sync_to_async
+E   ModuleNotFoundError: No module named 'asgiref'
+=========================== short test summary info ============================
+ERROR test_acr_generated.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 0.38s
