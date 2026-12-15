@@ -1,0 +1,182 @@
+[
+  {
+    "source": "Real_project_validation/task_selection/swebench_balanced_50_LOCAL.csv",
+    "category": "cohort_snapshot",
+    "sha256": "2b1a506cd70d45115a55d99875ef9c01bd9245570904012f0733758064ffd3a9",
+    "archived_as": "Historical_Selection_Evidence/Real_project_validation/task_selection/swebench_balanced_50_LOCAL.csv"
+  },
+  {
+    "source": "Real_project_validation/task_selection/swebench_balanced_50_COMPLETE.csv",
+    "category": "cohort_snapshot",
+    "sha256": "b76bbae52378c4495ebcdeb4e9589594225081af2fa33c7fc30a278598d32d17",
+    "archived_as": "Historical_Selection_Evidence/Real_project_validation/task_selection/swebench_balanced_50_COMPLETE.csv"
+  },
+  {
+    "source": "Real_project_validation/task_selection/swebench_balanced_50_LOCAL_ENRICHED.csv",
+    "category": "cohort_snapshot",
+    "sha256": "e2abc6b5691d235d2954b4d67fd81fbfeac9eb8d2d661fc5f7c566ccfe730cb3",
+    "archived_as": "Historical_Selection_Evidence/Real_project_validation/task_selection/swebench_balanced_50_LOCAL_ENRICHED.csv"
+  },
+  {
+    "source": "Real_project_validation/task_selection/swebench_balanced_50_LOCAL_ENRICHED.before_add_remaining_repos.csv",
+    "category": "cohort_snapshot",
+    "sha256": "fedb41fc8fabe54afe63c0f60a6a092be1ff855c73995545541b2fef0360f62e",
+    "archived_as": "Historical_Selection_Evidence/Real_project_validation/task_selection/swebench_balanced_50_LOCAL_ENRICHED.before_add_remaining_repos.csv"
+  },
+  {
+    "source": "Real_project_validation/SWEbench_50_replication/selection/swebench_balanced_50_LOCAL.csv",
+    "category": "cohort_snapshot",
+    "sha256": "075030275a5a7563b0b3a9845440843db572958ca6e51c882d55aeb8297f88d3",
+    "archived_as": "Historical_Selection_Evidence/Real_project_validation/SWEbench_50_replication/selection/swebench_balanced_50_LOCAL.csv"
+  },
+  {
+    "source": "Real_project_validation/SWEbench_50_replication/selection/swebench_balanced_50_COMPLETE.csv",
+    "category": "cohort_snapshot",
+    "sha256": "2efee1097ae2d85cc0b8469b2ff0e9805ec2874da6c122125cb6c0cb48635127",
+    "archived_as": "Historical_Selection_Evidence/Real_project_validation/SWEbench_50_replication/selection/swebench_balanced_50_COMPLETE.csv"
+  },
+  {
+    "source": "Real_project_validation/SWEbench_50_replication/selection/swebench_balanced_50_LOCAL_ENRICHED.csv",
+    "category": "cohort_snapshot",
+    "sha256": "6e9bc269e61e36e3c3e221476479a1c5efdebdb6a41af1e2fe7633bc40b90229",
+    "archived_as": "Historical_Selection_Evidence/Real_project_validation/SWEbench_50_replication/selection/swebench_balanced_50_LOCAL_ENRICHED.csv"
+  },
+  {
+    "source": "Real_project_validation/SWEbench_50_replication/selection/swebench_balanced_50_LOCAL_ENRICHED.before_add_remaining_repos.csv",
+    "category": "cohort_snapshot",
+    "sha256": "f13476d414e2add41fcc6b4f86d64c8515c3826f6f59b13669a801d21917e63d",
+    "archived_as": "Historical_Selection_Evidence/Real_project_validation/SWEbench_50_replication/selection/swebench_balanced_50_LOCAL_ENRICHED.before_add_remaining_repos.csv"
+  },
+  {
+    "source": "Real_project_validation/SWEbench_50_replication_v2/selection/swebench_balanced_50_LOCAL.csv",
+    "category": "cohort_snapshot",
+    "sha256": "7a2213d9e37bede90539c50d403cb381b655a41848fb68838d58a071c8466501",
+    "archived_as": "Historical_Selection_Evidence/Real_project_validation/SWEbench_50_replication_v2/selection/swebench_balanced_50_LOCAL.csv"
+  },
+  {
+    "source": "Real_project_validation/SWEbench_50_replication_v2/selection/swebench_balanced_50_COMPLETE.csv",
+    "category": "cohort_snapshot",
+    "sha256": "4f4c9ece62618a51dfc8c757ac0ffb0f9cd0f416292078ab746b4a2d4e0d9920",
+    "archived_as": "Historical_Selection_Evidence/Real_project_validation/SWEbench_50_replication_v2/selection/swebench_balanced_50_COMPLETE.csv"
+  },
+  {
+    "source": "Real_project_validation/SWEbench_50_replication_v2/selection/swebench_balanced_50_LOCAL_ENRICHED.csv",
+    "category": "cohort_snapshot",
+    "sha256": "9cabbcffcfb5ac5e46849c1d8adf84d5139565221feb7afd7804096b875e6a1a",
+    "archived_as": "Historical_Selection_Evidence/Real_project_validation/SWEbench_50_replication_v2/selection/swebench_balanced_50_LOCAL_ENRICHED.csv"
+  },
+  {
+    "source": "Real_project_validation/SWEbench_50_replication_v2/selection/swebench_balanced_50_LOCAL_ENRICHED.before_add_remaining_repos.csv",
+    "category": "cohort_snapshot",
+    "sha256": "cc37669d57ccc45c5bfe5a1a109e65fa535b39e24bdc66448f763b7908609165",
+    "archived_as": "Historical_Selection_Evidence/Real_project_validation/SWEbench_50_replication_v2/selection/swebench_balanced_50_LOCAL_ENRICHED.before_add_remaining_repos.csv"
+  },
+  {
+    "source": "final_github_package/Real_project_validation/Real_world_projects/selection/swebench_balanced_50_LOCAL.csv",
+    "category": "cohort_snapshot",
+    "sha256": "7a2213d9e37bede90539c50d403cb381b655a41848fb68838d58a071c8466501",
+    "archived_as": "Historical_Selection_Evidence/Real_project_validation/SWEbench_50_replication_v2/selection/swebench_balanced_50_LOCAL.csv"
+  },
+  {
+    "source": "github_upload_tmp/Real_project_validation/Real_world_projects/selection/swebench_balanced_50_LOCAL.csv",
+    "category": "cohort_snapshot",
+    "sha256": "7a2213d9e37bede90539c50d403cb381b655a41848fb68838d58a071c8466501",
+    "archived_as": "Historical_Selection_Evidence/Real_project_validation/SWEbench_50_replication_v2/selection/swebench_balanced_50_LOCAL.csv"
+  },
+  {
+    "source": "github_upload_tmp/Real_project_validation/Real_world_projects/selection/swebench_balanced_50_COMPLETE.csv",
+    "category": "cohort_snapshot",
+    "sha256": "4f4c9ece62618a51dfc8c757ac0ffb0f9cd0f416292078ab746b4a2d4e0d9920",
+    "archived_as": "Historical_Selection_Evidence/Real_project_validation/SWEbench_50_replication_v2/selection/swebench_balanced_50_COMPLETE.csv"
+  },
+  {
+    "source": "github_upload_tmp/Real_project_validation/Real_world_projects/selection/swebench_balanced_50_LOCAL_ENRICHED.csv",
+    "category": "cohort_snapshot",
+    "sha256": "9cabbcffcfb5ac5e46849c1d8adf84d5139565221feb7afd7804096b875e6a1a",
+    "archived_as": "Historical_Selection_Evidence/Real_project_validation/SWEbench_50_replication_v2/selection/swebench_balanced_50_LOCAL_ENRICHED.csv"
+  },
+  {
+    "source": "github_upload_tmp/Real_project_validation/Real_world_projects/selection/swebench_balanced_50_LOCAL_ENRICHED.before_add_remaining_repos.csv",
+    "category": "cohort_snapshot",
+    "sha256": "cc37669d57ccc45c5bfe5a1a109e65fa535b39e24bdc66448f763b7908609165",
+    "archived_as": "Historical_Selection_Evidence/Real_project_validation/SWEbench_50_replication_v2/selection/swebench_balanced_50_LOCAL_ENRICHED.before_add_remaining_repos.csv"
+  },
+  {
+    "source": "Real_project_validation/SWEbench_50_replication_v2/excluded_replaced_tasks/013_astropy__astropy-13438/EXCLUSION_REASON.md",
+    "category": "replacement_reason",
+    "sha256": "e593dc8999be55ef2265556ef257f629beef9c3d0dba034d6f57776426bb25a5",
+    "archived_as": "Historical_Selection_Evidence/Real_project_validation/SWEbench_50_replication_v2/excluded_replaced_tasks/013_astropy__astropy-13438/EXCLUSION_REASON.md"
+  },
+  {
+    "source": "Real_project_validation/SWEbench_50_replication_v2/excluded_replaced_tasks/024_astropy__astropy-14379/EXCLUSION_REASON.md",
+    "category": "replacement_reason",
+    "sha256": "391de2de0aa4ca79de394d7d2c505d6113852103b2e474b6d1c4042bc2438b54",
+    "archived_as": "Historical_Selection_Evidence/Real_project_validation/SWEbench_50_replication_v2/excluded_replaced_tasks/024_astropy__astropy-14379/EXCLUSION_REASON.md"
+  },
+  {
+    "source": "Real_project_validation/SWEbench_50_replication_v2/excluded_replaced_tasks/035_astropy__astropy-13033/EXCLUSION_REASON.md",
+    "category": "replacement_reason",
+    "sha256": "cadbfc0b930a14b18f07bf5b6c9979bcbb446c9dd35d774553ad380a71527d2d",
+    "archived_as": "Historical_Selection_Evidence/Real_project_validation/SWEbench_50_replication_v2/excluded_replaced_tasks/035_astropy__astropy-13033/EXCLUSION_REASON.md"
+  },
+  {
+    "source": "Real_project_validation/outputs_50_leakage_controlled_v2/preflight_50.csv",
+    "category": "validation_preflight",
+    "sha256": "546f80678f6d725179b0031604980e85071372a6100f91d6adb7be88154dff32",
+    "archived_as": "Historical_Selection_Evidence/Real_project_validation/outputs_50_leakage_controlled_v2/preflight_50.csv"
+  },
+  {
+    "source": "auto-code-rover/final_matched_cohort/final_matched_34_exclusions.json",
+    "category": "paired_exclusions",
+    "sha256": "2cf6b96fbf9554ad94133883b4c931dfe6e8c62f3ea2cfc749ddefb7270f3113",
+    "archived_as": "Historical_Selection_Evidence/auto-code-rover/final_matched_cohort/final_matched_34_exclusions.json"
+  },
+  {
+    "source": "auto-code-rover/matched_43_preflight.json",
+    "category": "paired_preflight",
+    "sha256": "3d50a3040425555385e98a8de647201fbf56af201686b791b5b0cc34f470c663",
+    "archived_as": "Historical_Selection_Evidence/auto-code-rover/matched_43_preflight.json"
+  },
+  {
+    "source": "auto-code-rover/matched_43_preflight_v2.json",
+    "category": "paired_preflight",
+    "sha256": "c9f7594a808cc2fe91f78da047a55504dd25d601818e3d675d82ee6bc9be6fd8",
+    "archived_as": "Historical_Selection_Evidence/auto-code-rover/matched_43_preflight_v2.json"
+  },
+  {
+    "source": "auto-code-rover/acr_paired34_20261211_155555/metadata_exclusions_9.json",
+    "category": "paired_metadata_exclusions",
+    "sha256": "2cf6b96fbf9554ad94133883b4c931dfe6e8c62f3ea2cfc749ddefb7270f3113",
+    "archived_as": "Historical_Selection_Evidence/auto-code-rover/final_matched_cohort/final_matched_34_exclusions.json"
+  },
+  {
+    "source": "select_swebench_real_project_sample_LOCAL.py",
+    "category": "selection_implementation",
+    "sha256": "541a249b36ce88829a54b1d17b78e038d774bd10ba0eac29572dcf13a874f65a",
+    "archived_as": "Historical_Selection_Evidence/select_swebench_real_project_sample_LOCAL.py"
+  },
+  {
+    "source": "preflight_swebench50.py",
+    "category": "preflight_implementation",
+    "sha256": "c8152a342821bd6c6b124dbed6350ac3000588b84e7ac018bd6c1b152345af4a",
+    "archived_as": "Historical_Selection_Evidence/preflight_swebench50.py"
+  },
+  {
+    "source": "auto-code-rover/reproduction_pilot_20261215_133351/README.md",
+    "category": "generation_pilot",
+    "sha256": "da61c2fe8c8a6b03664ac15212733b69cdf01c5e792b1adc55a8c1db9ed0e2e3",
+    "archived_as": "Historical_Selection_Evidence/auto-code-rover/reproduction_pilot_20261215_133351/README.md"
+  },
+  {
+    "source": "auto-code-rover/reproduction_pilot_20261215_133351/reproduction_command.sh",
+    "category": "generation_pilot",
+    "sha256": "969b929349203bd2e26060482804fef45c3307228132e39123c4c7f3e642ceba",
+    "archived_as": "Historical_Selection_Evidence/auto-code-rover/reproduction_pilot_20261215_133351/reproduction_command.sh"
+  },
+  {
+    "source": "auto-code-rover/reproduction_pilot_20261215_133351/pilot_results.jsonl",
+    "category": "generation_pilot",
+    "sha256": "0b36c9f92e97472aa492aa987572bfa143f5f852b0635d2134bae83fda4d1e38",
+    "archived_as": "Historical_Selection_Evidence/auto-code-rover/reproduction_pilot_20261215_133351/pilot_results.jsonl"
+  }
+]

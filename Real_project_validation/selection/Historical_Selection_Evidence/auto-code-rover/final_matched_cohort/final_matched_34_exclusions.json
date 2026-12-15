@@ -1,0 +1,65 @@
+[
+  {
+    "task_id": "pydicom__pydicom-1139",
+    "reasons": [
+      "NO_BASE_COMMIT",
+      "NO_DEVELOPER_PATCH"
+    ]
+  },
+  {
+    "task_id": "pydicom__pydicom-1256",
+    "reasons": [
+      "NO_BASE_COMMIT",
+      "NO_DEVELOPER_PATCH"
+    ]
+  },
+  {
+    "task_id": "pydicom__pydicom-1413",
+    "reasons": [
+      "NO_BASE_COMMIT",
+      "NO_DEVELOPER_PATCH"
+    ]
+  },
+  {
+    "task_id": "pydicom__pydicom-901",
+    "reasons": [
+      "NO_BASE_COMMIT",
+      "NO_DEVELOPER_PATCH"
+    ]
+  },
+  {
+    "task_id": "pyvista__pyvista-4315",
+    "reasons": [
+      "NO_BASE_COMMIT",
+      "NO_DEVELOPER_PATCH"
+    ]
+  },
+  {
+    "task_id": "sqlfluff__sqlfluff-1517",
+    "reasons": [
+      "NO_BASE_COMMIT",
+      "NO_DEVELOPER_PATCH"
+    ]
+  },
+  {
+    "task_id": "sqlfluff__sqlfluff-1625",
+    "reasons": [
+      "NO_BASE_COMMIT",
+      "NO_DEVELOPER_PATCH"
+    ]
+  },
+  {
+    "task_id": "sqlfluff__sqlfluff-1733",
+    "reasons": [
+      "NO_BASE_COMMIT",
+      "NO_DEVELOPER_PATCH"
+    ]
+  },
+  {
+    "task_id": "sqlfluff__sqlfluff-1763",
+    "reasons": [
+      "NO_BASE_COMMIT",
+      "NO_DEVELOPER_PATCH"
+    ]
+  }
+]
