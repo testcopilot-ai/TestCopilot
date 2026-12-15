@@ -1,0 +1,71 @@
+FFFF                                                                     [100%]
+=================================== FAILURES ===================================
+_______________________ test_sqrt_reciprocal_tan_complex _______________________
+
+    def test_sqrt_reciprocal_tan_complex():
+        # This should not raise RecursionError
+>       result = sqrt(1 / tan(1 + I))
+
+test_zeroshot_generated.py:6: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+sympy/functions/elementary/miscellaneous.py:128: in sqrt
+    return Pow(arg, S.Half, evaluate=evaluate)
+sympy/core/cache.py:94: in wrapper
+    retval = cfunc(*args, **kwargs)
+sympy/core/power.py:300: in __new__
+    obj = b._eval_power(e)
+sympy/core/power.py:373: in _eval_power
+    return Pow(b.conjugate()/Abs(b)**2, other)
+sympy/core/cache.py:94: in wrapper
+    retval = cfunc(*args, **kwargs)
+sympy/core/power.py:300: in __new__
+    obj = b._eval_power(e)
+E   RecursionError: maximum recursion depth exceeded
+!!! Recursion detected (same locals & position)
+___________________ test_sqrt_reciprocal_imaginary_symbolic ____________________
+
+    def test_sqrt_reciprocal_imaginary_symbolic():
+        i = Symbol('i', imaginary=True)
+        result = sqrt(3 / i)
+        expected = 1 / sqrt(i) * sqrt(3)
+>       assert result == expected
+E       assert sqrt(3)*(sqrt(-i)/Abs(i)) == sqrt(3)/sqrt(i)
+
+test_zeroshot_generated.py:14: AssertionError
+____________________ test_sqrt_reciprocal_imaginary_numeric ____________________
+
+    def test_sqrt_reciprocal_imaginary_numeric():
+        # Test with a purely imaginary number
+        result = sqrt(1 / (3*I))
+        expected = 1 / sqrt(3*I)
+>       assert result == expected
+E       assert sqrt(3)*sqrt(-I)/3 == sqrt(3)/(3*sqrt(I))
+
+test_zeroshot_generated.py:20: AssertionError
+_________________________ test_sqrt_reciprocal_complex _________________________
+
+    def test_sqrt_reciprocal_complex():
+        # Test with a general complex number
+        result = sqrt(1 / (2 + 3*I))
+        expected = 1 / sqrt(2 + 3*I)
+>       assert result == expected
+E       assert sqrt(13)*sqrt(2 - 3*I)/13 == 1/sqrt(2 + 3*I)
+
+test_zeroshot_generated.py:26: AssertionError
+=============================== warnings summary ===============================
+sympy/external/importtools.py:159
+  /home/furqan/ScenarioGenerated/zeroshot_deepseek_validation_output/034_sympy__sympy-18191/buggy_repo/sympy/external/importtools.py:159: DeprecationWarning: distutils Version classes are deprecated. Use packaging.version instead.
+    if LooseVersion(modversion) < LooseVersion(min_module_version):
+
+../../../../miniconda3/envs/furqan_env/lib/python3.10/site-packages/_pytest/config/__init__.py:1373
+  /home/furqan/miniconda3/envs/furqan_env/lib/python3.10/site-packages/_pytest/config/__init__.py:1373: PytestConfigWarning: Unknown config option: doctestplus
+  
+    self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED test_zeroshot_generated.py::test_sqrt_reciprocal_tan_complex - Recursi...
+FAILED test_zeroshot_generated.py::test_sqrt_reciprocal_imaginary_symbolic - ...
+FAILED test_zeroshot_generated.py::test_sqrt_reciprocal_imaginary_numeric - a...
+FAILED test_zeroshot_generated.py::test_sqrt_reciprocal_complex - assert sqrt...
+4 failed, 2 warnings in 0.74s

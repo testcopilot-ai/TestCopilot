@@ -1,0 +1,17 @@
+error: patch failed: seaborn/_oldcore.py:149
+error: seaborn/_oldcore.py: patch does not apply
+
+
+--- RETRY ---
+Checking patch seaborn/_oldcore.py...
+error: while searching for:
+            # Use a value that's in the original data vector
+            value = self.lookup_table[key]
+        except KeyError:
+            # Use the colormap to interpolate between existing datapoints
+            # (e.g. in the context of making a continuous legend)
+            try:
+
+error: patch failed: seaborn/_oldcore.py:149
+Applying patch seaborn/_oldcore.py with 1 reject...
+Rejected hunk #1.

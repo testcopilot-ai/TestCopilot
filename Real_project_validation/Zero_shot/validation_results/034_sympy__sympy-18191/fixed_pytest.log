@@ -1,0 +1,37 @@
+..FF                                                                     [100%]
+=================================== FAILURES ===================================
+____________________ test_sqrt_reciprocal_imaginary_numeric ____________________
+
+    def test_sqrt_reciprocal_imaginary_numeric():
+        # Test with a purely imaginary number
+        result = sqrt(1 / (3*I))
+        expected = 1 / sqrt(3*I)
+>       assert result == expected
+E       assert sqrt(3)*sqrt(-I)/3 == sqrt(3)/(3*sqrt(I))
+
+test_zeroshot_generated.py:20: AssertionError
+_________________________ test_sqrt_reciprocal_complex _________________________
+
+    def test_sqrt_reciprocal_complex():
+        # Test with a general complex number
+        result = sqrt(1 / (2 + 3*I))
+        expected = 1 / sqrt(2 + 3*I)
+>       assert result == expected
+E       assert sqrt(13)*sqrt(2 - 3*I)/13 == 1/sqrt(2 + 3*I)
+
+test_zeroshot_generated.py:26: AssertionError
+=============================== warnings summary ===============================
+sympy/external/importtools.py:159
+  /home/furqan/ScenarioGenerated/zeroshot_deepseek_validation_output/034_sympy__sympy-18191/fixed_repo/sympy/external/importtools.py:159: DeprecationWarning: distutils Version classes are deprecated. Use packaging.version instead.
+    if LooseVersion(modversion) < LooseVersion(min_module_version):
+
+../../../../miniconda3/envs/furqan_env/lib/python3.10/site-packages/_pytest/config/__init__.py:1373
+  /home/furqan/miniconda3/envs/furqan_env/lib/python3.10/site-packages/_pytest/config/__init__.py:1373: PytestConfigWarning: Unknown config option: doctestplus
+  
+    self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED test_zeroshot_generated.py::test_sqrt_reciprocal_imaginary_numeric - a...
+FAILED test_zeroshot_generated.py::test_sqrt_reciprocal_complex - assert sqrt...
+2 failed, 2 passed, 2 warnings in 0.59s

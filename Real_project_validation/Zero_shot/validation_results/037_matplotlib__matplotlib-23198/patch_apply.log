@@ -1,0 +1,64 @@
+error: patch failed: lib/matplotlib/legend.py:162
+error: lib/matplotlib/legend.py: patch does not apply
+
+
+--- RETRY ---
+Checking patch lib/matplotlib/backends/qt_editor/figureoptions.py...
+Hunk #1 succeeded at 242 (offset 12 lines).
+Checking patch lib/matplotlib/legend.py...
+error: while searching for:
+
+        loc='upper right', bbox_to_anchor=(0.5, 0.5)
+
+ncol : int, default: 1
+    The number of columns that the legend has.
+
+prop : None or `matplotlib.font_manager.FontProperties` or dict
+    The font properties of the legend. If None (default), the current
+    :data:`matplotlib.rcParams` will be used.
+
+error: patch failed: lib/matplotlib/legend.py:162
+error: while searching for:
+        borderaxespad=None,  # pad between the axes and legend border
+        columnspacing=None,  # spacing between columns
+
+        ncol=1,     # number of columns
+        mode=None,  # horizontal distribution of columns: None or "expand"
+
+        fancybox=None,  # True: fancy box, False: rounded box, None: rcParam
+
+error: patch failed: lib/matplotlib/legend.py:317
+error: while searching for:
+        frameon=None,         # draw frame
+        handler_map=None,
+        title_fontproperties=None,  # properties for the legend title
+    ):
+        """
+        Parameters
+
+error: patch failed: lib/matplotlib/legend.py:333
+Hunk #4 succeeded at 468 (offset 45 lines).
+Hunk #5 succeeded at 615 (offset 29 lines).
+error: while searching for:
+                handles_and_labels.append((handlebox, textbox))
+
+        columnbox = []
+        # array_split splits n handles_and_labels into ncol columns, with the
+        # first n%ncol columns having an extra entry.  filter(len, ...) handles
+        # the case where n < ncol: the last ncol-n columns are empty and get
+        # filtered out.
+        for handles_and_labels_column \
+                in filter(len, np.array_split(handles_and_labels, self._ncol)):
+            # pack handlebox and labelbox into itembox
+            itemboxes = [HPacker(pad=0,
+                                 sep=self.handletextpad * fontsize,
+
+error: patch failed: lib/matplotlib/legend.py:767
+Applied patch lib/matplotlib/backends/qt_editor/figureoptions.py cleanly.
+Applying patch lib/matplotlib/legend.py with 4 rejects...
+Rejected hunk #1.
+Rejected hunk #2.
+Rejected hunk #3.
+Hunk #4 applied cleanly.
+Hunk #5 applied cleanly.
+Rejected hunk #6.

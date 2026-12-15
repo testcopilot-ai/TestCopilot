@@ -1,0 +1,17 @@
+
+==================================== ERRORS ====================================
+_________________ ERROR collecting test_zeroshot_generated.py __________________
+requests/__init__.py:59: in <module>
+    assert minor <= 22
+E   AssertionError
+
+During handling of the above exception, another exception occurred:
+test_zeroshot_generated.py:1: in <module>
+    import requests
+requests/__init__.py:61: in <module>
+    raise RuntimeError('Requests dependency \'urllib3\' must be version >= 1.21.1, < 1.22!')
+E   RuntimeError: Requests dependency 'urllib3' must be version >= 1.21.1, < 1.22!
+=========================== short test summary info ============================
+ERROR test_zeroshot_generated.py - RuntimeError: Requests dependency 'urllib3...
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 0.60s

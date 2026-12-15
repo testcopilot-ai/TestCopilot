@@ -1,0 +1,30 @@
+error: patch failed: astropy/timeseries/core.py:55
+error: astropy/timeseries/core.py: patch does not apply
+
+
+--- RETRY ---
+Checking patch astropy/timeseries/core.py...
+error: while searching for:
+    _required_columns_relax = False
+
+    def _check_required_columns(self):
+
+        if not self._required_columns_enabled:
+            return
+
+error: patch failed: astropy/timeseries/core.py:55
+error: while searching for:
+
+            elif self.colnames[:len(required_columns)] != required_columns:
+
+                raise ValueError("{} object is invalid - expected '{}' "
+                                 "as the first column{} but found '{}'"
+                                 .format(self.__class__.__name__, required_columns[0], plural, self.colnames[0]))
+
+            if (self._required_columns_relax
+                    and self._required_columns == self.colnames[:len(self._required_columns)]):
+
+error: patch failed: astropy/timeseries/core.py:76
+Applying patch astropy/timeseries/core.py with 2 rejects...
+Rejected hunk #1.
+Rejected hunk #2.

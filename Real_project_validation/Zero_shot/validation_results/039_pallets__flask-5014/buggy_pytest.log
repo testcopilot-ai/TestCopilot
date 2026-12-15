@@ -1,0 +1,13 @@
+.F...                                                                    [100%]
+=================================== FAILURES ===================================
+_________ test_blueprint_empty_name_after_trimming_raises_value_error __________
+
+    def test_blueprint_empty_name_after_trimming_raises_value_error():
+        """Test that a name consisting only of whitespace is still considered empty."""
+>       with pytest.raises(ValueError, match="'name' may not be empty."):
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+test_zeroshot_generated.py:11: Failed
+=========================== short test summary info ============================
+FAILED test_zeroshot_generated.py::test_blueprint_empty_name_after_trimming_raises_value_error
+1 failed, 4 passed in 0.56s

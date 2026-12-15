@@ -1,0 +1,21 @@
+..F......                                                                [100%]
+=================================== FAILURES ===================================
+__________ TestPairGridHueMap.test_pairgrid_map_with_hue_and_regplot ___________
+
+self = <test_zeroshot_generated.TestPairGridHueMap object at 0x716ecdf03a90>
+
+    def test_pairgrid_map_with_hue_and_regplot(self):
+        """Test that PairGrid.map works with hue and subsequent regplot"""
+        iris = load_dataset("iris")
+        g = PairGrid(iris, y_vars=["sepal_length", "sepal_width"],
+                     x_vars=["petal_length", "petal_width"])
+    
+        # This should not raise KeyError or TypeError
+        g.map(scatterplot, hue=iris["species"])
+>       g.map(sns.regplot, scatter=False)
+E       NameError: name 'sns' is not defined
+
+test_zeroshot_generated.py:58: NameError
+=========================== short test summary info ============================
+FAILED test_zeroshot_generated.py::TestPairGridHueMap::test_pairgrid_map_with_hue_and_regplot
+1 failed, 8 passed in 9.29s

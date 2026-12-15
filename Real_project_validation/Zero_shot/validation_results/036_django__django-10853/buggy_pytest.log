@@ -1,0 +1,20 @@
+
+==================================== ERRORS ====================================
+_________________ ERROR collecting test_zeroshot_generated.py __________________
+test_zeroshot_generated.py:14: in <module>
+    class TestWindowModel(models.Model):
+django/db/models/base.py:129: in __new__
+    app_config = apps.get_containing_app_config(module)
+django/apps/registry.py:260: in get_containing_app_config
+    self.check_apps_ready()
+django/apps/registry.py:137: in check_apps_ready
+    settings.INSTALLED_APPS
+django/conf/__init__.py:84: in __getattr__
+    self._setup(name)
+django/conf/__init__.py:64: in _setup
+    raise ImproperlyConfigured(
+E   django.core.exceptions.ImproperlyConfigured: Requested setting INSTALLED_APPS, but settings are not configured. You must either define the environment variable DJANGO_SETTINGS_MODULE or call settings.configure() before accessing settings.
+=========================== short test summary info ============================
+ERROR test_zeroshot_generated.py - django.core.exceptions.ImproperlyConfigure...
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 1.79s

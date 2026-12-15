@@ -1,0 +1,11 @@
+{
+  "task": "038_mwaskom__seaborn-2848",
+  "repo": "mwaskom/seaborn",
+  "generated_test": "/home/furqan/ScenarioGenerated/zeroshot_deepseek_real_project_output/038_mwaskom__seaborn-2848/test_zeroshot_generated.py",
+  "buggy_status": "FAIL",
+  "fixed_status": "FAIL",
+  "buggy_rc": 1,
+  "fixed_rc": 999,
+  "patch_rc": 1,
+  "final_status": "FAIL_BOTH_INVALID_OR_ENV"
+}
