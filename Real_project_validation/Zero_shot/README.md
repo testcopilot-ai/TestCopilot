@@ -1,4 +1,4 @@
-# Zero-Shot DeepSeek: Real-Project Validation
+# Zero-Shot: Real-Project Validation
 
 This replication package contains the available original
 experimental artifacts for zero-shot DeepSeek test generation
