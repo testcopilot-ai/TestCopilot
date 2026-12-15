@@ -1,0 +1,29 @@
+{
+  "generation_records": 50,
+  "unique_generation_tasks": 50,
+  "metadata_records": 50,
+  "matching_task_cohorts": true,
+  "generation_status": {
+    "generated_14plus": 48,
+    "generated_less_than_14": 2
+  },
+  "requirements_available": 37,
+  "base_commits_available": 41,
+  "patches_available": 41,
+  "test_file_content_mismatches": [],
+  "missing_files": [],
+  "archived_file_counts": {
+    "generation_jsonl": 1,
+    "metadata_jsonl": 1,
+    "aggregate_summary": 1,
+    "generated_tests": 50,
+    "buggy_pytest.log": 50,
+    "fixed_pytest.log": 50,
+    "patch_apply.log": 50,
+    "summary.json": 50,
+    "generation_candidate": 1,
+    "evaluation_scripts": 9
+  },
+  "historical_generation_entrypoint_verified": false,
+  "current_revision_is_historical_revision_verified": false
+}
