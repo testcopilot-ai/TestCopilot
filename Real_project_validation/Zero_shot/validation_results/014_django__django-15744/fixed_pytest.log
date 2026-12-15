@@ -1,0 +1,26 @@
+[PATCH APPLY FAILED]
+error: patch failed: django/core/handlers/asgi.py:171
+error: django/core/handlers/asgi.py: patch does not apply
+
+
+--- RETRY ---
+Checking patch django/core/handlers/asgi.py...
+error: while searching for:
+            )
+            # Get the request and check for basic issues.
+            request, error_response = self.create_request(scope, body_file)
+        finally:
+            body_file.close()
+        if request is None:
+            await self.send_response(error_response, send)
+            return
+        # Get the response, using the async mode of BaseHandler.
+        response = await self.get_response_async(request)
+        response._handler_class = self.__class__
+        # Increase chunk size on file responses (ASGI servers handles low-level
+        # chunking).
+        if isinstance(response, FileResponse):
+
+error: patch failed: django/core/handlers/asgi.py:171
+Applying patch django/core/handlers/asgi.py with 1 reject...
+Rejected hunk #1.

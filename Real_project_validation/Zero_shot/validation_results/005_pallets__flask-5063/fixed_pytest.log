@@ -1,0 +1,21 @@
+[PATCH APPLY FAILED]
+error: patch failed: src/flask/cli.py:9
+error: src/flask/cli.py: patch does not apply
+
+
+--- RETRY ---
+Checking patch src/flask/cli.py...
+error: while searching for:
+import traceback
+import typing as t
+from functools import update_wrapper
+from operator import attrgetter
+
+import click
+from click.core import ParameterSource
+
+error: patch failed: src/flask/cli.py:9
+Hunk #2 succeeded at 913 (offset -76 lines).
+Applying patch src/flask/cli.py with 1 reject...
+Rejected hunk #1.
+Hunk #2 applied cleanly.

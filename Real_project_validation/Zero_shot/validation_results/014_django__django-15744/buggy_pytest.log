@@ -1,0 +1,18 @@
+s                                                                        [100%]
+=============================== warnings summary ===============================
+test_zeroshot_generated.py:18
+  /home/furqan/ScenarioGenerated/zeroshot_deepseek_validation_output/014_django__django-15744/buggy_repo/test_zeroshot_generated.py:18: PytestUnknownMarkWarning: Unknown pytest.mark.asyncio - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.asyncio
+
+test_zeroshot_generated.py::test_post_body_not_closed_prematurely
+  /home/furqan/miniconda3/envs/furqan_env/lib/python3.10/site-packages/_pytest/python.py:183: PytestUnhandledCoroutineWarning: async def functions are not natively supported and have been skipped.
+  You need to install a suitable plugin for your async framework, for example:
+    - anyio
+    - pytest-asyncio
+    - pytest-tornasync
+    - pytest-trio
+    - pytest-twisted
+    warnings.warn(PytestUnhandledCoroutineWarning(msg.format(nodeid)))
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+1 skipped, 2 warnings in 1.46s

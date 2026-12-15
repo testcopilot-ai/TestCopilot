@@ -1,0 +1,17 @@
+error: patch failed: xarray/core/groupby.py:361
+error: xarray/core/groupby.py: patch does not apply
+
+
+--- RETRY ---
+Checking patch xarray/core/groupby.py...
+error: while searching for:
+                group_indices = [slice(i, i + 1) for i in group_indices]
+            unique_coord = group
+        else:
+            # look through group to find the unique values
+            unique_values, group_indices = unique_value_groups(
+                safe_cast_to_index(group), sort=(bins is None)
+
+error: patch failed: xarray/core/groupby.py:361
+Applying patch xarray/core/groupby.py with 1 reject...
+Rejected hunk #1.

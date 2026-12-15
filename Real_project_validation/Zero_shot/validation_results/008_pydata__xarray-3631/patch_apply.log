@@ -1,0 +1,281 @@
+error: patch failed: xarray/coding/cftimeindex.py:430
+error: xarray/coding/cftimeindex.py: patch does not apply
+error: patch failed: xarray/core/dataarray.py:2041
+error: xarray/core/dataarray.py: patch does not apply
+error: patch failed: xarray/core/dataset.py:27
+error: xarray/core/dataset.py: patch does not apply
+error: patch failed: xarray/core/duck_array_ops.py:372
+error: xarray/core/duck_array_ops.py: patch does not apply
+error: patch failed: xarray/core/missing.py:9
+error: xarray/core/missing.py: patch does not apply
+
+
+--- RETRY ---
+Checking patch xarray/coding/cftimeindex.py...
+error: while searching for:
+        import cftime
+
+        if isinstance(other, (CFTimeIndex, cftime.datetime)):
+            return pd.TimedeltaIndex(np.array(self) - np.array(other))
+        elif isinstance(other, pd.TimedeltaIndex):
+            return CFTimeIndex(np.array(self) - other.to_pytimedelta())
+        else:
+
+error: patch failed: xarray/coding/cftimeindex.py:430
+Checking patch xarray/core/dataarray.py...
+error: while searching for:
+        method: str = "linear",
+        limit: int = None,
+        use_coordinate: Union[bool, str] = True,
+        max_gap: Union[int, float, str, pd.Timedelta, np.timedelta64] = None,
+        **kwargs: Any,
+    ) -> "DataArray":
+        """Fill in NaNs by interpolating according to different methods.
+
+error: patch failed: xarray/core/dataarray.py:2041
+error: while searching for:
+            or None for no limit. This filling is done regardless of the size of
+            the gap in the data. To only interpolate over gaps less than a given length,
+            see ``max_gap``.
+        max_gap: int, float, str, pandas.Timedelta, numpy.timedelta64, default None.
+            Maximum size of gap, a continuous sequence of NaNs, that will be filled.
+            Use None for no limit. When interpolating along a datetime64 dimension
+            and ``use_coordinate=True``, ``max_gap`` can be one of the following:
+
+error: patch failed: xarray/core/dataarray.py:2073
+error: while searching for:
+            - a string that is valid input for pandas.to_timedelta
+            - a :py:class:`numpy.timedelta64` object
+            - a :py:class:`pandas.Timedelta` object
+
+            Otherwise, ``max_gap`` must be an int or a float. Use of ``max_gap`` with unlabeled
+            dimensions has not been implemented yet. Gap length is defined as the difference
+
+error: patch failed: xarray/core/dataarray.py:2081
+Checking patch xarray/core/dataset.py...
+error: while searching for:
+    cast,
+)
+
+import numpy as np
+import pandas as pd
+
+
+error: patch failed: xarray/core/dataset.py:27
+error: while searching for:
+        method: str = "linear",
+        limit: int = None,
+        use_coordinate: Union[bool, Hashable] = True,
+        max_gap: Union[int, float, str, pd.Timedelta, np.timedelta64] = None,
+        **kwargs: Any,
+    ) -> "Dataset":
+        """Fill in NaNs by interpolating according to different methods.
+
+error: patch failed: xarray/core/dataset.py:3994
+error: while searching for:
+            or None for no limit. This filling is done regardless of the size of
+            the gap in the data. To only interpolate over gaps less than a given length,
+            see ``max_gap``.
+        max_gap: int, float, str, pandas.Timedelta, numpy.timedelta64, default None.
+            Maximum size of gap, a continuous sequence of NaNs, that will be filled.
+            Use None for no limit. When interpolating along a datetime64 dimension
+            and ``use_coordinate=True``, ``max_gap`` can be one of the following:
+
+error: patch failed: xarray/core/dataset.py:4027
+error: while searching for:
+            - a string that is valid input for pandas.to_timedelta
+            - a :py:class:`numpy.timedelta64` object
+            - a :py:class:`pandas.Timedelta` object
+
+            Otherwise, ``max_gap`` must be an int or a float. Use of ``max_gap`` with unlabeled
+            dimensions has not been implemented yet. Gap length is defined as the difference
+
+error: patch failed: xarray/core/dataset.py:4035
+Checking patch xarray/core/duck_array_ops.py...
+error: while searching for:
+
+
+def datetime_to_numeric(array, offset=None, datetime_unit=None, dtype=float):
+    """Convert an array containing datetime-like data to an array of floats.
+
+    Parameters
+    ----------
+    da : np.array
+        Input data
+    offset: Scalar with the same type of array or None
+        If None, subtract minimum values to reduce round off error
+    datetime_unit: None or any of {'Y', 'M', 'W', 'D', 'h', 'm', 's', 'ms',
+        'us', 'ns', 'ps', 'fs', 'as'}
+    dtype: target dtype
+
+    Returns
+    -------
+    array
+    """
+    # TODO: make this function dask-compatible?
+    if offset is None:
+        if array.dtype.kind in "Mm":
+            offset = _datetime_nanmin(array)
+        else:
+            offset = min(array)
+    array = array - offset
+
+    if not hasattr(array, "dtype"):  # scalar is converted to 0d-array
+        array = np.array(array)
+
+    if array.dtype.kind in "O":
+        # possibly convert object array containing datetime.timedelta
+        array = np.asarray(pd.Series(array.ravel())).reshape(array.shape)
+
+    if datetime_unit:
+        array = array / np.timedelta64(1, datetime_unit)
+
+    # convert np.NaT to np.nan
+    if array.dtype.kind in "mM":
+        return np.where(isnull(array), np.nan, array.astype(dtype))
+    return array.astype(dtype)
+
+
+def _to_pytimedelta(array, unit="us"):
+
+error: patch failed: xarray/core/duck_array_ops.py:372
+error: while searching for:
+    return index.to_pytimedelta().reshape(array.shape)
+
+
+def mean(array, axis=None, skipna=None, **kwargs):
+    """inhouse mean that can handle np.datetime64 or cftime.datetime
+    dtypes"""
+
+error: patch failed: xarray/core/duck_array_ops.py:417
+Checking patch xarray/core/missing.py...
+Hunk #1 succeeded at 3 (offset 1 line).
+error: while searching for:
+from . import utils
+from .common import _contains_datetime_like_objects, ones_like
+from .computation import apply_ufunc
+from .duck_array_ops import dask_array_type
+from .utils import OrderedSet, is_scalar
+from .variable import Variable, broadcast_variables
+
+
+error: patch failed: xarray/core/missing.py:9
+error: while searching for:
+
+
+def get_clean_interp_index(arr, dim: Hashable, use_coordinate: Union[str, bool] = True):
+    """get index to use for x values in interpolation.
+
+    If use_coordinate is True, the coordinate that shares the name of the
+    dimension along which interpolation is being performed will be used as the
+    x values.
+
+    If use_coordinate is False, the x values are set as an equally spaced
+    sequence.
+    """
+    if use_coordinate:
+        if use_coordinate is True:
+            index = arr.get_index(dim)
+        else:
+            index = arr.coords[use_coordinate]
+            if index.ndim != 1:
+                raise ValueError(
+                    f"Coordinates used for interpolation must be 1D, "
+                    f"{use_coordinate} is {index.ndim}D."
+                )
+            index = index.to_index()
+
+        # TODO: index.name is None for multiindexes
+        # set name for nice error messages below
+        if isinstance(index, pd.MultiIndex):
+            index.name = dim
+
+        if not index.is_monotonic:
+            raise ValueError(f"Index {index.name!r} must be monotonically increasing")
+
+        if not index.is_unique:
+            raise ValueError(f"Index {index.name!r} has duplicate values")
+
+        # raise if index cannot be cast to a float (e.g. MultiIndex)
+        try:
+            index = index.values.astype(np.float64)
+        except (TypeError, ValueError):
+            # pandas raises a TypeError
+            # xarray/numpy raise a ValueError
+            raise TypeError(
+                f"Index {index.name!r} must be castable to float64 to support "
+                f"interpolation, got {type(index).__name__}."
+            )
+
+    else:
+        axis = arr.get_axis_num(dim)
+        index = np.arange(arr.shape[axis], dtype=np.float64)
+
+    return index
+
+
+error: patch failed: xarray/core/missing.py:207
+error: while searching for:
+    use_coordinate: Union[bool, str] = True,
+    method: str = "linear",
+    limit: int = None,
+    max_gap: Union[int, float, str, pd.Timedelta, np.timedelta64] = None,
+    **kwargs,
+):
+    """Interpolate values according to different methods.
+    """
+    if dim is None:
+        raise NotImplementedError("dim is a required argument")
+
+
+error: patch failed: xarray/core/missing.py:263
+error: while searching for:
+
+        if (
+            dim in self.indexes
+            and isinstance(self.indexes[dim], pd.DatetimeIndex)
+            and use_coordinate
+        ):
+            if not isinstance(max_gap, (np.timedelta64, pd.Timedelta, str)):
+                raise TypeError(
+                    f"Underlying index is DatetimeIndex. Expected max_gap of type str, pandas.Timedelta or numpy.timedelta64 but received {max_type}"
+                )
+
+            if isinstance(max_gap, str):
+                try:
+                    max_gap = pd.to_timedelta(max_gap)
+                except ValueError:
+                    raise ValueError(
+                        f"Could not convert {max_gap!r} to timedelta64 using pandas.to_timedelta"
+                    )
+
+            if isinstance(max_gap, pd.Timedelta):
+                max_gap = np.timedelta64(max_gap.value, "ns")
+
+            max_gap = np.timedelta64(max_gap, "ns").astype(np.float64)
+
+        if not use_coordinate:
+            if not isinstance(max_gap, (Number, np.number)):
+
+error: patch failed: xarray/core/missing.py:281
+Applying patch xarray/coding/cftimeindex.py with 1 reject...
+Rejected hunk #1.
+Applying patch xarray/core/dataarray.py with 3 rejects...
+Hunk #1 applied cleanly.
+Rejected hunk #2.
+Rejected hunk #3.
+Rejected hunk #4.
+Applying patch xarray/core/dataset.py with 4 rejects...
+Rejected hunk #1.
+Rejected hunk #2.
+Rejected hunk #3.
+Rejected hunk #4.
+Applying patch xarray/core/duck_array_ops.py with 2 rejects...
+Rejected hunk #1.
+Rejected hunk #2.
+Applying patch xarray/core/missing.py with 4 rejects...
+Hunk #1 applied cleanly.
+Rejected hunk #2.
+Rejected hunk #3.
+Rejected hunk #4.
+Rejected hunk #5.

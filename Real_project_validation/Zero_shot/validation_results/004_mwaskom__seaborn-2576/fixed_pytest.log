@@ -1,0 +1,115 @@
+[PATCH APPLY FAILED]
+error: patch failed: seaborn/regression.py:419
+error: seaborn/regression.py: patch does not apply
+
+
+--- RETRY ---
+Checking patch seaborn/regression.py...
+error: while searching for:
+
+        # Draw the regression line and confidence interval
+        line, = ax.plot(grid, yhat, **kws)
+        line.sticky_edges.x[:] = edges  # Prevent mpl from adding margin
+        if err_bands is not None:
+            ax.fill_between(grid, *err_bands, facecolor=fill_color, alpha=.15)
+
+
+error: patch failed: seaborn/regression.py:419
+error: while searching for:
+    data=None,
+    hue=None, col=None, row=None,  # TODO move before data once * is enforced
+    palette=None, col_wrap=None, height=5, aspect=1, markers="o",
+    sharex=True, sharey=True, hue_order=None, col_order=None, row_order=None,
+    legend=True, legend_out=True, x_estimator=None, x_bins=None,
+    x_ci="ci", scatter=True, fit_reg=True, ci=95, n_boot=1000,
+    units=None, seed=None, order=1, logistic=False, lowess=False,
+    robust=False, logx=False, x_partial=None, y_partial=None,
+    truncate=True, x_jitter=None, y_jitter=None, scatter_kws=None,
+    line_kws=None, size=None
+):
+
+    # Handle deprecations
+
+error: patch failed: seaborn/regression.py:562
+error: while searching for:
+               "please update your code.")
+        warnings.warn(msg, UserWarning)
+
+    if data is None:
+        raise TypeError("Missing required keyword argument `data`.")
+
+
+error: patch failed: seaborn/regression.py:578
+error: while searching for:
+        palette=palette,
+        row_order=row_order, col_order=col_order, hue_order=hue_order,
+        height=height, aspect=aspect, col_wrap=col_wrap,
+        sharex=sharex, sharey=sharey, legend_out=legend_out
+    )
+
+    # Add the markers here as FacetGrid has figured out how many levels of the
+
+error: patch failed: seaborn/regression.py:592
+error: while searching for:
+                          "for each level of the hue variable"))
+    facets.hue_kws = {"marker": markers}
+
+    # Hack to set the x limits properly, which needs to happen here
+    # because the extent of the regression estimate is determined
+    # by the limits of the plot
+    if sharex:
+        for ax in facets.axes.flat:
+            ax.scatter(data[x], np.ones(len(data)) * data[y].mean()).remove()
+
+    # Draw the regression plot on each facet
+    regplot_kws = dict(
+
+error: patch failed: seaborn/regression.py:608
+error: while searching for:
+        scatter_kws=scatter_kws, line_kws=line_kws,
+    )
+    facets.map_dataframe(regplot, x=x, y=y, **regplot_kws)
+
+    # TODO this will need to change when we relax string requirement
+    facets.set_axis_labels(x, y)
+
+    # Add a legend
+
+error: patch failed: seaborn/regression.py:625
+error: while searching for:
+        Markers for the scatterplot. If a list, each marker in the list will be
+        used for each level of the ``hue`` variable.
+    {share_xy}
+    {{hue,col,row}}_order : lists, optional
+        Order for the levels of the faceting variables. By default, this will
+        be the order that the levels appear in ``data`` or, if the variables
+
+error: patch failed: seaborn/regression.py:671
+error: while searching for:
+    legend : bool, optional
+        If ``True`` and there is a ``hue`` variable, add a legend.
+    {legend_out}
+    {x_estimator}
+    {x_bins}
+    {x_ci}
+
+error: patch failed: seaborn/regression.py:678
+error: while searching for:
+    {truncate}
+    {xy_jitter}
+    {scatter_line_kws}
+
+    See Also
+    --------
+
+error: patch failed: seaborn/regression.py:696
+Applying patch seaborn/regression.py with 9 rejects...
+Rejected hunk #1.
+Rejected hunk #2.
+Rejected hunk #3.
+Rejected hunk #4.
+Rejected hunk #5.
+Rejected hunk #6.
+Rejected hunk #7.
+Rejected hunk #8.
+Rejected hunk #9.

@@ -1,0 +1,443 @@
+FFFFFFFFFF                                                               [100%]
+=================================== FAILURES ===================================
+_____ TestStaticUrlWithHttpPrefix.test_static_url_http_prefix_not_prefixed _____
+
+args = (<test_zeroshot_generated.TestStaticUrlWithHttpPrefix object at 0x7b96896366b0>,)
+kwargs = {}, context = None
+
+    @wraps(func)
+    def inner(*args, **kwargs):
+>       with self as context:
+
+django/test/utils.py:440: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+django/test/utils.py:408: in __exit__
+    self.disable()
+django/test/utils.py:502: in disable
+    new_value = getattr(settings, key, None)
+django/conf/__init__.py:84: in __getattr__
+    self._setup(name)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <LazySettings [Unevaluated]>, name = 'STATIC_URL'
+
+    def _setup(self, name=None):
+        """
+        Load the settings module pointed to by the environment variable. This
+        is used the first time settings are needed, if the user hasn't
+        configured settings manually.
+        """
+        settings_module = os.environ.get(ENVIRONMENT_VARIABLE)
+        if not settings_module:
+            desc = ("setting %s" % name) if name else "settings"
+>           raise ImproperlyConfigured(
+                "Requested %s, but settings are not configured. "
+                "You must either define the environment variable %s "
+                "or call settings.configure() before accessing settings."
+                % (desc, ENVIRONMENT_VARIABLE)
+            )
+E           django.core.exceptions.ImproperlyConfigured: Requested setting STATIC_URL, but settings are not configured. You must either define the environment variable DJANGO_SETTINGS_MODULE or call settings.configure() before accessing settings.
+
+django/conf/__init__.py:64: ImproperlyConfigured
+____ TestStaticUrlWithHttpPrefix.test_static_url_https_prefix_not_prefixed _____
+
+args = (<test_zeroshot_generated.TestStaticUrlWithHttpPrefix object at 0x7b9689636680>,)
+kwargs = {}, context = None
+
+    @wraps(func)
+    def inner(*args, **kwargs):
+>       with self as context:
+
+django/test/utils.py:440: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+django/test/utils.py:408: in __exit__
+    self.disable()
+django/test/utils.py:502: in disable
+    new_value = getattr(settings, key, None)
+django/conf/__init__.py:84: in __getattr__
+    self._setup(name)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <LazySettings [Unevaluated]>, name = 'STATIC_URL'
+
+    def _setup(self, name=None):
+        """
+        Load the settings module pointed to by the environment variable. This
+        is used the first time settings are needed, if the user hasn't
+        configured settings manually.
+        """
+        settings_module = os.environ.get(ENVIRONMENT_VARIABLE)
+        if not settings_module:
+            desc = ("setting %s" % name) if name else "settings"
+>           raise ImproperlyConfigured(
+                "Requested %s, but settings are not configured. "
+                "You must either define the environment variable %s "
+                "or call settings.configure() before accessing settings."
+                % (desc, ENVIRONMENT_VARIABLE)
+            )
+E           django.core.exceptions.ImproperlyConfigured: Requested setting STATIC_URL, but settings are not configured. You must either define the environment variable DJANGO_SETTINGS_MODULE or call settings.configure() before accessing settings.
+
+django/conf/__init__.py:64: ImproperlyConfigured
+___ TestStaticUrlWithHttpPrefix.test_static_url_http_with_port_not_prefixed ____
+
+args = (<test_zeroshot_generated.TestStaticUrlWithHttpPrefix object at 0x7b96891d6470>,)
+kwargs = {}, context = None
+
+    @wraps(func)
+    def inner(*args, **kwargs):
+>       with self as context:
+
+django/test/utils.py:440: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+django/test/utils.py:408: in __exit__
+    self.disable()
+django/test/utils.py:502: in disable
+    new_value = getattr(settings, key, None)
+django/conf/__init__.py:84: in __getattr__
+    self._setup(name)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <LazySettings [Unevaluated]>, name = 'STATIC_URL'
+
+    def _setup(self, name=None):
+        """
+        Load the settings module pointed to by the environment variable. This
+        is used the first time settings are needed, if the user hasn't
+        configured settings manually.
+        """
+        settings_module = os.environ.get(ENVIRONMENT_VARIABLE)
+        if not settings_module:
+            desc = ("setting %s" % name) if name else "settings"
+>           raise ImproperlyConfigured(
+                "Requested %s, but settings are not configured. "
+                "You must either define the environment variable %s "
+                "or call settings.configure() before accessing settings."
+                % (desc, ENVIRONMENT_VARIABLE)
+            )
+E           django.core.exceptions.ImproperlyConfigured: Requested setting STATIC_URL, but settings are not configured. You must either define the environment variable DJANGO_SETTINGS_MODULE or call settings.configure() before accessing settings.
+
+django/conf/__init__.py:64: ImproperlyConfigured
+_____ TestStaticUrlWithHttpPrefix.test_static_url_http_server_not_prefixed _____
+
+args = (<test_zeroshot_generated.TestStaticUrlWithHttpPrefix object at 0x7b96891d5ba0>,)
+kwargs = {}, context = None
+
+    @wraps(func)
+    def inner(*args, **kwargs):
+>       with self as context:
+
+django/test/utils.py:440: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+django/test/utils.py:408: in __exit__
+    self.disable()
+django/test/utils.py:502: in disable
+    new_value = getattr(settings, key, None)
+django/conf/__init__.py:84: in __getattr__
+    self._setup(name)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <LazySettings [Unevaluated]>, name = 'STATIC_URL'
+
+    def _setup(self, name=None):
+        """
+        Load the settings module pointed to by the environment variable. This
+        is used the first time settings are needed, if the user hasn't
+        configured settings manually.
+        """
+        settings_module = os.environ.get(ENVIRONMENT_VARIABLE)
+        if not settings_module:
+            desc = ("setting %s" % name) if name else "settings"
+>           raise ImproperlyConfigured(
+                "Requested %s, but settings are not configured. "
+                "You must either define the environment variable %s "
+                "or call settings.configure() before accessing settings."
+                % (desc, ENVIRONMENT_VARIABLE)
+            )
+E           django.core.exceptions.ImproperlyConfigured: Requested setting STATIC_URL, but settings are not configured. You must either define the environment variable DJANGO_SETTINGS_MODULE or call settings.configure() before accessing settings.
+
+django/conf/__init__.py:64: ImproperlyConfigured
+______ TestMediaUrlWithHttpPrefix.test_media_url_http_prefix_not_prefixed ______
+
+args = (<test_zeroshot_generated.TestMediaUrlWithHttpPrefix object at 0x7b96891d4a00>,)
+kwargs = {}, context = None
+
+    @wraps(func)
+    def inner(*args, **kwargs):
+>       with self as context:
+
+django/test/utils.py:440: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+django/test/utils.py:408: in __exit__
+    self.disable()
+django/test/utils.py:502: in disable
+    new_value = getattr(settings, key, None)
+django/conf/__init__.py:84: in __getattr__
+    self._setup(name)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <LazySettings [Unevaluated]>, name = 'MEDIA_URL'
+
+    def _setup(self, name=None):
+        """
+        Load the settings module pointed to by the environment variable. This
+        is used the first time settings are needed, if the user hasn't
+        configured settings manually.
+        """
+        settings_module = os.environ.get(ENVIRONMENT_VARIABLE)
+        if not settings_module:
+            desc = ("setting %s" % name) if name else "settings"
+>           raise ImproperlyConfigured(
+                "Requested %s, but settings are not configured. "
+                "You must either define the environment variable %s "
+                "or call settings.configure() before accessing settings."
+                % (desc, ENVIRONMENT_VARIABLE)
+            )
+E           django.core.exceptions.ImproperlyConfigured: Requested setting MEDIA_URL, but settings are not configured. You must either define the environment variable DJANGO_SETTINGS_MODULE or call settings.configure() before accessing settings.
+
+django/conf/__init__.py:64: ImproperlyConfigured
+_____ TestMediaUrlWithHttpPrefix.test_media_url_https_prefix_not_prefixed ______
+
+args = (<test_zeroshot_generated.TestMediaUrlWithHttpPrefix object at 0x7b96891d4940>,)
+kwargs = {}, context = None
+
+    @wraps(func)
+    def inner(*args, **kwargs):
+>       with self as context:
+
+django/test/utils.py:440: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+django/test/utils.py:408: in __exit__
+    self.disable()
+django/test/utils.py:502: in disable
+    new_value = getattr(settings, key, None)
+django/conf/__init__.py:84: in __getattr__
+    self._setup(name)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <LazySettings [Unevaluated]>, name = 'MEDIA_URL'
+
+    def _setup(self, name=None):
+        """
+        Load the settings module pointed to by the environment variable. This
+        is used the first time settings are needed, if the user hasn't
+        configured settings manually.
+        """
+        settings_module = os.environ.get(ENVIRONMENT_VARIABLE)
+        if not settings_module:
+            desc = ("setting %s" % name) if name else "settings"
+>           raise ImproperlyConfigured(
+                "Requested %s, but settings are not configured. "
+                "You must either define the environment variable %s "
+                "or call settings.configure() before accessing settings."
+                % (desc, ENVIRONMENT_VARIABLE)
+            )
+E           django.core.exceptions.ImproperlyConfigured: Requested setting MEDIA_URL, but settings are not configured. You must either define the environment variable DJANGO_SETTINGS_MODULE or call settings.configure() before accessing settings.
+
+django/conf/__init__.py:64: ImproperlyConfigured
+__________ TestAbsolutePathPrefixing.test_absolute_path_gets_prefixed __________
+
+self = <test_zeroshot_generated.TestAbsolutePathPrefixing object at 0x7b96891d41f0>
+
+    @override_settings(STATIC_URL="/static/")
+    def test_absolute_path_gets_prefixed(self):
+        """Absolute path STATIC_URL should get SCRIPT_NAME prefix."""
+        set_script_prefix("/subpath/")
+        from django.conf import settings
+>       assert settings.STATIC_URL == "/subpath/static/", (
+            f"STATIC_URL should be '/subpath/static/' but got '{settings.STATIC_URL}'"
+        )
+E       AssertionError: STATIC_URL should be '/subpath/static/' but got '/static/'
+E       assert '/static/' == '/subpath/static/'
+E         - /subpath/static/
+E         + /static/
+
+test_zeroshot_generated.py:86: AssertionError
+
+During handling of the above exception, another exception occurred:
+
+args = (<test_zeroshot_generated.TestAbsolutePathPrefixing object at 0x7b96891d41f0>,)
+kwargs = {}, context = None
+
+    @wraps(func)
+    def inner(*args, **kwargs):
+>       with self as context:
+
+django/test/utils.py:440: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+django/test/utils.py:408: in __exit__
+    self.disable()
+django/test/utils.py:502: in disable
+    new_value = getattr(settings, key, None)
+django/conf/__init__.py:84: in __getattr__
+    self._setup(name)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <LazySettings [Unevaluated]>, name = 'STATIC_URL'
+
+    def _setup(self, name=None):
+        """
+        Load the settings module pointed to by the environment variable. This
+        is used the first time settings are needed, if the user hasn't
+        configured settings manually.
+        """
+        settings_module = os.environ.get(ENVIRONMENT_VARIABLE)
+        if not settings_module:
+            desc = ("setting %s" % name) if name else "settings"
+>           raise ImproperlyConfigured(
+                "Requested %s, but settings are not configured. "
+                "You must either define the environment variable %s "
+                "or call settings.configure() before accessing settings."
+                % (desc, ENVIRONMENT_VARIABLE)
+            )
+E           django.core.exceptions.ImproperlyConfigured: Requested setting STATIC_URL, but settings are not configured. You must either define the environment variable DJANGO_SETTINGS_MODULE or call settings.configure() before accessing settings.
+
+django/conf/__init__.py:64: ImproperlyConfigured
+_______ TestAbsolutePathPrefixing.test_absolute_media_path_gets_prefixed _______
+
+self = <test_zeroshot_generated.TestAbsolutePathPrefixing object at 0x7b96891d42b0>
+
+    @override_settings(MEDIA_URL="/media/")
+    def test_absolute_media_path_gets_prefixed(self):
+        """Absolute path MEDIA_URL should get SCRIPT_NAME prefix."""
+        set_script_prefix("/app/")
+        from django.conf import settings
+>       assert settings.MEDIA_URL == "/app/media/", (
+            f"MEDIA_URL should be '/app/media/' but got '{settings.MEDIA_URL}'"
+        )
+E       AssertionError: MEDIA_URL should be '/app/media/' but got '/media/'
+E       assert '/media/' == '/app/media/'
+E         - /app/media/
+E         ? ----
+E         + /media/
+
+test_zeroshot_generated.py:95: AssertionError
+
+During handling of the above exception, another exception occurred:
+
+args = (<test_zeroshot_generated.TestAbsolutePathPrefixing object at 0x7b96891d42b0>,)
+kwargs = {}, context = None
+
+    @wraps(func)
+    def inner(*args, **kwargs):
+>       with self as context:
+
+django/test/utils.py:440: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+django/test/utils.py:408: in __exit__
+    self.disable()
+django/test/utils.py:502: in disable
+    new_value = getattr(settings, key, None)
+django/conf/__init__.py:84: in __getattr__
+    self._setup(name)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <LazySettings [Unevaluated]>, name = 'MEDIA_URL'
+
+    def _setup(self, name=None):
+        """
+        Load the settings module pointed to by the environment variable. This
+        is used the first time settings are needed, if the user hasn't
+        configured settings manually.
+        """
+        settings_module = os.environ.get(ENVIRONMENT_VARIABLE)
+        if not settings_module:
+            desc = ("setting %s" % name) if name else "settings"
+>           raise ImproperlyConfigured(
+                "Requested %s, but settings are not configured. "
+                "You must either define the environment variable %s "
+                "or call settings.configure() before accessing settings."
+                % (desc, ENVIRONMENT_VARIABLE)
+            )
+E           django.core.exceptions.ImproperlyConfigured: Requested setting MEDIA_URL, but settings are not configured. You must either define the environment variable DJANGO_SETTINGS_MODULE or call settings.configure() before accessing settings.
+
+django/conf/__init__.py:64: ImproperlyConfigured
+______________________ TestNoneValue.test_static_url_none ______________________
+
+args = (<test_zeroshot_generated.TestNoneValue object at 0x7b9689636230>,)
+kwargs = {}, context = None
+
+    @wraps(func)
+    def inner(*args, **kwargs):
+>       with self as context:
+
+django/test/utils.py:440: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+django/test/utils.py:408: in __exit__
+    self.disable()
+django/test/utils.py:502: in disable
+    new_value = getattr(settings, key, None)
+django/conf/__init__.py:84: in __getattr__
+    self._setup(name)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <LazySettings [Unevaluated]>, name = 'STATIC_URL'
+
+    def _setup(self, name=None):
+        """
+        Load the settings module pointed to by the environment variable. This
+        is used the first time settings are needed, if the user hasn't
+        configured settings manually.
+        """
+        settings_module = os.environ.get(ENVIRONMENT_VARIABLE)
+        if not settings_module:
+            desc = ("setting %s" % name) if name else "settings"
+>           raise ImproperlyConfigured(
+                "Requested %s, but settings are not configured. "
+                "You must either define the environment variable %s "
+                "or call settings.configure() before accessing settings."
+                % (desc, ENVIRONMENT_VARIABLE)
+            )
+E           django.core.exceptions.ImproperlyConfigured: Requested setting STATIC_URL, but settings are not configured. You must either define the environment variable DJANGO_SETTINGS_MODULE or call settings.configure() before accessing settings.
+
+django/conf/__init__.py:64: ImproperlyConfigured
+______________________ TestNoneValue.test_media_url_none _______________________
+
+args = (<test_zeroshot_generated.TestNoneValue object at 0x7b968981e860>,)
+kwargs = {}, context = None
+
+    @wraps(func)
+    def inner(*args, **kwargs):
+>       with self as context:
+
+django/test/utils.py:440: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+django/test/utils.py:408: in __exit__
+    self.disable()
+django/test/utils.py:502: in disable
+    new_value = getattr(settings, key, None)
+django/conf/__init__.py:84: in __getattr__
+    self._setup(name)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <LazySettings [Unevaluated]>, name = 'MEDIA_URL'
+
+    def _setup(self, name=None):
+        """
+        Load the settings module pointed to by the environment variable. This
+        is used the first time settings are needed, if the user hasn't
+        configured settings manually.
+        """
+        settings_module = os.environ.get(ENVIRONMENT_VARIABLE)
+        if not settings_module:
+            desc = ("setting %s" % name) if name else "settings"
+>           raise ImproperlyConfigured(
+                "Requested %s, but settings are not configured. "
+                "You must either define the environment variable %s "
+                "or call settings.configure() before accessing settings."
+                % (desc, ENVIRONMENT_VARIABLE)
+            )
+E           django.core.exceptions.ImproperlyConfigured: Requested setting MEDIA_URL, but settings are not configured. You must either define the environment variable DJANGO_SETTINGS_MODULE or call settings.configure() before accessing settings.
+
+django/conf/__init__.py:64: ImproperlyConfigured
+=========================== short test summary info ============================
+FAILED test_zeroshot_generated.py::TestStaticUrlWithHttpPrefix::test_static_url_http_prefix_not_prefixed
+FAILED test_zeroshot_generated.py::TestStaticUrlWithHttpPrefix::test_static_url_https_prefix_not_prefixed
+FAILED test_zeroshot_generated.py::TestStaticUrlWithHttpPrefix::test_static_url_http_with_port_not_prefixed
+FAILED test_zeroshot_generated.py::TestStaticUrlWithHttpPrefix::test_static_url_http_server_not_prefixed
+FAILED test_zeroshot_generated.py::TestMediaUrlWithHttpPrefix::test_media_url_http_prefix_not_prefixed
+FAILED test_zeroshot_generated.py::TestMediaUrlWithHttpPrefix::test_media_url_https_prefix_not_prefixed
+FAILED test_zeroshot_generated.py::TestAbsolutePathPrefixing::test_absolute_path_gets_prefixed
+FAILED test_zeroshot_generated.py::TestAbsolutePathPrefixing::test_absolute_media_path_gets_prefixed
+FAILED test_zeroshot_generated.py::TestNoneValue::test_static_url_none - djan...
+FAILED test_zeroshot_generated.py::TestNoneValue::test_media_url_none - djang...
+10 failed in 2.59s

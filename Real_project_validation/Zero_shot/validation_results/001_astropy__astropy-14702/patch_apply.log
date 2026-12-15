@@ -1,0 +1,18 @@
+error: patch failed: astropy/io/votable/tree.py:2420
+error: astropy/io/votable/tree.py: patch does not apply
+
+
+--- RETRY ---
+Checking patch astropy/io/votable/tree.py...
+error: while searching for:
+        warn_unknown_attrs("TABLE", extra.keys(), config, pos)
+
+    def __repr__(self):
+        return repr(self.to_table())
+
+    def __bytes__(self):
+        return bytes(self.to_table())
+
+error: patch failed: astropy/io/votable/tree.py:2420
+Applying patch astropy/io/votable/tree.py with 1 reject...
+Rejected hunk #1.

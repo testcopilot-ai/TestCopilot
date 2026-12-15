@@ -1,0 +1,24 @@
+[PATCH APPLY FAILED]
+error: patch failed: lib/matplotlib/contour.py:1447
+error: lib/matplotlib/contour.py: patch does not apply
+
+
+--- RETRY ---
+Checking patch lib/matplotlib/contour.py...
+error: while searching for:
+        else:
+            raise _api.nargs_error(fn, takes="from 1 to 4", given=nargs)
+        z = ma.masked_invalid(z, copy=False)
+        self.zmax = float(z.max())
+        self.zmin = float(z.min())
+        if self.logscale and self.zmin <= 0:
+            z = ma.masked_where(z <= 0, z)
+            _api.warn_external('Log scale: values of z <= 0 have been masked')
+            self.zmin = float(z.min())
+        self._process_contour_level_args(args, z.dtype)
+        return (x, y, z)
+
+
+error: patch failed: lib/matplotlib/contour.py:1447
+Applying patch lib/matplotlib/contour.py with 1 reject...
+Rejected hunk #1.
