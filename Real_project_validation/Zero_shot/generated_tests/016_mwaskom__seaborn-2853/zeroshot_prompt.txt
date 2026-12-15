@@ -1,0 +1,66 @@
+
+You are given a real Python repository bug-fixing task.
+
+Task ID:
+mwaskom__seaborn-2853
+
+Repository:
+mwaskom/seaborn
+
+Repository path:
+/home/furqan/ScenarioGenerated/Real_project_validation/repo_cache/mwaskom__seaborn
+
+Problem statement:
+x_estimator bars now inherit scatter_kws alpha
+x_estimator error bars were previously always opaque, but now inherit alpha parameter from scatterplot settings (if present), since the error bars replace the scatterplot.
+
+Fixes #2538 
+
+
+Developer patch:
+diff --git a/seaborn/regression.py b/seaborn/regression.py
+--- a/seaborn/regression.py
++++ b/seaborn/regression.py
+@@ -396,6 +396,8 @@ def scatterplot(self, ax, kws):
+         else:
+             # TODO abstraction
+             ci_kws = {"color": kws["color"]}
++            if "alpha" in kws:
++                ci_kws["alpha"] = kws["alpha"]
+             ci_kws["linewidth"] = mpl.rcParams["lines.linewidth"] * 1.75
+             kws.setdefault("s", 50)
+ 
+
+
+Reference test patch, if available:
+diff --git a/tests/test_regression.py b/tests/test_regression.py
+--- a/tests/test_regression.py
++++ b/tests/test_regression.py
+@@ -522,6 +522,14 @@ def test_regplot_scatter_kws_alpha(self):
+                         scatter_kws={'color': color})
+         assert ax.collections[0]._alpha == 0.8
+ 
++        f, ax = plt.subplots()
++        alpha = .3
++        ax = lm.regplot(x="x", y="y", data=self.df,
++                        x_bins=5, fit_reg=False,
++                        scatter_kws={"alpha": alpha})
++        for line in ax.lines:
++            assert line.get_alpha() == alpha
++
+     def test_regplot_binned(self):
+ 
+         ax = lm.regplot(x="x", y="y", data=self.df, x_bins=5)
+
+
+Your task:
+Generate pytest test cases that expose the bug in the buggy version and pass after the fix.
+
+Rules:
+1. Generate only executable pytest tests.
+2. Do not modify source code.
+3. Do not use the reference test patch directly.
+4. Write tests that check the externally visible buggy behavior.
+5. Prefer small focused tests.
+6. Use imports from the target repository.
+7. Return only Python test code.

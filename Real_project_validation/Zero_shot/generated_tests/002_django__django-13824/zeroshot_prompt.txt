@@ -1,0 +1,91 @@
+
+You are given a real Python repository bug-fixing task.
+
+Task ID:
+django__django-13824
+
+Repository:
+django/django
+
+Repository path:
+/home/furqan/ScenarioGenerated/Real_project_validation/repo_cache/django__django
+
+Problem statement:
+Django adds spurious "/" prefix to settings.STATIC_URL="http://server/"
+Description
+	 
+		(last modified by Adam Hooper)
+	 
+Here's a piece of settings from a totally reasonable, sensible, okay Docker integration-test environment
+STATIC_URL = "http://minio/static/"
+Django 3.1 will implicitly add "/" to the URL, so my URLs look like /http://minio/static/images/app-icons/favicon.ico
+The features and bugs that interact here:
+commit c574bec, adding feature #25598, prepends SCRIPT_NAME to STATIC_URL when STATIC_URL isn't a URL.
+bug #9202 and #25418: according to Django, "​http://minio/static/" isn't a valid URL. (It is.)
+Top me, the easiest fix is to address #9202 / #25418. Or to make STATIC_URL use some logic that is different from URLValidator.
+
+
+Developer patch:
+diff --git a/django/conf/__init__.py b/django/conf/__init__.py
+--- a/django/conf/__init__.py
++++ b/django/conf/__init__.py
+@@ -15,8 +15,7 @@
+ 
+ import django
+ from django.conf import global_settings
+-from django.core.exceptions import ImproperlyConfigured, ValidationError
+-from django.core.validators import URLValidator
++from django.core.exceptions import ImproperlyConfigured
+ from django.utils.deprecation import RemovedInDjango40Warning
+ from django.utils.functional import LazyObject, empty
+ 
+@@ -132,14 +131,8 @@ def _add_script_prefix(value):
+         Useful when the app is being served at a subpath and manually prefixing
+         subpath to STATIC_URL and MEDIA_URL in settings is inconvenient.
+         """
+-        # Don't apply prefix to valid URLs.
+-        try:
+-            URLValidator()(value)
+-            return value
+-        except (ValidationError, AttributeError):
+-            pass
+-        # Don't apply prefix to absolute paths.
+-        if value.startswith('/'):
++        # Don't apply prefix to absolute paths and URLs.
++        if value.startswith(('http://', 'https://', '/')):
+             return value
+         from django.urls import get_script_prefix
+         return '%s%s' % (get_script_prefix(), value)
+
+
+Reference test patch, if available:
+diff --git a/tests/settings_tests/tests.py b/tests/settings_tests/tests.py
+--- a/tests/settings_tests/tests.py
++++ b/tests/settings_tests/tests.py
+@@ -573,10 +573,12 @@ def set_script_name(self, val):
+             set_script_prefix(val)
+ 
+     def test_not_prefixed(self):
+-        # Don't add SCRIPT_NAME prefix to valid URLs, absolute paths or None.
++        # Don't add SCRIPT_NAME prefix to absolute paths, URLs, or None.
+         tests = (
+             '/path/',
+             'http://myhost.com/path/',
++            'http://myhost/path/',
++            'https://myhost/path/',
+             None,
+         )
+         for setting in ('MEDIA_URL', 'STATIC_URL'):
+
+
+Your task:
+Generate pytest test cases that expose the bug in the buggy version and pass after the fix.
+
+Rules:
+1. Generate only executable pytest tests.
+2. Do not modify source code.
+3. Do not use the reference test patch directly.
+4. Write tests that check the externally visible buggy behavior.
+5. Prefer small focused tests.
+6. Use imports from the target repository.
+7. Return only Python test code.

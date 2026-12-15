@@ -1,0 +1,142 @@
+
+You are given a real Python repository bug-fixing task.
+
+Task ID:
+matplotlib__matplotlib-22734
+
+Repository:
+matplotlib/matplotlib
+
+Repository path:
+/home/furqan/ScenarioGenerated/Real_project_validation/repo_cache/matplotlib__matplotlib
+
+Problem statement:
+[Bug]: tripcolor ignores clim
+### Bug summary
+
+```python
+from pylab import *
+tripcolor(np.random.rand(100), np.random.rand(100), np.random.rand(100), clim=(0, 0.5))
+colorbar()
+show()
+```
+shows that tripcolor ignores clim.
+
+### Code for reproduction
+
+```python
+See above.
+```
+
+
+### Actual outcome
+
+Colorbar/colormapping goes from nearly 0 to nearly 1.
+
+### Expected outcome
+
+Colorbar/colormapping goes from 0 to 0.5.
+
+### Additional information
+
+This is the same issue as #21146/#21525: kwargs should be handled a bit further down in the implementation of tripcolor() (just before calling _scale_norm).
+
+### Operating system
+
+arch linux
+
+### Matplotlib Version
+
+3.6.0.dev1920+gdfd83c2c5d
+
+### Matplotlib Backend
+
+mplcairo
+
+### Python version
+
+310
+
+### Jupyter version
+
+ENOSUCHLIB
+
+### Installation
+
+git checkout
+
+
+Developer patch:
+diff --git a/lib/matplotlib/tri/tripcolor.py b/lib/matplotlib/tri/tripcolor.py
+--- a/lib/matplotlib/tri/tripcolor.py
++++ b/lib/matplotlib/tri/tripcolor.py
+@@ -115,13 +115,14 @@ def tripcolor(ax, *args, alpha=1.0, norm=None, cmap=None, vmin=None,
+     if 'antialiaseds' not in kwargs and ec.lower() == "none":
+         kwargs['antialiaseds'] = False
+ 
++    _api.check_isinstance((Normalize, None), norm=norm)
+     if shading == 'gouraud':
+         if facecolors is not None:
+             raise ValueError(
+                 "shading='gouraud' can only be used when the colors "
+                 "are specified at the points, not at the faces.")
+-        collection = TriMesh(tri, **kwargs)
+-        colors = point_colors
++        collection = TriMesh(tri, alpha=alpha, array=point_colors,
++                             cmap=cmap, norm=norm, **kwargs)
+     else:
+         # Vertices of triangles.
+         maskedTris = tri.get_masked_triangles()
+@@ -136,14 +137,9 @@ def tripcolor(ax, *args, alpha=1.0, norm=None, cmap=None, vmin=None,
+             colors = facecolors[~tri.mask]
+         else:
+             colors = facecolors
++        collection = PolyCollection(verts, alpha=alpha, array=colors,
++                                    cmap=cmap, norm=norm, **kwargs)
+ 
+-        collection = PolyCollection(verts, **kwargs)
+-
+-    collection.set_alpha(alpha)
+-    collection.set_array(colors)
+-    _api.check_isinstance((Normalize, None), norm=norm)
+-    collection.set_cmap(cmap)
+-    collection.set_norm(norm)
+     collection._scale_norm(norm, vmin, vmax)
+     ax.grid(False)
+ 
+
+
+Reference test patch, if available:
+diff --git a/lib/matplotlib/tests/test_triangulation.py b/lib/matplotlib/tests/test_triangulation.py
+--- a/lib/matplotlib/tests/test_triangulation.py
++++ b/lib/matplotlib/tests/test_triangulation.py
+@@ -266,6 +266,16 @@ def test_tripcolor_color():
+     ax.tripcolor(x, y, facecolors=[1, 2])  # faces
+ 
+ 
++def test_tripcolor_clim():
++    np.random.seed(19680801)
++    a, b, c = np.random.rand(10), np.random.rand(10), np.random.rand(10)
++
++    ax = plt.figure().add_subplot()
++    clim = (0.25, 0.75)
++    norm = ax.tripcolor(a, b, c, clim=clim).norm
++    assert((norm.vmin, norm.vmax) == clim)
++
++
+ def test_tripcolor_warnings():
+     x = [-1, 0, 1, 0]
+     y = [0, -1, 0, 1]
+
+
+Your task:
+Generate pytest test cases that expose the bug in the buggy version and pass after the fix.
+
+Rules:
+1. Generate only executable pytest tests.
+2. Do not modify source code.
+3. Do not use the reference test patch directly.
+4. Write tests that check the externally visible buggy behavior.
+5. Prefer small focused tests.
+6. Use imports from the target repository.
+7. Return only Python test code.
