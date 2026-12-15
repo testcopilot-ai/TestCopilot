@@ -22,5 +22,3 @@ are provided separately in baseline_comparison/.
 
 Current environment snapshots are available under
 Real_project_validation/Zero_shot/environment/.
-
-No experiments were rerun to create this archive.
