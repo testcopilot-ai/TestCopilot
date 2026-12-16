@@ -1,0 +1,21 @@
+{
+  "source_root": "https://github.com/testcopilot-ai/TestCopilot/tree/main/Real_project_validation/selection/Historical_Selection_Evidence",
+  "git_blob_sha1": {
+    "cohort_snapshot_audit.json": "e89358e1a7c33fbd74852349e466f64f45bc4256",
+    "selection_accounting.json": "fa50ec6d1307e6f9a41303e729a10c309dd9df19",
+    "Real_project_validation/task_selection/swebench_balanced_50_LOCAL.csv": "0024e9d0759cb11a2a65c9f396d5ff6ce14df2e4",
+    "Real_project_validation/task_selection/swebench_balanced_50_LOCAL_ENRICHED.before_add_remaining_repos.csv": "64890293d1f1910d5754b93bf869304dd1bd268e",
+    "Real_project_validation/task_selection/swebench_balanced_50_LOCAL_ENRICHED.csv": "7488aa7eadd2b454afc31f35b3f927b0c9bf9087",
+    "Real_project_validation/task_selection/swebench_balanced_50_COMPLETE.csv": "985c0358360b2cb8f095592606a25d79452054e0",
+    "Real_project_validation/outputs_50_leakage_controlled_v2/preflight_50.csv": "839233d879cfce84515887241daff2d7a518276a"
+  },
+  "ledger_scope": "66 distinct task IDs in initial, alternate COMPLETE, final TC and historical ACR snapshots; not the full historical candidate pool",
+  "historical_full_ledger_recovered": false,
+  "initial_cohort_count": 50,
+  "alternate_complete_overlap": 37,
+  "initial_preflight_counts": {
+    "MISSING_BASE_COMMIT": 13,
+    "WRONG_HEAD_COMMIT": 29,
+    "READY_TO_GENERATE": 8
+  }
+}

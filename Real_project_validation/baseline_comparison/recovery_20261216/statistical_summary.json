@@ -1,0 +1,72 @@
+{
+  "evidence_status": "Consolidated from inspected archive and retained historical GitHub record; archived TestCopilot labels unchanged. Not an identical-environment or prospective comparison.",
+  "cohort_sizes": {
+    "TestCopilot": 50,
+    "archived_ACR": 50
+  },
+  "common_tasks": 43,
+  "acr_status_counts": {
+    "PARTIAL_EXECUTION": 1,
+    "COMPLETED_NO_STRICT_REGRESSION": 27,
+    "UNRESOLVED": 18,
+    "INVALID_GENERATED_SUITE": 4
+  },
+  "completed_acr_from_uploaded_archive": 26,
+  "completed_acr_retained_from_historical_github": 1,
+  "individual_fail_to_pass_candidates": 49,
+  "individual_candidate_tasks": 10,
+  "complete_case": {
+    "n": 23,
+    "tc_only": 13,
+    "acr_only": 0,
+    "neither": 10,
+    "both_success": 0,
+    "difference_pp": 56.52173913043478,
+    "exact_two_sided_mcnemar_p": 0.000244140625,
+    "paired_empirical_bootstrap_percentile_95ci_pp": [
+      34.78260869565217,
+      78.26086956521739
+    ]
+  },
+  "common_incomplete": 20,
+  "worst_case_common_cohort_difference_pp": [
+    -16.27906976744186,
+    76.74418604651163
+  ],
+  "sensitivity_excluding_retained_historical_matplotlib_25334": {
+    "n": 22,
+    "tc_only": 13,
+    "acr_only": 0,
+    "neither": 9,
+    "both_success": 0,
+    "difference_pp": 59.09090909090909,
+    "exact_two_sided_mcnemar_p": 0.000244140625,
+    "paired_empirical_bootstrap_percentile_95ci_pp": [
+      36.36363636363637,
+      77.27272727272727
+    ]
+  },
+  "tc_initial_strict_count_derived": 17,
+  "tc_final_strict_count_reported": 20,
+  "historical_acr_17_verified": false,
+  "bootstrap_note": "Exact empirical percentile bootstrap for independent task-pair resampling; no repository clustering adjustment.",
+  "archive_integrity": {
+    "manifest_entries_verified": 707,
+    "original_generated_files_matching": 50,
+    "patch_hashes_and_base_revisions_matching_recovered_metadata": 50,
+    "raw_junit_files_count_checked": 52,
+    "raw_junit_count_mismatches": 0,
+    "native_django_pair": "Django-13824: native test-result JSON, summary and logs; no JUnit XML",
+    "historical_matplotlib_25334": "Previously archived pass/pass outcome retained; new recovery build failed."
+  },
+  "github_sources": {
+    "TestCopilot_labels": {
+      "path": "Real_project_validation/selection/final_replaced_50_validation_results.csv",
+      "blob_sha": "7943ebf1b3199826e51c3041cd5823c0ec37212a"
+    },
+    "historical_paired_record": {
+      "path": "Real_project_validation/baseline_comparison/paired_task_level_results.csv",
+      "blob_sha": "eb936fde2868b4c94af8c2a2e89cccf1e35daec4"
+    }
+  }
+}

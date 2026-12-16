@@ -1,0 +1,27 @@
+stage,count,evidence,interpretation
+local metadata file entries,41283,recovered transcript,"file scan entries, not unique candidates; overlapping scan roots possible"
+unique identifiers,3344,recovered transcript,not independently established as all official SWE-bench tasks
+unidentified repository labels,1626,recovered transcript,not sampled by recovered selector when known labels exist
+identifiable repository labels,1718,derived: 3344 - 1626,
+initial sampled tasks,50,archived LOCAL CSV,12 repositories
+identifiable IDs not selected,1668,derived: 1718 - 50,not verified feasibility exclusions
+initial to enriched membership removals,0,archived membership snapshots,same 50 IDs
+enriched revision and patch present,37,archived enriched CSV,"13 missing, retained"
+enriched revision or patch missing,13,archived enriched CSV,not dropped from initial cohort
+preflight missing base commit,13,archived preflight_50.csv,retained in initial cohort
+preflight wrong HEAD,29,archived preflight_50.csv,not a selection exclusion
+preflight ready,8,archived preflight_50.csv,not a selection filter
+alternate COMPLETE snapshot overlap with initial,37,archived snapshot audit,"alternate roster, chronology and selection reasons unknown"
+alternate COMPLETE absent initial IDs,13,archived snapshot audit,not documented sequential exclusions
+alternate COMPLETE added IDs relative to initial,13,archived snapshot audit,not documented sequential additions
+post-validation removals,3,archived replacement records,outcome-dependent unsuccessful Astropy tasks
+post-validation additions,3,archived replacement records,previously validated Django tasks
+final cohort,50,final TestCopilot CSV,48 SWE-bench + 2 historical Django tickets
+final generated artifacts,46,final TestCopilot CSV,
+final no artifact,4,final TestCopilot CSV,not removed
+final generated but not executed,9,final TestCopilot CSV,not removed
+final validation attempts,37,final TestCopilot CSV,including 2 environment or collection errors
+final completed paired revision executions,35,derived from final TestCopilot CSV,"20 strict valid, 15 other determinate"
+final strict valid,20,final TestCopilot CSV,40% of final cohort
+initial strict valid (derived),17,final retained successes + 3 removed unsuccessful,not a rerun
+complete historical per-candidate exclusion ledger,UNAVAILABLE,historical archive README,cannot infer reasons or duplicate counts from aggregate differences
