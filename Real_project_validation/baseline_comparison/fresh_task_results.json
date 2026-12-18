@@ -1,0 +1,1652 @@
+[
+  {
+    "task_id": "astropy__astropy-14702",
+    "repo": "astropy/astropy",
+    "base_commit": "b3b8295c4b0478558bd0e4c6ec28bf16b90880b8",
+    "fixed_commit": null,
+    "patch_sha256": "67ccea60e6e429da6bba241a4217f7b1f816dc1294985e84e6c2a8c95e2c3368",
+    "test_sha256": "a00741e444412153f8887d1f6d8db9c957ea828fd60b4bb95be7be55f0facc90",
+    "syntax_precheck": {
+      "syntax": "OK",
+      "test_definitions": 87,
+      "reported_test_count": 87
+    },
+    "status": "PARTIAL_OR_UNRESOLVED",
+    "individual_candidates": [],
+    "buggy_counts": {
+      "error": 1
+    },
+    "fixed_counts": {
+      "error": 1
+    },
+    "buggy_rc": 2,
+    "fixed_rc": 2,
+    "evidence_phase": "recovery_01"
+  },
+  {
+    "task_id": "django__django-13824",
+    "repo": "django/django",
+    "base_commit": "74fd233b1433da8c68de636172ee1c9c6d1c08c9",
+    "fixed_commit": null,
+    "patch_sha256": "9d34612fad84a438fc69d6acd5d4b51517c8289f55799de610ab592552772799",
+    "test_sha256": "bc66c2448ab6912706167a3dfe0d0976f645887a5c3bb25ee85e1a3834cd55cf",
+    "syntax_precheck": {
+      "syntax": "INVALID",
+      "reason": "unterminated string literal (detected at line 718) (<unknown>, line 718)",
+      "reported_test_count": 119
+    },
+    "status": "INVALID_GENERATED_SYNTAX",
+    "reason": "unterminated string literal (detected at line 718) (<unknown>, line 718)",
+    "evidence_phase": "first_run"
+  },
+  {
+    "task_id": "matplotlib__matplotlib-13980",
+    "repo": "matplotlib/matplotlib",
+    "base_commit": "4236b571cb2f0b741c40788d471d3aa553421e7b",
+    "fixed_commit": null,
+    "patch_sha256": "346438d622e68a048114b0a8835a91a31e142c4b6808625d1cb542d72d474692",
+    "test_sha256": "221636d678ce60673e8542e6f1bfc688eae0103e99b75268b7a2933628324097",
+    "syntax_precheck": {
+      "syntax": "INVALID",
+      "reason": "'(' was never closed (<unknown>, line 728)",
+      "reported_test_count": 66
+    },
+    "status": "INVALID_GENERATED_SYNTAX",
+    "reason": "'(' was never closed (<unknown>, line 728)",
+    "evidence_phase": "first_run"
+  },
+  {
+    "task_id": "mwaskom__seaborn-2576",
+    "repo": "mwaskom/seaborn",
+    "base_commit": "430c1bf1fcc690f0431e6fc87b481b7b43776594",
+    "fixed_commit": null,
+    "patch_sha256": "7a249691654f52b734e8e62bb9fe7eb535c62b704f38ab09eb788153f4f2360d",
+    "test_sha256": "0b98820ea5f6e14126174de54a6f7bccbb4cef92db172e96a56e7eec56fc157f",
+    "syntax_precheck": {
+      "syntax": "OK",
+      "test_definitions": 19,
+      "reported_test_count": 19
+    },
+    "status": "NO_STRICT_REGRESSION",
+    "individual_candidates": [
+      "test_solution::test_lmplot_sharey_false_first_axis_small_range",
+      "test_solution::test_lmplot_sharey_false_matches_sharex_false_sharey_false",
+      "test_solution::test_lmplot_sharey_false_ylim_ratio"
+    ],
+    "buggy_counts": {
+      "pass": 15,
+      "failure": 4
+    },
+    "fixed_counts": {
+      "pass": 18,
+      "failure": 1
+    },
+    "buggy_rc": 1,
+    "fixed_rc": 1,
+    "evidence_phase": "recovery_01"
+  },
+  {
+    "task_id": "pallets__flask-5063",
+    "repo": "pallets/flask",
+    "base_commit": "182ce3dd15dfa3537391c3efaf9c3ff407d134d4",
+    "fixed_commit": null,
+    "patch_sha256": "f9c1ef426acac91e34d551f80f34dfe27fc124ac316af71d70eec1764b4a6497",
+    "test_sha256": "5f0d2eeeb92f07ad6c15d6536000d959e2bc98dd3fc532cbe249b6f98901c502",
+    "syntax_precheck": {
+      "syntax": "OK",
+      "test_definitions": 24,
+      "reported_test_count": 24
+    },
+    "status": "NO_STRICT_REGRESSION",
+    "individual_candidates": [
+      "test_solution::test_routes_command_subdomain_route_without_server_name"
+    ],
+    "buggy_counts": {
+      "failure": 15,
+      "pass": 9
+    },
+    "fixed_counts": {
+      "failure": 14,
+      "pass": 10
+    },
+    "buggy_rc": 1,
+    "fixed_rc": 1,
+    "evidence_phase": "recovery_01"
+  },
+  {
+    "task_id": "psf__requests-3718",
+    "repo": "psf/requests",
+    "base_commit": "ccabcf1fca906bfa6b65a3189c1c41061e6c1042",
+    "fixed_commit": null,
+    "patch_sha256": "fc860a6a0d680af6ecab10524be8d5dc6a001bc35caad036abb742219b2123b0",
+    "test_sha256": "0c5d49965d8d36373b11595c3130ac0cb08785f366ee5b397b5c12b6b042edc9",
+    "syntax_precheck": {
+      "syntax": "OK",
+      "test_definitions": 19,
+      "reported_test_count": 19
+    },
+    "status": "NO_STRICT_REGRESSION",
+    "individual_candidates": [
+      "test_solution::test_response_content_none_raw_does_not_raise_type_error",
+      "test_solution::test_response_content_with_none_raw_does_not_raise"
+    ],
+    "buggy_counts": {
+      "failure": 18,
+      "pass": 1
+    },
+    "fixed_counts": {
+      "failure": 16,
+      "pass": 3
+    },
+    "buggy_rc": 1,
+    "fixed_rc": 1,
+    "evidence_phase": "recovery_01"
+  },
+  {
+    "task_id": "pydata__xarray-3631",
+    "repo": "pydata/xarray",
+    "base_commit": "c32e58b4fff72816c6b554db51509bea6a891cdc",
+    "fixed_commit": null,
+    "patch_sha256": "bba1c1fe46d949038f9b0949e7ef201da762546487387a3a55afde9422894add",
+    "test_sha256": "58464bb62cf695436bad981d78a663be9d802369ac10b55a3903a13fc86404a6",
+    "syntax_precheck": {
+      "syntax": "OK",
+      "test_definitions": 19,
+      "reported_test_count": 19
+    },
+    "status": "NO_STRICT_REGRESSION",
+    "individual_candidates": [
+      "test_solution::test_datetime_to_numeric_long_cftime_no_overflow",
+      "test_solution::test_datetime_to_numeric_long_cftime_relative_values"
+    ],
+    "buggy_counts": {
+      "failure": 19
+    },
+    "fixed_counts": {
+      "failure": 17,
+      "pass": 2
+    },
+    "buggy_rc": 1,
+    "fixed_rc": 1,
+    "evidence_phase": "recovery_01"
+  },
+  {
+    "task_id": "pydicom__pydicom-1139",
+    "repo": "pydicom/pydicom",
+    "base_commit": "b9fb05c177b685bf683f7f57b2d57374eb7d882d",
+    "fixed_commit": null,
+    "patch_sha256": "061145e48f902830c6246266cbab0cdb8d42814dcd7a4694baebb03450cb8caa",
+    "test_sha256": "15a70845735a45e0d2da3148b51059abe481a1c6453553fe477a69c1cf7c9b92",
+    "syntax_precheck": {
+      "syntax": "OK",
+      "test_definitions": 20,
+      "reported_test_count": 20
+    },
+    "status": "PARTIAL_OR_UNRESOLVED",
+    "individual_candidates": [],
+    "buggy_counts": {
+      "error": 1
+    },
+    "fixed_counts": {
+      "error": 1
+    },
+    "buggy_rc": 2,
+    "fixed_rc": 2,
+    "evidence_phase": "first_run"
+  },
+  {
+    "task_id": "pyvista__pyvista-4315",
+    "repo": "pyvista/pyvista",
+    "base_commit": "db6ee8dd4a747b8864caae36c5d05883976a3ae5",
+    "fixed_commit": null,
+    "patch_sha256": "37217f09e7e0ac51841b398c749356ee7b3939f0a9d0e5601a700ee443a8caac",
+    "test_sha256": "0d841c8d459dc864bfab6cd46748e79d181da06b2b237b406666c8a3c93b6e3c",
+    "syntax_precheck": {
+      "syntax": "OK",
+      "test_definitions": 20,
+      "reported_test_count": 20
+    },
+    "status": "NO_STRICT_REGRESSION",
+    "individual_candidates": [
+      "test_solution::test_rectilinear_grid_accepts_float_lists",
+      "test_solution::test_rectilinear_grid_accepts_lists",
+      "test_solution::test_rectilinear_grid_accepts_lists_with_multiple_points",
+      "test_solution::test_rectilinear_grid_accepts_mixed_sequence_and_ndarray",
+      "test_solution::test_rectilinear_grid_accepts_non_uniform_lists",
+      "test_solution::test_rectilinear_grid_accepts_ranges",
+      "test_solution::test_rectilinear_grid_accepts_ranges_with_multiple_points",
+      "test_solution::test_rectilinear_grid_accepts_tuples",
+      "test_solution::test_rectilinear_grid_accepts_tuples_with_multiple_points",
+      "test_solution::test_rectilinear_grid_sequence_bounds",
+      "test_solution::test_rectilinear_grid_sequence_dimensions",
+      "test_solution::test_rectilinear_grid_sequence_does_not_raise",
+      "test_solution::test_rectilinear_grid_sequence_matches_ndarray",
+      "test_solution::test_rectilinear_grid_sequence_negative_values",
+      "test_solution::test_rectilinear_grid_sequence_single_point_axes",
+      "test_solution::test_rectilinear_grid_sequence_x_coordinates",
+      "test_solution::test_rectilinear_grid_sequence_y_coordinates",
+      "test_solution::test_rectilinear_grid_sequence_z_coordinates"
+    ],
+    "buggy_counts": {
+      "failure": 19,
+      "pass": 1
+    },
+    "fixed_counts": {
+      "pass": 19,
+      "failure": 1
+    },
+    "buggy_rc": 1,
+    "fixed_rc": 1,
+    "evidence_phase": "first_run"
+  },
+  {
+    "task_id": "sqlfluff__sqlfluff-1517",
+    "repo": "sqlfluff/sqlfluff",
+    "base_commit": "304a197829f98e7425a46d872ada73176137e5ae",
+    "fixed_commit": null,
+    "patch_sha256": "620c5ea3010809b75cc85260a5e43da5565bcd93892b95cc3e913fa3af6e5e17",
+    "test_sha256": "1dbdaacc1ef3d82aecae2a5387c1e05feb17277cb96e5eece8df9858e7a460b3",
+    "syntax_precheck": {
+      "syntax": "OK",
+      "test_definitions": 20,
+      "reported_test_count": 20
+    },
+    "status": "NO_STRICT_REGRESSION",
+    "individual_candidates": [
+      "test_solution::test_double_semicolon_does_not_raise_runtime_error",
+      "test_solution::test_double_semicolon_leading_whitespace",
+      "test_solution::test_double_semicolon_lint_returns_violations_or_empty",
+      "test_solution::test_double_semicolon_lint_violations_are_serializable",
+      "test_solution::test_double_semicolon_multiple_statements",
+      "test_solution::test_double_semicolon_parse_does_not_raise",
+      "test_solution::test_double_semicolon_uppercase",
+      "test_solution::test_double_semicolon_with_comment",
+      "test_solution::test_double_semicolon_with_newline_between",
+      "test_solution::test_double_semicolon_with_trailing_whitespace",
+      "test_solution::test_double_semicolon_with_whitespace_between",
+      "test_solution::test_triple_semicolon_does_not_raise"
+    ],
+    "buggy_counts": {
+      "failure": 18,
+      "pass": 2
+    },
+    "fixed_counts": {
+      "pass": 14,
+      "failure": 6
+    },
+    "buggy_rc": 1,
+    "fixed_rc": 1,
+    "evidence_phase": "first_run"
+  },
+  {
+    "task_id": "sympy__sympy-21379",
+    "repo": "sympy/sympy",
+    "base_commit": "624217179aaf8d094e6ff75b7493ad1ee47599b0",
+    "fixed_commit": null,
+    "patch_sha256": "471861242dd828605f96a8cf63411124cd1bb344a301d9f71bcf7806dc1e0baa",
+    "test_sha256": "df4b4a7b3470a1d0b82b9f8344a1f74d5f6f54d1a2445ab7c8c0547ef263bb69",
+    "syntax_precheck": {
+      "syntax": "OK",
+      "test_definitions": 20,
+      "reported_test_count": 20
+    },
+    "status": "STRICT_EXECUTION_CANDIDATE",
+    "individual_candidates": [
+      "test_solution::test_subs_int_to_float_after_other_subs",
+      "test_solution::test_subs_int_to_float_does_not_raise_polynomial_error",
+      "test_solution::test_subs_int_to_float_negative_symbols_sinh",
+      "test_solution::test_subs_int_to_float_piecewise_condition_preserved",
+      "test_solution::test_subs_int_to_float_real_symbols_cosh",
+      "test_solution::test_subs_int_to_float_real_symbols_sinh",
+      "test_solution::test_subs_int_to_float_real_symbols_tanh",
+      "test_solution::test_subs_int_to_float_repeated_after_clear_cache",
+      "test_solution::test_subs_int_to_float_repeated_without_clear_cache",
+      "test_solution::test_subs_int_to_float_returns_float_atoms",
+      "test_solution::test_subs_int_to_float_with_float_replacement"
+    ],
+    "buggy_counts": {
+      "failure": 11,
+      "pass": 9
+    },
+    "fixed_counts": {
+      "pass": 20
+    },
+    "buggy_rc": 1,
+    "fixed_rc": 0,
+    "evidence_phase": "first_run"
+  },
+  {
+    "task_id": "django__django-15744",
+    "repo": "django/django",
+    "base_commit": "292f372768836e2aebc713064c5139e8067eebcb",
+    "fixed_commit": null,
+    "patch_sha256": "b130b254b7466393c38055f4c0674d67da08eb0f7ed448d787a46b69fd02ed71",
+    "test_sha256": "da93857f590b78a2479234c63ed195b266bec0636b71765c8cc40dd9c7fd4012",
+    "syntax_precheck": {
+      "syntax": "INVALID",
+      "reason": "'(' was never closed (<unknown>, line 838)",
+      "reported_test_count": 54
+    },
+    "status": "INVALID_GENERATED_SYNTAX",
+    "reason": "'(' was never closed (<unknown>, line 838)",
+    "evidence_phase": "first_run"
+  },
+  {
+    "task_id": "matplotlib__matplotlib-25334",
+    "repo": "matplotlib/matplotlib",
+    "base_commit": "07c43e4a87130880b5a01eca16de492bb800c26e",
+    "fixed_commit": null,
+    "patch_sha256": "d1647d1b1aa61bebd94e92a09f78788a049d5fc6eba49d1d583b28e8600787e8",
+    "test_sha256": "53c44162585c8d05c0f253aa9aaf8dba8a3025a8040f24d9c7c13977b4997d2e",
+    "syntax_precheck": {
+      "syntax": "INVALID",
+      "reason": "'[' was never closed (<unknown>, line 912)",
+      "reported_test_count": 100
+    },
+    "status": "INVALID_GENERATED_SYNTAX",
+    "reason": "'[' was never closed (<unknown>, line 912)",
+    "evidence_phase": "first_run"
+  },
+  {
+    "task_id": "mwaskom__seaborn-2853",
+    "repo": "mwaskom/seaborn",
+    "base_commit": "a674a83cc894b5941a86d4c51ba2e57c632882c1",
+    "fixed_commit": null,
+    "patch_sha256": "730b8283c9f6c205e69d5ac522e3be712880c9911bc22aabb255bf36e2266a6b",
+    "test_sha256": "6b17cb6be28b7030173cac7baf3eefebbbc8089df68243c6f27cfa55fcf06c00",
+    "syntax_precheck": {
+      "syntax": "OK",
+      "test_definitions": 51,
+      "reported_test_count": 51
+    },
+    "status": "NO_STRICT_REGRESSION",
+    "individual_candidates": [],
+    "buggy_counts": {
+      "pass": 37,
+      "failure": 14
+    },
+    "fixed_counts": {
+      "pass": 37,
+      "failure": 14
+    },
+    "buggy_rc": 1,
+    "fixed_rc": 1,
+    "evidence_phase": "recovery_01"
+  },
+  {
+    "task_id": "pallets__flask-4575",
+    "repo": "pallets/flask",
+    "base_commit": "bd56d19b167822a9a23e2e9e2a07ccccc36baa8d",
+    "fixed_commit": null,
+    "patch_sha256": "dd1a0717038709801fe7f8c56412f2b62081cb36786df056229c79e69668a155",
+    "test_sha256": "145ba75617404fc09ed5d8c35d9f5360cde5f823775d9bde7d86ea9ab13a3acc",
+    "syntax_precheck": {
+      "syntax": "OK",
+      "test_definitions": 20,
+      "reported_test_count": 20
+    },
+    "status": "NO_STRICT_REGRESSION",
+    "individual_candidates": [
+      "test_solution::test_flask_app_has_redirect_method",
+      "test_solution::test_flask_app_redirect_absolute_url",
+      "test_solution::test_flask_app_redirect_custom_status_code",
+      "test_solution::test_flask_app_redirect_default_status_code",
+      "test_solution::test_flask_app_redirect_location_header",
+      "test_solution::test_flask_app_redirect_returns_response"
+    ],
+    "buggy_counts": {
+      "failure": 14,
+      "pass": 4
+    },
+    "fixed_counts": {
+      "pass": 9,
+      "failure": 9
+    },
+    "buggy_rc": 1,
+    "fixed_rc": 1,
+    "evidence_phase": "first_run"
+  },
+  {
+    "task_id": "psf__requests-1724",
+    "repo": "psf/requests",
+    "base_commit": "1ba83c47ce7b177efe90d5f51f7760680f72eda0",
+    "fixed_commit": null,
+    "patch_sha256": "f02e7cb27f931afc59887bcd31705b7d8ad9a226b187b398262f202f605365df",
+    "test_sha256": "dbe7201a4012892a9a8633b968283e0898d87170bb1e6f09572705904d690d08",
+    "syntax_precheck": {
+      "syntax": "OK",
+      "test_definitions": 25,
+      "reported_test_count": 25
+    },
+    "status": "NO_STRICT_REGRESSION",
+    "individual_candidates": [],
+    "buggy_counts": {
+      "failure": 21,
+      "pass": 4
+    },
+    "fixed_counts": {
+      "failure": 21,
+      "pass": 4
+    },
+    "buggy_rc": 1,
+    "fixed_rc": 1,
+    "evidence_phase": "recovery_01"
+  },
+  {
+    "task_id": "pydata__xarray-3406",
+    "repo": "pydata/xarray",
+    "base_commit": "fb0cf7b5fe56519a933ffcecbce9e9327fe236a6",
+    "fixed_commit": null,
+    "patch_sha256": "75476b5ec08c23e5e9dce3fe9edb427bc59dfdd2cd75c1c3296feba122a9ad1c",
+    "test_sha256": "bb13471d43b47859a2224a80d2f4df1cdfa55c9eec9404fbd83672c730029684",
+    "syntax_precheck": {
+      "syntax": "OK",
+      "test_definitions": 20,
+      "reported_test_count": 20
+    },
+    "status": "NO_STRICT_REGRESSION",
+    "individual_candidates": [
+      "test_solution::test_groupby_apply_with_nan_id_contains_variable",
+      "test_solution::test_groupby_apply_with_nan_id_does_not_raise",
+      "test_solution::test_groupby_apply_with_nan_id_does_not_raise_index_error",
+      "test_solution::test_groupby_apply_with_nan_id_preserves_lat_lon_dims",
+      "test_solution::test_groupby_apply_with_nan_id_preserves_time_dim",
+      "test_solution::test_groupby_apply_with_nan_id_returns_dataset"
+    ],
+    "buggy_counts": {
+      "failure": 20
+    },
+    "fixed_counts": {
+      "pass": 6,
+      "failure": 14
+    },
+    "buggy_rc": 1,
+    "fixed_rc": 1,
+    "evidence_phase": "recovery_01"
+  },
+  {
+    "task_id": "pydicom__pydicom-1413",
+    "repo": "pydicom/pydicom",
+    "base_commit": "f909c76e31f759246cec3708dadd173c5d6e84b1",
+    "fixed_commit": null,
+    "patch_sha256": "527dfb86c503bc51a8d9893ac75a43ed6ebf3e9128f181554513ffec1aca0650",
+    "test_sha256": "4eaaaf9c449675b098527352a0ec63d637d6929ed3bf25ae95cd1b9bec1cc399",
+    "syntax_precheck": {
+      "syntax": "INVALID",
+      "reason": "invalid syntax (<unknown>, line 686)",
+      "reported_test_count": 72
+    },
+    "status": "INVALID_GENERATED_SYNTAX",
+    "reason": "invalid syntax (<unknown>, line 686)",
+    "evidence_phase": "first_run"
+  },
+  {
+    "task_id": "sqlfluff__sqlfluff-1625",
+    "repo": "sqlfluff/sqlfluff",
+    "base_commit": "14e1a23a3166b9a645a16de96f694c77a5d4abb7",
+    "fixed_commit": null,
+    "patch_sha256": "c4f4aae4fd314580af9a3ee5bbf9f4c2819df1cbc94317bbe18eefcf84ffc86f",
+    "test_sha256": "fe8b88ea3f956cdcb2ceb3fa5b303d1296f96f739169ea9ec65d804651218c56",
+    "syntax_precheck": {
+      "syntax": "OK",
+      "test_definitions": 24,
+      "reported_test_count": 24
+    },
+    "status": "NO_STRICT_REGRESSION",
+    "individual_candidates": [],
+    "buggy_counts": {
+      "pass": 6,
+      "failure": 18
+    },
+    "fixed_counts": {
+      "pass": 6,
+      "failure": 18
+    },
+    "buggy_rc": 1,
+    "fixed_rc": 1,
+    "evidence_phase": "first_run"
+  },
+  {
+    "task_id": "sympy__sympy-17103",
+    "repo": "sympy/sympy",
+    "base_commit": "d85c30ef80cb6a4b9c53250bf4f549c8759b1141",
+    "fixed_commit": null,
+    "patch_sha256": "43902da3120ef15328cf120a0245c07c064bccb225f7d738123a4a99f7179c08",
+    "test_sha256": "e4416c7b3f28c9410b2de42442720e7f9aec3ae5bd79e8ba386dd9184dd5652a",
+    "syntax_precheck": {
+      "syntax": "OK",
+      "test_definitions": 0,
+      "reported_test_count": 0
+    },
+    "status": "NO_TESTS_COLLECTED",
+    "individual_candidates": [],
+    "buggy_counts": {},
+    "fixed_counts": {},
+    "buggy_rc": 5,
+    "fixed_rc": 5,
+    "evidence_phase": "first_run"
+  },
+  {
+    "task_id": "django__django-12796",
+    "repo": "django/django",
+    "base_commit": "952afc166c8d79013b7181e35aab638145d2adc5",
+    "fixed_commit": null,
+    "patch_sha256": "5af07487f200df54b36b7f740609a71c4f3a9904cf82eb7e8e3b51e94af9470b",
+    "test_sha256": "ba40895276dd667731f517da3572c8cab916308125fe1240faf3b43f3ea819d5",
+    "syntax_precheck": {
+      "syntax": "OK",
+      "test_definitions": 65,
+      "reported_test_count": 65
+    },
+    "status": "NO_STRICT_REGRESSION",
+    "individual_candidates": [],
+    "buggy_counts": {
+      "pass": 5,
+      "failure": 57
+    },
+    "fixed_counts": {
+      "pass": 5,
+      "failure": 57
+    },
+    "buggy_rc": 1,
+    "fixed_rc": 1,
+    "evidence_phase": "recovery_01"
+  },
+  {
+    "task_id": "matplotlib__matplotlib-22734",
+    "repo": "matplotlib/matplotlib",
+    "base_commit": "a395083238625500dd3fa879e4976617d5353342",
+    "fixed_commit": null,
+    "patch_sha256": "fcc95e6fb9163636d4135c7b7b3759eb7b66e3e387e3f117997d927f4f720a5c",
+    "test_sha256": "b4009ef1bcecb930e69947ae252a90fdf184c5613ecd63b44c1e49cbd6d6ed0e",
+    "syntax_precheck": {
+      "syntax": "INVALID",
+      "reason": "'(' was never closed (<unknown>, line 888)",
+      "reported_test_count": 64
+    },
+    "status": "INVALID_GENERATED_SYNTAX",
+    "reason": "'(' was never closed (<unknown>, line 888)",
+    "evidence_phase": "first_run"
+  },
+  {
+    "task_id": "mwaskom__seaborn-2389",
+    "repo": "mwaskom/seaborn",
+    "base_commit": "bcdac5411a1b71ff8d4a2fd12a937c129513e79e",
+    "fixed_commit": null,
+    "patch_sha256": "8c963cd941894c696827496053b08c1a4ab573feab13352bb16088a683c91fb4",
+    "test_sha256": "1b2845bd1d8fd7911188275e2265c55a6013819396d5e291bdd3e648ea1e3a87",
+    "syntax_precheck": {
+      "syntax": "OK",
+      "test_definitions": 19,
+      "reported_test_count": 19
+    },
+    "status": "NO_STRICT_REGRESSION",
+    "individual_candidates": [],
+    "buggy_counts": {
+      "failure": 10,
+      "pass": 9
+    },
+    "fixed_counts": {
+      "failure": 10,
+      "pass": 9
+    },
+    "buggy_rc": 1,
+    "fixed_rc": 1,
+    "evidence_phase": "recovery_01"
+  },
+  {
+    "task_id": "pallets__flask-4992",
+    "repo": "pallets/flask",
+    "base_commit": "4c288bc97ea371817199908d0d9b12de9dae327e",
+    "fixed_commit": null,
+    "patch_sha256": "db912cc1331807c9b0715766eb45a5fac8c4036a99dd54c9ce998b675d0d8697",
+    "test_sha256": "7bc3600d4e185ee858feab014ea1d1f6cb847602aa08e653c8ed3ca7735a60d7",
+    "syntax_precheck": {
+      "syntax": "INVALID",
+      "reason": "'(' was never closed (<unknown>, line 759)",
+      "reported_test_count": 103
+    },
+    "status": "INVALID_GENERATED_SYNTAX",
+    "reason": "'(' was never closed (<unknown>, line 759)",
+    "evidence_phase": "first_run"
+  },
+  {
+    "task_id": "psf__requests-5087",
+    "repo": "psf/requests",
+    "base_commit": "a4c18cd733f97b5659a29589432d8a39e7a0de87",
+    "fixed_commit": null,
+    "patch_sha256": "7141ba699611d84daa0d55f68e4ff34f4ac671648df520ca7d88ed9bfa2902d2",
+    "test_sha256": "1cfc5d26d93d735886f6dc05e7f47792cec964c178a753423021c3aa95a30a2b",
+    "syntax_precheck": {
+      "syntax": "INVALID",
+      "reason": "expected '(' (<unknown>, line 1272)",
+      "reported_test_count": 99
+    },
+    "status": "INVALID_GENERATED_SYNTAX",
+    "reason": "expected '(' (<unknown>, line 1272)",
+    "evidence_phase": "first_run"
+  },
+  {
+    "task_id": "pydata__xarray-7347",
+    "repo": "pydata/xarray",
+    "base_commit": "92e7cb5b21a6dee7f7333c66e41233205c543bc1",
+    "fixed_commit": null,
+    "patch_sha256": "2170dfdedc2e635fef5b59b00f62192d2c182022f10c3ac9137b255b302dc18b",
+    "test_sha256": "7a06906080dc2d374d6917153f56a78a0e9d85c01c36af5c6fbb1f89eb431ecf",
+    "syntax_precheck": {
+      "syntax": "OK",
+      "test_definitions": 19,
+      "reported_test_count": 19
+    },
+    "status": "NO_STRICT_REGRESSION",
+    "individual_candidates": [],
+    "buggy_counts": {
+      "pass": 17,
+      "failure": 2
+    },
+    "fixed_counts": {
+      "pass": 17,
+      "failure": 2
+    },
+    "buggy_rc": 1,
+    "fixed_rc": 1,
+    "evidence_phase": "recovery_01"
+  },
+  {
+    "task_id": "pydicom__pydicom-901",
+    "repo": "pydicom/pydicom",
+    "base_commit": "3746878d8edf1cbda6fbcf35eec69f9ba79301ca",
+    "fixed_commit": null,
+    "patch_sha256": "2ccf2ce8d4191710b1132cc14cb13fb078b4e90d9f81bef0d7f478d4938029db",
+    "test_sha256": "674bcf63413fb3c6a22dc8ec2ac4dfbbbe79bf1243152b881ecf518be3fca277",
+    "syntax_precheck": {
+      "syntax": "INVALID",
+      "reason": "expected '(' (<unknown>, line 811)",
+      "reported_test_count": 62
+    },
+    "status": "INVALID_GENERATED_SYNTAX",
+    "reason": "expected '(' (<unknown>, line 811)",
+    "evidence_phase": "first_run"
+  },
+  {
+    "task_id": "sqlfluff__sqlfluff-1733",
+    "repo": "sqlfluff/sqlfluff",
+    "base_commit": "a1579a16b1d8913d9d7c7d12add374a290bcc78c",
+    "fixed_commit": null,
+    "patch_sha256": "294bf2589cb5c4fc23b87c22d33d5f18f27c04563a50d8cd61287ea77b110139",
+    "test_sha256": "d10cf2b88430b872754f0df2e58f9d699df98c013d19daea06ca016043c1b642",
+    "syntax_precheck": {
+      "syntax": "OK",
+      "test_definitions": 18,
+      "reported_test_count": 18
+    },
+    "status": "NO_STRICT_REGRESSION",
+    "individual_candidates": [
+      "test_solution::test_with_cte_fix_all_rules_expected_output",
+      "test_solution::test_with_cte_fix_all_rules_no_extra_space"
+    ],
+    "buggy_counts": {
+      "pass": 9,
+      "failure": 9
+    },
+    "fixed_counts": {
+      "pass": 11,
+      "failure": 7
+    },
+    "buggy_rc": 1,
+    "fixed_rc": 1,
+    "evidence_phase": "first_run"
+  },
+  {
+    "task_id": "sympy__sympy-18191",
+    "repo": "sympy/sympy",
+    "base_commit": "1923822ddf8265199dbd9ef9ce09641d3fd042b9",
+    "fixed_commit": null,
+    "patch_sha256": "85f14a4bacdedaccc1afdd601f3f84187251c90a34311f2f31fbb2ef411a6a04",
+    "test_sha256": "2db76ee29dcdc9690a3b99da3b4d124405d756c9b678a6647f5730723ab986eb",
+    "syntax_precheck": {
+      "syntax": "OK",
+      "test_definitions": 136,
+      "reported_test_count": 136
+    },
+    "status": "NO_STRICT_REGRESSION",
+    "individual_candidates": [
+      "test_solution::test_sqrt_reciprocal_tan_complex_abs_finite",
+      "test_solution::test_sqrt_reciprocal_tan_complex_conjugate",
+      "test_solution::test_sqrt_reciprocal_tan_complex_does_not_raise_recursion",
+      "test_solution::test_sqrt_reciprocal_tan_complex_doit",
+      "test_solution::test_sqrt_reciprocal_tan_complex_equals_expected_numeric",
+      "test_solution::test_sqrt_reciprocal_tan_complex_equals_itself",
+      "test_solution::test_sqrt_reciprocal_tan_complex_evalf",
+      "test_solution::test_sqrt_reciprocal_tan_complex_evaluates_numerically",
+      "test_solution::test_sqrt_reciprocal_tan_complex_expand_no_recursion",
+      "test_solution::test_sqrt_reciprocal_tan_complex_hashable",
+      "test_solution::test_sqrt_reciprocal_tan_complex_imaginary_unit_variants",
+      "test_solution::test_sqrt_reciprocal_tan_complex_in_dict",
+      "test_solution::test_sqrt_reciprocal_tan_complex_is_not_zero",
+      "test_solution::test_sqrt_reciprocal_tan_complex_is_number",
+      "test_solution::test_sqrt_reciprocal_tan_complex_is_pow",
+      "test_solution::test_sqrt_reciprocal_tan_complex_matches_manual",
+      "test_solution::test_sqrt_reciprocal_tan_complex_negative_half_power",
+      "test_solution::test_sqrt_reciprocal_tan_complex_negative_power",
+      "test_solution::test_sqrt_reciprocal_tan_complex_no_recursion",
+      "test_solution::test_sqrt_reciprocal_tan_complex_no_recursion_repeated",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_eval_power_no_recursion",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_five_halves",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_half",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_half_equals_sqrt",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_half_of_self",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_negative_half",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_negative_one",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_negative_three_halves",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_negative_two",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_one",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_other_exponent",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_other_exponent_simplify",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_quarter",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_symbolic",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_symbolic_substitution",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_symbolic_substitution_eleven_halves",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_symbolic_substitution_fifteen_halves",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_symbolic_substitution_fiftyfive_halves",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_symbolic_substitution_fiftynine_halves",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_symbolic_substitution_fiftyone_halves",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_symbolic_substitution_fiftyseven_halves",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_symbolic_substitution_fiftythree_halves",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_symbolic_substitution_five_halves",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_symbolic_substitution_fortyfive_halves",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_symbolic_substitution_fortynine_halves",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_symbolic_substitution_fortyone_halves",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_symbolic_substitution_fortyseven_halves",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_symbolic_substitution_fortythree_halves",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_symbolic_substitution_half",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_symbolic_substitution_half_equals_sqrt",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_symbolic_substitution_negative",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_symbolic_substitution_negative_eleven_halves",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_symbolic_substitution_negative_fifteen_halves",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_symbolic_substitution_negative_fiftyfive_halves",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_symbolic_substitution_negative_fiftynine_halves",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_symbolic_substitution_negative_fiftyone_halves",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_symbolic_substitution_negative_fiftyseven_halves",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_symbolic_substitution_negative_fiftythree_halves",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_symbolic_substitution_negative_five_halves",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_symbolic_substitution_negative_fortyfive_halves",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_symbolic_substitution_negative_fortynine_halves",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_symbolic_substitution_negative_fortyone_halves",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_symbolic_substitution_negative_fortyseven_halves",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_symbolic_substitution_negative_fortythree_halves",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_symbolic_substitution_negative_half",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_symbolic_substitution_negative_nine_halves",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_symbolic_substitution_negative_nineteen_halves",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_symbolic_substitution_negative_quarter",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_symbolic_substitution_negative_seven_halves",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_symbolic_substitution_negative_seventeen_halves",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_symbolic_substitution_negative_sixtyone_halves",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_symbolic_substitution_negative_thirteen_halves",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_symbolic_substitution_negative_thirtyfive_halves",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_symbolic_substitution_negative_thirtynine_halves",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_symbolic_substitution_negative_thirtyone_halves",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_symbolic_substitution_negative_thirtyseven_halves",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_symbolic_substitution_negative_thirtythree_halves",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_symbolic_substitution_negative_three_halves",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_symbolic_substitution_negative_twentyfive_halves",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_symbolic_substitution_negative_twentynine_halves",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_symbolic_substitution_negative_twentyone_halves",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_symbolic_substitution_negative_twentyseven_halves",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_symbolic_substitution_negative_twentythree_halves",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_symbolic_substitution_negative_two",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_symbolic_substitution_nine_halves",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_symbolic_substitution_nineteen_halves",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_symbolic_substitution_one",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_symbolic_substitution_quarter",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_symbolic_substitution_seven_halves",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_symbolic_substitution_seventeen_halves",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_symbolic_substitution_sixtyone_halves",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_symbolic_substitution_sixtythree_halves",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_symbolic_substitution_thirteen_halves",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_symbolic_substitution_thirtyfive_halves",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_symbolic_substitution_thirtynine_halves",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_symbolic_substitution_thirtyone_halves",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_symbolic_substitution_thirtyseven_halves",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_symbolic_substitution_thirtythree_halves",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_symbolic_substitution_three_halves",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_symbolic_substitution_twentyfive_halves",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_symbolic_substitution_twentynine_halves",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_symbolic_substitution_twentyone_halves",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_symbolic_substitution_twentyseven_halves",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_symbolic_substitution_twentythree_halves",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_symbolic_substitution_two",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_symbolic_substitution_zero",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_three_halves",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_two",
+      "test_solution::test_sqrt_reciprocal_tan_complex_pow_zero",
+      "test_solution::test_sqrt_reciprocal_tan_complex_reciprocal",
+      "test_solution::test_sqrt_reciprocal_tan_complex_reciprocal_squared",
+      "test_solution::test_sqrt_reciprocal_tan_complex_repr",
+      "test_solution::test_sqrt_reciprocal_tan_complex_rewrite",
+      "test_solution::test_sqrt_reciprocal_tan_complex_rewrite_exp_no_recursion",
+      "test_solution::test_sqrt_reciprocal_tan_complex_rewrite_sin_cos_no_recursion",
+      "test_solution::test_sqrt_reciprocal_tan_complex_series_no_recursion",
+      "test_solution::test_sqrt_reciprocal_tan_complex_simplify_no_recursion",
+      "test_solution::test_sqrt_reciprocal_tan_complex_squared",
+      "test_solution::test_sqrt_reciprocal_tan_complex_str",
+      "test_solution::test_sqrt_reciprocal_tan_complex_subs_no_recursion",
+      "test_solution::test_sqrt_reciprocal_tan_complex_with_symbolic_shift_substitution"
+    ],
+    "buggy_counts": {
+      "failure": 126,
+      "pass": 10
+    },
+    "fixed_counts": {
+      "pass": 131,
+      "failure": 5
+    },
+    "buggy_rc": 1,
+    "fixed_rc": 1,
+    "evidence_phase": "first_run"
+  },
+  {
+    "task_id": "django__django-10853",
+    "repo": "django/django",
+    "base_commit": "eefc9550fd3b8011cc12069eb700df09f25cc4d9",
+    "fixed_commit": null,
+    "patch_sha256": "094abf968b8c4f119606b2208ab6499b71720ba37b8e73b22ce01c237f2908db",
+    "test_sha256": "b61f12ea4c58cc54fa36f6eac0c46afce28120a3c5fd2c7d0025532ce62b1d0a",
+    "syntax_precheck": {
+      "syntax": "OK",
+      "test_definitions": 66,
+      "reported_test_count": 66
+    },
+    "status": "NO_STRICT_REGRESSION",
+    "individual_candidates": [
+      "test_solution.WindowFunctionSQLiteVersionTests::test_supports_over_clause_matches_sqlite_version",
+      "test_solution.WindowFunctionSQLiteVersionTests::test_window_annotation_raises_on_old_sqlite_version",
+      "test_solution.WindowFunctionSQLiteVersionTests::test_window_in_aggregate_raises_on_old_sqlite",
+      "test_solution.WindowFunctionSQLiteVersionTests::test_window_in_annotate_with_aggregate_raises_on_old_sqlite",
+      "test_solution.WindowFunctionSQLiteVersionTests::test_window_in_annotate_with_annotate_raises_on_old_sqlite",
+      "test_solution.WindowFunctionSQLiteVersionTests::test_window_in_annotate_with_defer_raises_on_old_sqlite",
+      "test_solution.WindowFunctionSQLiteVersionTests::test_window_in_annotate_with_difference_raises_on_old_sqlite",
+      "test_solution.WindowFunctionSQLiteVersionTests::test_window_in_annotate_with_expression_raises_on_old_sqlite",
+      "test_solution.WindowFunctionSQLiteVersionTests::test_window_in_annotate_with_extra_raises_on_old_sqlite",
+      "test_solution.WindowFunctionSQLiteVersionTests::test_window_in_annotate_with_intersection_raises_on_old_sqlite",
+      "test_solution.WindowFunctionSQLiteVersionTests::test_window_in_annotate_with_none_raises_on_old_sqlite",
+      "test_solution.WindowFunctionSQLiteVersionTests::test_window_in_annotate_with_only_raises_on_old_sqlite",
+      "test_solution.WindowFunctionSQLiteVersionTests::test_window_in_annotate_with_prefetch_related_raises_on_old_sqlite",
+      "test_solution.WindowFunctionSQLiteVersionTests::test_window_in_annotate_with_reverse_raises_on_old_sqlite",
+      "test_solution.WindowFunctionSQLiteVersionTests::test_window_in_annotate_with_union_raises_on_old_sqlite",
+      "test_solution.WindowFunctionSQLiteVersionTests::test_window_in_annotate_with_using_raises_on_old_sqlite",
+      "test_solution.WindowFunctionSQLiteVersionTests::test_window_in_annotate_with_values_list_flat_raises_on_old_sqlite",
+      "test_solution.WindowFunctionSQLiteVersionTests::test_window_in_annotate_with_values_list_raises_on_old_sqlite",
+      "test_solution.WindowFunctionSQLiteVersionTests::test_window_in_count_raises_on_old_sqlite",
+      "test_solution.WindowFunctionSQLiteVersionTests::test_window_in_delete_raises_on_old_sqlite",
+      "test_solution.WindowFunctionSQLiteVersionTests::test_window_in_distinct_raises_on_old_sqlite",
+      "test_solution.WindowFunctionSQLiteVersionTests::test_window_in_first_raises_on_old_sqlite",
+      "test_solution.WindowFunctionSQLiteVersionTests::test_window_in_get_raises_on_old_sqlite",
+      "test_solution.WindowFunctionSQLiteVersionTests::test_window_in_last_raises_on_old_sqlite",
+      "test_solution.WindowFunctionSQLiteVersionTests::test_window_in_order_by_raises_on_old_sqlite",
+      "test_solution.WindowFunctionSQLiteVersionTests::test_window_in_slice_raises_on_old_sqlite",
+      "test_solution.WindowFunctionSQLiteVersionTests::test_window_in_union_raises_on_old_sqlite",
+      "test_solution.WindowFunctionSQLiteVersionTests::test_window_in_values_raises_on_old_sqlite",
+      "test_solution.WindowFunctionSQLiteVersionTests::test_window_with_multiple_order_by_raises_on_old_sqlite",
+      "test_solution.WindowFunctionSQLiteVersionTests::test_window_with_partition_by_raises_on_old_sqlite"
+    ],
+    "buggy_counts": {
+      "pass": 7,
+      "failure": 39
+    },
+    "fixed_counts": {
+      "pass": 37,
+      "failure": 9
+    },
+    "buggy_rc": 1,
+    "fixed_rc": 1,
+    "evidence_phase": "recovery_01"
+  },
+  {
+    "task_id": "matplotlib__matplotlib-23198",
+    "repo": "matplotlib/matplotlib",
+    "base_commit": "3407cbc42f0e70595813e2b1816d432591558921",
+    "fixed_commit": null,
+    "patch_sha256": "19d76839c9b5e2ab1f6fe17689f46fb9fca57ab4e3a5f47578117484a9340e12",
+    "test_sha256": "aa720fe959196eda59cc99dc224d7f1d3a76ecdd0ba9a7add541a87c0523928d",
+    "syntax_precheck": {
+      "syntax": "OK",
+      "test_definitions": 20,
+      "reported_test_count": 20
+    },
+    "status": "NO_STRICT_REGRESSION",
+    "individual_candidates": [
+      "test_solution::test_figure_legend_accepts_ncols",
+      "test_solution::test_legend_accepts_ncols_alias",
+      "test_solution::test_legend_ncols_alias_equivalent_to_ncol"
+    ],
+    "buggy_counts": {
+      "pass": 7,
+      "failure": 13
+    },
+    "fixed_counts": {
+      "pass": 9,
+      "failure": 11
+    },
+    "buggy_rc": 1,
+    "fixed_rc": 1,
+    "evidence_phase": "recovery_01"
+  },
+  {
+    "task_id": "mwaskom__seaborn-2848",
+    "repo": "mwaskom/seaborn",
+    "base_commit": "94621cef29f80282436d73e8d2c0aa76dab81273",
+    "fixed_commit": null,
+    "patch_sha256": "c57a9e1c3469d1fa115576ec277fa828a7a5e4b32c41e3975bc5b426cf33048d",
+    "test_sha256": "8483b71a2a0978fceab3049c3b6502014c639512ea1a6276ec7b2c2177f8da70",
+    "syntax_precheck": {
+      "syntax": "OK",
+      "test_definitions": 19,
+      "reported_test_count": 19
+    },
+    "status": "NO_STRICT_REGRESSION",
+    "individual_candidates": [],
+    "buggy_counts": {
+      "pass": 17,
+      "failure": 2
+    },
+    "fixed_counts": {
+      "pass": 17,
+      "failure": 2
+    },
+    "buggy_rc": 1,
+    "fixed_rc": 1,
+    "evidence_phase": "recovery_01"
+  },
+  {
+    "task_id": "pallets__flask-5014",
+    "repo": "pallets/flask",
+    "base_commit": "7ee9ceb71e868944a46e1ff00b506772a53a4f1d",
+    "fixed_commit": null,
+    "patch_sha256": "087d51d66413bfa35111ac0eca31f1db1636572702cfd967c428049b453f451d",
+    "test_sha256": "96576cd1ac0aa3b0f6e92bacf694c04cdb0f1c07d46e7f1d8a8f5f2b7b94652d",
+    "syntax_precheck": {
+      "syntax": "OK",
+      "test_definitions": 24,
+      "reported_test_count": 24
+    },
+    "status": "NO_STRICT_REGRESSION",
+    "individual_candidates": [
+      "test_solution::test_blueprint_empty_name_cannot_be_registered",
+      "test_solution::test_blueprint_empty_name_with_cli_group_raises_value_error",
+      "test_solution::test_blueprint_empty_name_with_import_name_raises_value_error",
+      "test_solution::test_blueprint_empty_name_with_root_path_raises_value_error",
+      "test_solution::test_blueprint_empty_name_with_static_folder_raises_value_error",
+      "test_solution::test_blueprint_empty_name_with_static_url_path_raises_value_error",
+      "test_solution::test_blueprint_empty_name_with_subdomain_raises_value_error",
+      "test_solution::test_blueprint_empty_name_with_template_folder_raises_value_error",
+      "test_solution::test_blueprint_empty_name_with_url_prefix_raises_value_error",
+      "test_solution::test_blueprint_none_name_with_import_name_raises_value_error"
+    ],
+    "buggy_counts": {
+      "failure": 17,
+      "pass": 7
+    },
+    "fixed_counts": {
+      "failure": 7,
+      "pass": 17
+    },
+    "buggy_rc": 1,
+    "fixed_rc": 1,
+    "evidence_phase": "recovery_01"
+  },
+  {
+    "task_id": "psf__requests-4106",
+    "repo": "psf/requests",
+    "base_commit": "2d763c90ae6ccee1a3c64bf70add776a2ba395ef",
+    "fixed_commit": null,
+    "patch_sha256": "6bfffac5f989abac33fe801c79534c42e70507eda260db68f6df47a1c85dbb50",
+    "test_sha256": "4df87dcf9e5fa83b5b56734571b3bf66c9fe7463aac7df1e97246f5c59376665",
+    "syntax_precheck": {
+      "syntax": "INVALID",
+      "reason": "'(' was never closed (<unknown>, line 1066)",
+      "reported_test_count": 212
+    },
+    "status": "INVALID_GENERATED_SYNTAX",
+    "reason": "'(' was never closed (<unknown>, line 1066)",
+    "evidence_phase": "first_run"
+  },
+  {
+    "task_id": "pydata__xarray-3905",
+    "repo": "pydata/xarray",
+    "base_commit": "fb5fe79a2881055065cc2c0ed3f49f5448afdf32",
+    "fixed_commit": null,
+    "patch_sha256": "b7c50a1468bd1428ccb6f5ca9373d2ef36677862f2c3b981e4d7e80cb1e97b13",
+    "test_sha256": "1478542a0662b00738705272caeaedff67b874368299427751306c12c2c630d3",
+    "syntax_precheck": {
+      "syntax": "OK",
+      "test_definitions": 68,
+      "reported_test_count": 68
+    },
+    "status": "NO_STRICT_REGRESSION",
+    "individual_candidates": [
+      "test_solution::test_repr_line_count_bounded",
+      "test_solution::test_repr_truncates_large_array",
+      "test_solution::test_repr_truncation_consistent_across_shapes",
+      "test_solution::test_repr_truncation_keeps_reasonable_line_count_1d",
+      "test_solution::test_repr_truncation_keeps_reasonable_line_count_2d",
+      "test_solution::test_repr_truncation_keeps_reasonable_line_count_3d",
+      "test_solution::test_repr_truncation_keeps_reasonable_line_count_4d",
+      "test_solution::test_repr_truncation_large_1d",
+      "test_solution::test_repr_truncation_large_2d",
+      "test_solution::test_repr_truncation_threshold_around_40_lines",
+      "test_solution::test_repr_truncation_with_10d_large_array",
+      "test_solution::test_repr_truncation_with_11d_large_array",
+      "test_solution::test_repr_truncation_with_12d_large_array",
+      "test_solution::test_repr_truncation_with_13d_large_array",
+      "test_solution::test_repr_truncation_with_14d_large_array",
+      "test_solution::test_repr_truncation_with_15d_large_array",
+      "test_solution::test_repr_truncation_with_16d_large_array",
+      "test_solution::test_repr_truncation_with_17d_large_array",
+      "test_solution::test_repr_truncation_with_18d_large_array",
+      "test_solution::test_repr_truncation_with_19d_large_array",
+      "test_solution::test_repr_truncation_with_20d_large_array",
+      "test_solution::test_repr_truncation_with_4d_large_array",
+      "test_solution::test_repr_truncation_with_5d_large_array",
+      "test_solution::test_repr_truncation_with_6d_large_array",
+      "test_solution::test_repr_truncation_with_7d_large_array",
+      "test_solution::test_repr_truncation_with_8d_large_array",
+      "test_solution::test_repr_truncation_with_9d_large_array",
+      "test_solution::test_repr_truncation_with_bool_array",
+      "test_solution::test_repr_truncation_with_complex_array",
+      "test_solution::test_repr_truncation_with_coords",
+      "test_solution::test_repr_truncation_with_float32_array",
+      "test_solution::test_repr_truncation_with_float64_array",
+      "test_solution::test_repr_truncation_with_inf_values",
+      "test_solution::test_repr_truncation_with_integer_array",
+      "test_solution::test_repr_truncation_with_large_values",
+      "test_solution::test_repr_truncation_with_named_dims",
+      "test_solution::test_repr_truncation_with_nan_values",
+      "test_solution::test_repr_truncation_with_negative_values",
+      "test_solution::test_repr_truncation_with_object_array",
+      "test_solution::test_repr_truncation_with_ones_values",
+      "test_solution::test_repr_truncation_with_small_values",
+      "test_solution::test_repr_truncation_with_string_array",
+      "test_solution::test_repr_truncation_with_thousand_element_array",
+      "test_solution::test_repr_truncation_with_timedelta_array",
+      "test_solution::test_repr_truncation_with_unicode_array",
+      "test_solution::test_repr_truncation_with_zero_values"
+    ],
+    "buggy_counts": {
+      "failure": 50,
+      "pass": 18
+    },
+    "fixed_counts": {
+      "pass": 64,
+      "failure": 4
+    },
+    "buggy_rc": 1,
+    "fixed_rc": 1,
+    "evidence_phase": "recovery_01"
+  },
+  {
+    "task_id": "pydicom__pydicom-1256",
+    "repo": "pydicom/pydicom",
+    "base_commit": "49a3da4a3d9c24d7e8427a25048a1c7d5c4f7724",
+    "fixed_commit": null,
+    "patch_sha256": "a5251fbc67a3f5c931ae8bddd334bb84a167bb8e9978ca2d005136295c2a24ce",
+    "test_sha256": "37096fe8f11b310d430ad8cd308e42541f778cf2c476a50f542201dd78a9602f",
+    "syntax_precheck": {
+      "syntax": "INVALID",
+      "reason": "expected '(' (<unknown>, line 703)",
+      "reported_test_count": 83
+    },
+    "status": "INVALID_GENERATED_SYNTAX",
+    "reason": "expected '(' (<unknown>, line 703)",
+    "evidence_phase": "first_run"
+  },
+  {
+    "task_id": "sqlfluff__sqlfluff-1763",
+    "repo": "sqlfluff/sqlfluff",
+    "base_commit": "a10057635e5b2559293a676486f0b730981f037a",
+    "fixed_commit": null,
+    "patch_sha256": "cd92d07e1002ae1df3c209f792bc06e2c20153f281d8070dae6970ecacba22ba",
+    "test_sha256": "8a6ee96d5e1adb144c2701e4a0756ad1259afd328f7aecbfbf4319030085404b",
+    "syntax_precheck": {
+      "syntax": "OK",
+      "test_definitions": 60,
+      "reported_test_count": 60
+    },
+    "status": "NO_STRICT_REGRESSION",
+    "individual_candidates": [],
+    "buggy_counts": {
+      "pass": 60
+    },
+    "fixed_counts": {
+      "pass": 60
+    },
+    "buggy_rc": 0,
+    "fixed_rc": 0,
+    "evidence_phase": "first_run"
+  },
+  {
+    "task_id": "sympy__sympy-17630",
+    "repo": "sympy/sympy",
+    "base_commit": "58e78209c8577b9890e957b624466e5beed7eb08",
+    "fixed_commit": null,
+    "patch_sha256": "d3bca3e20c8056ddd3473d79daaacd83a6bf0a7ede68a2dd2718e159a3207e9b",
+    "test_sha256": "a0279e8a66215b3cadf7a667f68a032223bce0a1d81d74c2da37ecea9e184c26",
+    "syntax_precheck": {
+      "syntax": "OK",
+      "test_definitions": 24,
+      "reported_test_count": 24
+    },
+    "status": "NO_STRICT_REGRESSION",
+    "individual_candidates": [
+      "test_solution::test_block_collapse_does_not_raise_attribute_error",
+      "test_solution::test_block_collapse_triple_multiplication",
+      "test_solution::test_block_collapse_triple_result_shape",
+      "test_solution::test_block_collapse_triple_zero_blocks_are_zero_matrix",
+      "test_solution::test_block_mul_does_not_raise_attribute_error",
+      "test_solution::test_block_mul_identity_zero_block",
+      "test_solution::test_block_mul_result_blocks_are_zero_matrix_not_zero",
+      "test_solution::test_block_mul_result_colblocksizes",
+      "test_solution::test_block_mul_result_rowblocksizes",
+      "test_solution::test_block_mul_result_zero_block_has_cols",
+      "test_solution::test_block_mul_result_zero_block_has_rows",
+      "test_solution::test_block_mul_twice_no_exception",
+      "test_solution::test_block_mul_twice_result_shape",
+      "test_solution::test_block_mul_zero_block_cols_after_triple",
+      "test_solution::test_block_mul_zero_block_is_zero_matrix",
+      "test_solution::test_block_mul_zero_block_rows_after_triple",
+      "test_solution::test_block_mul_zero_block_type_is_matrix"
+    ],
+    "buggy_counts": {
+      "failure": 24
+    },
+    "fixed_counts": {
+      "failure": 7,
+      "pass": 17
+    },
+    "buggy_rc": 1,
+    "fixed_rc": 1,
+    "evidence_phase": "first_run"
+  },
+  {
+    "task_id": "astropy__astropy-13306",
+    "repo": "astropy/astropy",
+    "base_commit": "b3fa7702635b260b008d391705c521fca7283761",
+    "fixed_commit": null,
+    "patch_sha256": "3b586229843bb77a2e6c25373ebee3846ddca7ae093b0ffe8311d28638f0a1d3",
+    "test_sha256": "4ec948f3dbbe3da9482304a64f7cb2cdd594d2ac5022d623d2475dd1415e1a91",
+    "syntax_precheck": {
+      "syntax": "OK",
+      "test_definitions": 21,
+      "reported_test_count": 21
+    },
+    "status": "NO_STRICT_REGRESSION",
+    "individual_candidates": [
+      "test_solution::test_vstack_plain_then_structured",
+      "test_solution::test_vstack_plain_then_structured_dtype",
+      "test_solution::test_vstack_plain_then_structured_values",
+      "test_solution::test_vstack_structured_column_data_accessible",
+      "test_solution::test_vstack_structured_different_field_names",
+      "test_solution::test_vstack_structured_first_row_values",
+      "test_solution::test_vstack_structured_join_outer",
+      "test_solution::test_vstack_structured_preserves_dtype",
+      "test_solution::test_vstack_structured_roundtrip_after_vstack",
+      "test_solution::test_vstack_structured_second_row_masked_or_zero",
+      "test_solution::test_vstack_structured_with_empty_plain",
+      "test_solution::test_vstack_structured_with_masked_column",
+      "test_solution::test_vstack_structured_with_multiple_plain",
+      "test_solution::test_vstack_structured_with_plain_join_outer_values",
+      "test_solution::test_vstack_structured_with_plain_table",
+      "test_solution::test_vstack_two_structured_tables"
+    ],
+    "buggy_counts": {
+      "failure": 18,
+      "pass": 3
+    },
+    "fixed_counts": {
+      "pass": 19,
+      "failure": 2
+    },
+    "buggy_rc": 1,
+    "fixed_rc": 1,
+    "evidence_phase": "recovery_01"
+  },
+  {
+    "task_id": "django__django-16693",
+    "repo": "django/django",
+    "base_commit": "45ecd9acca9b36093e274f47b6877a5f79108d9e",
+    "fixed_commit": null,
+    "patch_sha256": "546eac76659413e3e5bfbb34b0e7b7475e5b60f04e77eabc0e8b37dce3320c2d",
+    "test_sha256": "e6e36674e1d36dd26affe8fa6a8215fb80c769df41abdca12b49ce605fc9e2ba",
+    "syntax_precheck": {
+      "syntax": "INVALID",
+      "reason": "unterminated string literal (detected at line 860) (<unknown>, line 860)",
+      "reported_test_count": 47
+    },
+    "status": "INVALID_GENERATED_SYNTAX",
+    "reason": "unterminated string literal (detected at line 860) (<unknown>, line 860)",
+    "evidence_phase": "first_run"
+  },
+  {
+    "task_id": "matplotlib__matplotlib-13908",
+    "repo": "matplotlib/matplotlib",
+    "base_commit": "dd18211687623c5fa57658990277440814d422f0",
+    "fixed_commit": null,
+    "patch_sha256": "1fe89650df08f326ecc750535f5285f63164f3ecb71455c1699ffc3617319e07",
+    "test_sha256": "f3550f6bb392a7482122cf4e521b295fceca96d01caeed0490fff66bc1a406ac",
+    "syntax_precheck": {
+      "syntax": "INVALID",
+      "reason": "expected '(' (<unknown>, line 912)",
+      "reported_test_count": 53
+    },
+    "status": "INVALID_GENERATED_SYNTAX",
+    "reason": "expected '(' (<unknown>, line 912)",
+    "evidence_phase": "first_run"
+  },
+  {
+    "task_id": "mwaskom__seaborn-3407",
+    "repo": "mwaskom/seaborn",
+    "base_commit": "515286e02be3e4c0ff2ef4addb34a53c4a676ee4",
+    "fixed_commit": null,
+    "patch_sha256": "a1d60cf5bd6ca42f45bbd89aef9d736758cdf9ca4c81357efddf7fb78a942b1a",
+    "test_sha256": "73a8d08d69d7afc83641cb07089bb587b89a501d3435fd98ad91fa6dec2baef3",
+    "syntax_precheck": {
+      "syntax": "OK",
+      "test_definitions": 19,
+      "reported_test_count": 19
+    },
+    "status": "STRICT_EXECUTION_CANDIDATE",
+    "individual_candidates": [
+      "test_solution::test_pairplot_multiindex_axes_labels_not_missing",
+      "test_solution::test_pairplot_multiindex_axes_shape",
+      "test_solution::test_pairplot_multiindex_corner_true",
+      "test_solution::test_pairplot_multiindex_diag_kind_hist",
+      "test_solution::test_pairplot_multiindex_diag_kind_kde",
+      "test_solution::test_pairplot_multiindex_does_not_raise_keyerror",
+      "test_solution::test_pairplot_multiindex_dropna_false",
+      "test_solution::test_pairplot_multiindex_dropna_true",
+      "test_solution::test_pairplot_multiindex_kind_reg",
+      "test_solution::test_pairplot_multiindex_kind_scatter",
+      "test_solution::test_pairplot_multiindex_returns_pairgrid",
+      "test_solution::test_pairplot_multiindex_three_level_columns",
+      "test_solution::test_pairplot_multiindex_with_height_aspect",
+      "test_solution::test_pairplot_multiindex_with_hue",
+      "test_solution::test_pairplot_multiindex_with_markers",
+      "test_solution::test_pairplot_multiindex_with_vars_subset"
+    ],
+    "buggy_counts": {
+      "failure": 16,
+      "pass": 3
+    },
+    "fixed_counts": {
+      "pass": 19
+    },
+    "buggy_rc": 1,
+    "fixed_rc": 0,
+    "evidence_phase": "recovery_01"
+  },
+  {
+    "task_id": "pallets__flask-4074",
+    "repo": "pallets/flask",
+    "base_commit": "a541c2ac8b05c2b23e11bd8540088fce1abc2373",
+    "fixed_commit": null,
+    "patch_sha256": "f0c7af037c3f9ab4f0d843f0dc564d2f36e5e7dd4d18c37f76bcca1657da8ad2",
+    "test_sha256": "7848b41880754f8f699fe0fa081801f359ba058f0c09684a1bde80426d566aef",
+    "syntax_precheck": {
+      "syntax": "OK",
+      "test_definitions": 40,
+      "reported_test_count": 40
+    },
+    "status": "NO_STRICT_REGRESSION",
+    "individual_candidates": [
+      "test_solution::test_relative_url_for_with_name_override",
+      "test_solution::test_relative_url_for_with_name_override_explicit_endpoint",
+      "test_solution::test_relative_url_for_with_name_override_explicit_endpoint_first",
+      "test_solution::test_relative_url_for_with_name_override_second_not_first"
+    ],
+    "buggy_counts": {
+      "pass": 14,
+      "failure": 26
+    },
+    "fixed_counts": {
+      "pass": 18,
+      "failure": 22
+    },
+    "buggy_rc": 1,
+    "fixed_rc": 1,
+    "evidence_phase": "first_run"
+  },
+  {
+    "task_id": "pvlib__pvlib-python-1072",
+    "repo": "pvlib/pvlib-python",
+    "base_commit": "04a523fafbd61bc2e49420963b84ed8e2bd1b3cf",
+    "fixed_commit": null,
+    "patch_sha256": "d18c3f99799433eb709ff9c4153b1d5e846e487d3a2b25443b64dfd1b4b35bcd",
+    "test_sha256": "d8aa6a60badaa02173adb5bfaff08398d27f9bdb2f5f65aa82166fec7b6015ba",
+    "syntax_precheck": {
+      "syntax": "OK",
+      "test_definitions": 19,
+      "reported_test_count": 19
+    },
+    "status": "NO_STRICT_REGRESSION",
+    "individual_candidates": [
+      "test_solution::test_fuentes_tz_aware_daily",
+      "test_solution::test_fuentes_tz_aware_does_not_emit_future_warning",
+      "test_solution::test_fuentes_tz_aware_does_not_raise_typeerror",
+      "test_solution::test_fuentes_tz_aware_dst_transition",
+      "test_solution::test_fuentes_tz_aware_dtype_float",
+      "test_solution::test_fuentes_tz_aware_expected_values",
+      "test_solution::test_fuentes_tz_aware_irregular_spacing",
+      "test_solution::test_fuentes_tz_aware_matches_tz_naive_values",
+      "test_solution::test_fuentes_tz_aware_negative_timezone_offset",
+      "test_solution::test_fuentes_tz_aware_non_utc_runs",
+      "test_solution::test_fuentes_tz_aware_positive_timezone_offset",
+      "test_solution::test_fuentes_tz_aware_preserves_index",
+      "test_solution::test_fuentes_tz_aware_series_name",
+      "test_solution::test_fuentes_tz_aware_subhourly",
+      "test_solution::test_fuentes_tz_aware_two_timesteps",
+      "test_solution::test_fuentes_tz_aware_utc_runs",
+      "test_solution::test_fuentes_tz_aware_varying_inputs"
+    ],
+    "buggy_counts": {
+      "pass": 1,
+      "failure": 18
+    },
+    "fixed_counts": {
+      "pass": 18,
+      "failure": 1
+    },
+    "buggy_rc": 1,
+    "fixed_rc": 1,
+    "evidence_phase": "recovery_01"
+  },
+  {
+    "task_id": "pvlib__pvlib-python-1154",
+    "repo": "pvlib/pvlib-python",
+    "base_commit": "0b8f24c265d76320067a5ee908a57d475cd1bb24",
+    "fixed_commit": null,
+    "patch_sha256": "56a6a7d3b9aff69c49a12d64e867a60c406aba758b5d00ed4f0e134147a4c7df",
+    "test_sha256": "17294b183952e4f24d0f28ff776063bbd0d93ea84623c76c06f8772d3304dc28",
+    "syntax_precheck": {
+      "syntax": "OK",
+      "test_definitions": 17,
+      "reported_test_count": 17
+    },
+    "status": "NO_STRICT_REGRESSION",
+    "individual_candidates": [],
+    "buggy_counts": {
+      "failure": 17
+    },
+    "fixed_counts": {
+      "failure": 17
+    },
+    "buggy_rc": 1,
+    "fixed_rc": 1,
+    "evidence_phase": "recovery_01"
+  },
+  {
+    "task_id": "pvlib__pvlib-python-1707",
+    "repo": "pvlib/pvlib-python",
+    "base_commit": "40e9e978c170bdde4eeee1547729417665dbc34c",
+    "fixed_commit": null,
+    "patch_sha256": "e59ef7e4f9d4b98262066347448800074334e4a27810c65b1686e0e10f2e4917",
+    "test_sha256": "ad457a4dff75ade778503d50c3f3cfd017a42859752c44a43c131d3b921d33b9",
+    "syntax_precheck": {
+      "syntax": "OK",
+      "test_definitions": 23,
+      "reported_test_count": 23
+    },
+    "status": "NO_STRICT_REGRESSION",
+    "individual_candidates": [
+      "test_solution::test_physical_n1_aoi_100_consistent_with_0_9_4_behavior",
+      "test_solution::test_physical_n1_aoi_100_equals_zero_float",
+      "test_solution::test_physical_n1_aoi_100_not_nan",
+      "test_solution::test_physical_n1_aoi_100_returns_zero",
+      "test_solution::test_physical_n1_aoi_100_with_k_parameter",
+      "test_solution::test_physical_n1_aoi_100_with_l_parameter",
+      "test_solution::test_physical_n1_aoi_120_returns_zero",
+      "test_solution::test_physical_n1_aoi_180_returns_zero",
+      "test_solution::test_physical_n1_aoi_95_returns_zero",
+      "test_solution::test_physical_n1_aoi_above_90_array_not_nan",
+      "test_solution::test_physical_n1_aoi_above_90_array_returns_zeros",
+      "test_solution::test_physical_n1_aoi_just_above_90",
+      "test_solution::test_physical_n1_aoi_series_above_90_not_nan",
+      "test_solution::test_physical_n1_aoi_series_above_90_returns_zeros",
+      "test_solution::test_physical_n1_mixed_aoi_array",
+      "test_solution::test_physical_n1_mixed_aoi_series"
+    ],
+    "buggy_counts": {
+      "failure": 20,
+      "pass": 3
+    },
+    "fixed_counts": {
+      "pass": 18,
+      "failure": 5
+    },
+    "buggy_rc": 1,
+    "fixed_rc": 1,
+    "evidence_phase": "recovery_01"
+  },
+  {
+    "task_id": "pvlib__pvlib-python-1854",
+    "repo": "pvlib/pvlib-python",
+    "base_commit": "27a3a07ebc84b11014d3753e4923902adf9a38c0",
+    "fixed_commit": null,
+    "patch_sha256": "00ad5db17b590c3a1fc9c806a3f44098ebc96aca495199a5dab988868d01a4da",
+    "test_sha256": "4e81faaf70cba502945b67318a07984c2ee93c7deef5f3ce9882404e22a6d748",
+    "syntax_precheck": {
+      "syntax": "OK",
+      "test_definitions": 76,
+      "reported_test_count": 76
+    },
+    "status": "NO_STRICT_REGRESSION",
+    "individual_candidates": [
+      "test_solution::test_pvsystem_accepts_single_array_instance",
+      "test_solution::test_pvsystem_single_array_arrays_attribute_length_one",
+      "test_solution::test_pvsystem_single_array_can_be_used_for_calculations",
+      "test_solution::test_pvsystem_single_array_contains_given_array",
+      "test_solution::test_pvsystem_single_array_does_not_mutate_input",
+      "test_solution::test_pvsystem_single_array_does_not_raise_typeerror",
+      "test_solution::test_pvsystem_single_array_equivalent_to_list",
+      "test_solution::test_pvsystem_single_array_has_one_array",
+      "test_solution::test_pvsystem_single_array_identity_preserved",
+      "test_solution::test_pvsystem_single_array_multiple_instances_independent",
+      "test_solution::test_pvsystem_single_array_preserves_azimuth",
+      "test_solution::test_pvsystem_single_array_preserves_tilt",
+      "test_solution::test_pvsystem_single_array_returns_pvsystem_type",
+      "test_solution::test_pvsystem_single_array_with_albedo",
+      "test_solution::test_pvsystem_single_array_with_array_containing_albedo",
+      "test_solution::test_pvsystem_single_array_with_array_containing_module",
+      "test_solution::test_pvsystem_single_array_with_array_containing_module_kwargs",
+      "test_solution::test_pvsystem_single_array_with_array_containing_module_parameters",
+      "test_solution::test_pvsystem_single_array_with_array_containing_module_type",
+      "test_solution::test_pvsystem_single_array_with_array_containing_modules_per_string",
+      "test_solution::test_pvsystem_single_array_with_array_containing_mount_kwargs",
+      "test_solution::test_pvsystem_single_array_with_array_containing_name",
+      "test_solution::test_pvsystem_single_array_with_array_containing_surface_type",
+      "test_solution::test_pvsystem_single_array_with_array_containing_temperature_model_parameters",
+      "test_solution::test_pvsystem_single_array_with_custom_tilt_azimuth",
+      "test_solution::test_pvsystem_single_array_with_fixed_mount_kwargs",
+      "test_solution::test_pvsystem_single_array_with_module",
+      "test_solution::test_pvsystem_single_array_with_module_parameters",
+      "test_solution::test_pvsystem_single_array_with_module_type",
+      "test_solution::test_pvsystem_single_array_with_name",
+      "test_solution::test_pvsystem_single_array_with_name_kwarg",
+      "test_solution::test_pvsystem_single_array_with_subclass_of_array",
+      "test_solution::test_pvsystem_single_array_with_surface_type",
+      "test_solution::test_pvsystem_single_array_with_temperature_model_parameters",
+      "test_solution::test_pvsystem_single_array_with_tracking_mount"
+    ],
+    "buggy_counts": {
+      "failure": 71,
+      "pass": 5
+    },
+    "fixed_counts": {
+      "pass": 40,
+      "failure": 36
+    },
+    "buggy_rc": 1,
+    "fixed_rc": 1,
+    "evidence_phase": "recovery_01"
+  },
+  {
+    "task_id": "django__django-11133",
+    "repo": "django/django",
+    "base_commit": "879cc3da6249e920b8d54518a0ae06de835d7373",
+    "fixed_commit": "9aa56cb0d5dede7fc176a46c745dfd3dacdad773",
+    "patch_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "test_sha256": "ff0e2c0eed0a92c528e3d1b0f7bdcb4a2d5d2026b00861f489ac2a1d73805870",
+    "syntax_precheck": {
+      "syntax": "OK",
+      "test_definitions": 18,
+      "reported_test_count": 18
+    },
+    "status": "NO_STRICT_REGRESSION",
+    "individual_candidates": [
+      "test_solution::test_httpresponse_memoryview_basic",
+      "test_solution::test_httpresponse_memoryview_binary_data",
+      "test_solution::test_httpresponse_memoryview_bytearray",
+      "test_solution::test_httpresponse_memoryview_content_type",
+      "test_solution::test_httpresponse_memoryview_empty",
+      "test_solution::test_httpresponse_memoryview_equality_with_bytes",
+      "test_solution::test_httpresponse_memoryview_iteration_content",
+      "test_solution::test_httpresponse_memoryview_large",
+      "test_solution::test_httpresponse_memoryview_multidim_flat",
+      "test_solution::test_httpresponse_memoryview_non_contiguous",
+      "test_solution::test_httpresponse_memoryview_release_source",
+      "test_solution::test_httpresponse_memoryview_single_byte",
+      "test_solution::test_httpresponse_memoryview_slice",
+      "test_solution::test_httpresponse_memoryview_status",
+      "test_solution::test_httpresponse_memoryview_unicode_bytes"
+    ],
+    "buggy_counts": {
+      "failure": 17,
+      "pass": 1
+    },
+    "fixed_counts": {
+      "pass": 16,
+      "failure": 2
+    },
+    "buggy_rc": 1,
+    "fixed_rc": 1,
+    "evidence_phase": "recovery_01"
+  },
+  {
+    "task_id": "django_32332",
+    "repo": "django/django",
+    "base_commit": "f39634ff229887bf7790c069d0c411b38494ca38",
+    "fixed_commit": "7cba92ec55a5d05450261f375830619870ca84fa",
+    "patch_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "test_sha256": "d6e7b6943b918c8e3212aa2c4c28170d2c89181c2ee9a4700c14342f8b883c21",
+    "syntax_precheck": {
+      "syntax": "OK",
+      "test_definitions": 20,
+      "reported_test_count": 20
+    },
+    "status": "NO_STRICT_REGRESSION",
+    "individual_candidates": [],
+    "buggy_counts": {
+      "pass": 20
+    },
+    "fixed_counts": {
+      "pass": 20
+    },
+    "buggy_rc": 0,
+    "fixed_rc": 0,
+    "evidence_phase": "recovery_01"
+  },
+  {
+    "task_id": "django_32347",
+    "repo": "django/django",
+    "base_commit": "42e8cf47c7ee2db238bf91197ea398126c546741",
+    "fixed_commit": "1adc09064f88b69b3b565b57502f2a0a32b5f3a8",
+    "patch_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "test_sha256": "d318e103d30d9849491486ef797ca55c9adafd8a08bf868683cb3b7a1ada014d",
+    "syntax_precheck": {
+      "syntax": "OK",
+      "test_definitions": 112,
+      "reported_test_count": 112
+    },
+    "status": "NO_STRICT_REGRESSION",
+    "individual_candidates": [
+      "test_solution.TestModelChoiceFieldInvalidChoiceParams::test_invalid_choice_error_params_value_equals_submitted_string",
+      "test_solution.TestModelChoiceFieldInvalidChoiceParams::test_invalid_choice_error_params_value_preserves_original",
+      "test_solution.TestModelChoiceFieldInvalidChoiceParams::test_invalid_choice_error_params_value_with_backslash",
+      "test_solution.TestModelChoiceFieldInvalidChoiceParams::test_invalid_choice_error_params_value_with_backslash_not_required",
+      "test_solution.TestModelChoiceFieldInvalidChoiceParams::test_invalid_choice_error_params_value_with_braces",
+      "test_solution.TestModelChoiceFieldInvalidChoiceParams::test_invalid_choice_error_params_value_with_braces_not_required",
+      "test_solution.TestModelChoiceFieldInvalidChoiceParams::test_invalid_choice_error_params_value_with_bytearray",
+      "test_solution.TestModelChoiceFieldInvalidChoiceParams::test_invalid_choice_error_params_value_with_bytearray_not_required",
+      "test_solution.TestModelChoiceFieldInvalidChoiceParams::test_invalid_choice_error_params_value_with_bytes",
+      "test_solution.TestModelChoiceFieldInvalidChoiceParams::test_invalid_choice_error_params_value_with_bytes_not_required",
+      "test_solution.TestModelChoiceFieldInvalidChoiceParams::test_invalid_choice_error_params_value_with_class_instance",
+      "test_solution.TestModelChoiceFieldInvalidChoiceParams::test_invalid_choice_error_params_value_with_class_instance_not_required",
+      "test_solution.TestModelChoiceFieldInvalidChoiceParams::test_invalid_choice_error_params_value_with_complex",
+      "test_solution.TestModelChoiceFieldInvalidChoiceParams::test_invalid_choice_error_params_value_with_complex_not_required",
+      "test_solution.TestModelChoiceFieldInvalidChoiceParams::test_invalid_choice_error_params_value_with_emoji_not_required",
+      "test_solution.TestModelChoiceFieldInvalidChoiceParams::test_invalid_choice_error_params_value_with_frozenset",
+      "test_solution.TestModelChoiceFieldInvalidChoiceParams::test_invalid_choice_error_params_value_with_frozenset_not_required",
+      "test_solution.TestModelChoiceFieldInvalidChoiceParams::test_invalid_choice_error_params_value_with_function",
+      "test_solution.TestModelChoiceFieldInvalidChoiceParams::test_invalid_choice_error_params_value_with_function_not_required",
+      "test_solution.TestModelChoiceFieldInvalidChoiceParams::test_invalid_choice_error_params_value_with_hex_not_required",
+      "test_solution.TestModelChoiceFieldInvalidChoiceParams::test_invalid_choice_error_params_value_with_hex_string",
+      "test_solution.TestModelChoiceFieldInvalidChoiceParams::test_invalid_choice_error_params_value_with_lambda",
+      "test_solution.TestModelChoiceFieldInvalidChoiceParams::test_invalid_choice_error_params_value_with_lambda_not_required",
+      "test_solution.TestModelChoiceFieldInvalidChoiceParams::test_invalid_choice_error_params_value_with_long_not_required",
+      "test_solution.TestModelChoiceFieldInvalidChoiceParams::test_invalid_choice_error_params_value_with_long_string",
+      "test_solution.TestModelChoiceFieldInvalidChoiceParams::test_invalid_choice_error_params_value_with_memoryview",
+      "test_solution.TestModelChoiceFieldInvalidChoiceParams::test_invalid_choice_error_params_value_with_memoryview_not_required",
+      "test_solution.TestModelChoiceFieldInvalidChoiceParams::test_invalid_choice_error_params_value_with_nan",
+      "test_solution.TestModelChoiceFieldInvalidChoiceParams::test_invalid_choice_error_params_value_with_nan_not_required",
+      "test_solution.TestModelChoiceFieldInvalidChoiceParams::test_invalid_choice_error_params_value_with_nested_dict",
+      "test_solution.TestModelChoiceFieldInvalidChoiceParams::test_invalid_choice_error_params_value_with_nested_dict_not_required",
+      "test_solution.TestModelChoiceFieldInvalidChoiceParams::test_invalid_choice_error_params_value_with_nested_list",
+      "test_solution.TestModelChoiceFieldInvalidChoiceParams::test_invalid_choice_error_params_value_with_nested_list_not_required",
+      "test_solution.TestModelChoiceFieldInvalidChoiceParams::test_invalid_choice_error_params_value_with_newline",
+      "test_solution.TestModelChoiceFieldInvalidChoiceParams::test_invalid_choice_error_params_value_with_newline_not_required",
+      "test_solution.TestModelChoiceFieldInvalidChoiceParams::test_invalid_choice_error_params_value_with_object",
+      "test_solution.TestModelChoiceFieldInvalidChoiceParams::test_invalid_choice_error_params_value_with_object_not_required",
+      "test_solution.TestModelChoiceFieldInvalidChoiceParams::test_invalid_choice_error_params_value_with_percent",
+      "test_solution.TestModelChoiceFieldInvalidChoiceParams::test_invalid_choice_error_params_value_with_percent_not_required",
+      "test_solution.TestModelChoiceFieldInvalidChoiceParams::test_invalid_choice_error_params_value_with_quotes",
+      "test_solution.TestModelChoiceFieldInvalidChoiceParams::test_invalid_choice_error_params_value_with_quotes_not_required",
+      "test_solution.TestModelChoiceFieldInvalidChoiceParams::test_invalid_choice_error_params_value_with_range",
+      "test_solution.TestModelChoiceFieldInvalidChoiceParams::test_invalid_choice_error_params_value_with_range_not_required",
+      "test_solution.TestModelChoiceFieldInvalidChoiceParams::test_invalid_choice_error_params_value_with_scientific_not_required",
+      "test_solution.TestModelChoiceFieldInvalidChoiceParams::test_invalid_choice_error_params_value_with_scientific_notation",
+      "test_solution.TestModelChoiceFieldInvalidChoiceParams::test_invalid_choice_error_params_value_with_set",
+      "test_solution.TestModelChoiceFieldInvalidChoiceParams::test_invalid_choice_error_params_value_with_set_not_required",
+      "test_solution.TestModelChoiceFieldInvalidChoiceParams::test_invalid_choice_error_params_value_with_single_char",
+      "test_solution.TestModelChoiceFieldInvalidChoiceParams::test_invalid_choice_error_params_value_with_single_char_not_required",
+      "test_solution.TestModelChoiceFieldInvalidChoiceParams::test_invalid_choice_error_params_value_with_slice",
+      "test_solution.TestModelChoiceFieldInvalidChoiceParams::test_invalid_choice_error_params_value_with_slice_not_required",
+      "test_solution.TestModelChoiceFieldInvalidChoiceParams::test_invalid_choice_error_params_value_with_special_chars",
+      "test_solution.TestModelChoiceFieldInvalidChoiceParams::test_invalid_choice_error_params_value_with_special_not_required",
+      "test_solution.TestModelChoiceFieldInvalidChoiceParams::test_invalid_choice_error_params_value_with_tab",
+      "test_solution.TestModelChoiceFieldInvalidChoiceParams::test_invalid_choice_error_params_value_with_tab_not_required",
+      "test_solution.TestModelChoiceFieldInvalidChoiceParams::test_invalid_choice_error_params_value_with_tuple",
+      "test_solution.TestModelChoiceFieldInvalidChoiceParams::test_invalid_choice_error_params_value_with_tuple_not_required",
+      "test_solution.TestModelChoiceFieldInvalidChoiceParams::test_invalid_choice_error_params_value_with_type",
+      "test_solution.TestModelChoiceFieldInvalidChoiceParams::test_invalid_choice_error_params_value_with_type_not_required",
+      "test_solution.TestModelChoiceFieldInvalidChoiceParams::test_invalid_choice_error_params_value_with_unicode_emoji",
+      "test_solution.TestModelChoiceFieldInvalidChoiceParams::test_invalid_choice_error_params_value_with_unicode_not_required",
+      "test_solution.TestModelChoiceFieldInvalidChoiceParams::test_invalid_choice_error_params_value_with_whitespace_not_required",
+      "test_solution.TestModelChoiceFieldInvalidChoiceParams::test_invalid_choice_with_dict_input",
+      "test_solution.TestModelChoiceFieldInvalidChoiceParams::test_invalid_choice_with_float_string",
+      "test_solution.TestModelChoiceFieldInvalidChoiceParams::test_invalid_choice_with_list_input",
+      "test_solution.TestModelChoiceFieldInvalidChoiceParams::test_invalid_choice_with_non_numeric_string",
+      "test_solution.TestModelChoiceFieldInvalidChoiceParams::test_invalid_choice_with_unicode_string",
+      "test_solution.TestModelChoiceFieldInvalidChoiceParams::test_invalid_choice_with_whitespace_string"
+    ],
+    "buggy_counts": {
+      "failure": 105,
+      "pass": 6
+    },
+    "fixed_counts": {
+      "failure": 37,
+      "pass": 74
+    },
+    "buggy_rc": 1,
+    "fixed_rc": 1,
+    "evidence_phase": "recovery_01"
+  }
+]

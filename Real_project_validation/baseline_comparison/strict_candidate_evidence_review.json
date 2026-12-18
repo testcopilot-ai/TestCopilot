@@ -1,0 +1,73 @@
+[
+  {
+    "task_id": "sympy__sympy-21379",
+    "test_sha256": "df4b4a7b3470a1d0b82b9f8344a1f74d5f6f54d1a2445ab7c8c0547ef263bb69",
+    "patch_sha256": "471861242dd828605f96a8cf63411124cd1bb344a301d9f71bcf7806dc1e0baa",
+    "same_test_hash_both_sides": true,
+    "patch_hash_matches": true,
+    "source_origin_logged_both_sides": true,
+    "xml_json_consistent": true,
+    "identical_executed_ids": true,
+    "counts": {
+      "buggy": {
+        "failure": 11,
+        "pass": 9
+      },
+      "fixed": {
+        "pass": 20
+      }
+    },
+    "buggy_failure_messages": [
+      "sympy.polys.polyerrors.PolynomialError: Piecewise generators do not make sense",
+      "sympy.polys.polyerrors.PolynomialError: Piecewise generators do not make sense",
+      "sympy.polys.polyerrors.PolynomialError: Piecewise generators do not make sense",
+      "sympy.polys.polyerrors.PolynomialError: Piecewise generators do not make sense",
+      "sympy.polys.polyerrors.PolynomialError: Piecewise generators do not make sense",
+      "sympy.polys.polyerrors.PolynomialError: Piecewise generators do not make sense",
+      "sympy.polys.polyerrors.PolynomialError: Piecewise generators do not make sense",
+      "Failed: Unexpected exception: PolynomialError: Piecewise generators do not make sense",
+      "sympy.polys.polyerrors.PolynomialError: Piecewise generators do not make sense",
+      "sympy.polys.polyerrors.PolynomialError: Piecewise generators do not make sense",
+      "sympy.polys.polyerrors.PolynomialError: Piecewise generators do not make sense"
+    ],
+    "assessment": "Archived execution and issue-specific failure evidence support a strict regression suite; no independent re-execution performed."
+  },
+  {
+    "task_id": "mwaskom__seaborn-3407",
+    "test_sha256": "73a8d08d69d7afc83641cb07089bb587b89a501d3435fd98ad91fa6dec2baef3",
+    "patch_sha256": "a1d60cf5bd6ca42f45bbd89aef9d736758cdf9ca4c81357efddf7fb78a942b1a",
+    "same_test_hash_both_sides": true,
+    "patch_hash_matches": true,
+    "source_origin_logged_both_sides": true,
+    "xml_json_consistent": true,
+    "identical_executed_ids": true,
+    "counts": {
+      "buggy": {
+        "failure": 16,
+        "pass": 3
+      },
+      "fixed": {
+        "pass": 19
+      }
+    },
+    "buggy_failure_messages": [
+      "Failed: pairplot raised KeyError on MultiIndex DataFrame: \"['1'] not in index\"",
+      "KeyError: \"['1'] not in index\"",
+      "KeyError: \"['1'] not in index\"",
+      "Failed: pairplot with hue raised KeyError: \"['1'] not in index\"",
+      "Failed: pairplot with vars subset raised KeyError: \"['1'] not in index\"",
+      "Failed: pairplot diag_kind='hist' raised KeyError: \"['1'] not in index\"",
+      "Failed: pairplot diag_kind='kde' raised KeyError: \"['1'] not in index\"",
+      "Failed: pairplot corner=True raised KeyError: \"['1'] not in index\"",
+      "Failed: pairplot kind='reg' raised KeyError: \"['1'] not in index\"",
+      "Failed: pairplot kind='scatter' raised KeyError: \"['1'] not in index\"",
+      "Failed: pairplot dropna=True raised KeyError: \"['1'] not in index\"",
+      "Failed: pairplot dropna=False raised KeyError: \"['1'] not in index\"",
+      "Failed: pairplot with 3-level MultiIndex raised KeyError: \"['1' 'x'] not in index\"",
+      "Failed: pairplot raised KeyError: \"['1'] not in index\"",
+      "Failed: pairplot with height/aspect raised KeyError: \"['1'] not in index\"",
+      "Failed: pairplot with markers raised KeyError: \"['1'] not in index\""
+    ],
+    "assessment": "Archived execution and issue-specific failure evidence support a strict regression suite; no independent re-execution performed."
+  }
+]

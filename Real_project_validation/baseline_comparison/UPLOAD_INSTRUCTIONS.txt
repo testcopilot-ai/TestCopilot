@@ -1,0 +1,19 @@
+TestCopilot — final ACR comparison update
+
+This package contains public replication evidence only, not reviewer correspondence.
+The GitHub connector could read the repository but denied branch creation (HTTP 403).
+Apply locally to an authenticated clone of https://github.com/testcopilot-ai/TestCopilot.
+
+1. Unzip this package into ~/ScenarioGenerated (or another working directory).
+2. Use an existing clean local clone, or create one:
+   git clone https://github.com/testcopilot-ai/TestCopilot.git ~/ScenarioGenerated/TestCopilot_ACR_update
+3. Apply the update:
+   bash ~/ScenarioGenerated/ACR_GitHub_Update/apply_update.sh ~/ScenarioGenerated/TestCopilot_ACR_update
+4. Inspect and publish the changes using your authorized GitHub account:
+   cd ~/ScenarioGenerated/TestCopilot_ACR_update
+   git add Real_project_validation
+   git diff --cached --stat
+   git commit -m "Add final matched 50-task AutoCodeRover recovery results and paired analysis"
+   git push origin HEAD
+
+The script adds a new versioned comparison directory and pointers in existing README files. It refuses to overwrite an existing comparison directory or proceed with a dirty working tree. It does not run experiments or regenerate tests. It does not change historical TestCopilot classifications or delete pilot artifacts. If main is protected, create a branch and open a pull request instead of pushing to main.
