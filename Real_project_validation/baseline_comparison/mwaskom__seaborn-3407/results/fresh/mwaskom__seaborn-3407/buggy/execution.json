@@ -1,0 +1,88 @@
+{
+  "returncode": 1,
+  "ids": {
+    "test_solution::test_pairplot_multiindex_does_not_raise_keyerror": {
+      "status": "failure",
+      "message": "Failed: pairplot raised KeyError on MultiIndex DataFrame: \"['1'] not in index\""
+    },
+    "test_solution::test_pairplot_multiindex_returns_pairgrid": {
+      "status": "failure",
+      "message": "KeyError: \"['1'] not in index\""
+    },
+    "test_solution::test_pairplot_multiindex_axes_shape": {
+      "status": "failure",
+      "message": "KeyError: \"['1'] not in index\""
+    },
+    "test_solution::test_pairplot_multiindex_with_hue": {
+      "status": "failure",
+      "message": "Failed: pairplot with hue raised KeyError: \"['1'] not in index\""
+    },
+    "test_solution::test_pairplot_multiindex_with_vars_subset": {
+      "status": "failure",
+      "message": "Failed: pairplot with vars subset raised KeyError: \"['1'] not in index\""
+    },
+    "test_solution::test_pairplot_multiindex_with_x_vars_y_vars": {
+      "status": "pass",
+      "message": ""
+    },
+    "test_solution::test_pairplot_multiindex_diag_kind_hist": {
+      "status": "failure",
+      "message": "Failed: pairplot diag_kind='hist' raised KeyError: \"['1'] not in index\""
+    },
+    "test_solution::test_pairplot_multiindex_diag_kind_kde": {
+      "status": "failure",
+      "message": "Failed: pairplot diag_kind='kde' raised KeyError: \"['1'] not in index\""
+    },
+    "test_solution::test_pairplot_multiindex_diag_kind_none": {
+      "status": "pass",
+      "message": ""
+    },
+    "test_solution::test_pairplot_multiindex_corner_true": {
+      "status": "failure",
+      "message": "Failed: pairplot corner=True raised KeyError: \"['1'] not in index\""
+    },
+    "test_solution::test_pairplot_multiindex_kind_reg": {
+      "status": "failure",
+      "message": "Failed: pairplot kind='reg' raised KeyError: \"['1'] not in index\""
+    },
+    "test_solution::test_pairplot_multiindex_kind_scatter": {
+      "status": "failure",
+      "message": "Failed: pairplot kind='scatter' raised KeyError: \"['1'] not in index\""
+    },
+    "test_solution::test_pairplot_multiindex_dropna_true": {
+      "status": "failure",
+      "message": "Failed: pairplot dropna=True raised KeyError: \"['1'] not in index\""
+    },
+    "test_solution::test_pairplot_multiindex_dropna_false": {
+      "status": "failure",
+      "message": "Failed: pairplot dropna=False raised KeyError: \"['1'] not in index\""
+    },
+    "test_solution::test_pairplot_multiindex_three_level_columns": {
+      "status": "failure",
+      "message": "Failed: pairplot with 3-level MultiIndex raised KeyError: \"['1' 'x'] not in index\""
+    },
+    "test_solution::test_pairplot_multiindex_single_level_columns_workaround_equivalent": {
+      "status": "pass",
+      "message": ""
+    },
+    "test_solution::test_pairplot_multiindex_axes_labels_not_missing": {
+      "status": "failure",
+      "message": "Failed: pairplot raised KeyError: \"['1'] not in index\""
+    },
+    "test_solution::test_pairplot_multiindex_with_height_aspect": {
+      "status": "failure",
+      "message": "Failed: pairplot with height/aspect raised KeyError: \"['1'] not in index\""
+    },
+    "test_solution::test_pairplot_multiindex_with_markers": {
+      "status": "failure",
+      "message": "Failed: pairplot with markers raised KeyError: \"['1'] not in index\""
+    }
+  },
+  "test_sha256": "73a8d08d69d7afc83641cb07089bb587b89a501d3435fd98ad91fa6dec2baef3",
+  "source_import_verified": true,
+  "python": "/mnt/data/furqan/Autocoderover2_validation/envs/mwaskom__seaborn/bin/python",
+  "counts": {
+    "failure": 16,
+    "pass": 3
+  }
+}

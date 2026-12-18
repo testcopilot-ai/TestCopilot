@@ -1,0 +1,92 @@
+{
+  "returncode": 1,
+  "ids": {
+    "test_solution::test_subs_int_to_float_real_symbols_sinh": {
+      "status": "failure",
+      "message": "sympy.polys.polyerrors.PolynomialError: Piecewise generators do not make sense"
+    },
+    "test_solution::test_subs_int_to_float_real_symbols_cosh": {
+      "status": "failure",
+      "message": "sympy.polys.polyerrors.PolynomialError: Piecewise generators do not make sense"
+    },
+    "test_solution::test_subs_int_to_float_real_symbols_tanh": {
+      "status": "failure",
+      "message": "sympy.polys.polyerrors.PolynomialError: Piecewise generators do not make sense"
+    },
+    "test_solution::test_subs_int_to_float_nonreal_symbols_sinh": {
+      "status": "pass",
+      "message": ""
+    },
+    "test_solution::test_subs_int_to_float_real_symbols_sin": {
+      "status": "pass",
+      "message": ""
+    },
+    "test_solution::test_subs_int_to_float_real_symbols_log": {
+      "status": "pass",
+      "message": ""
+    },
+    "test_solution::test_subs_int_to_float_no_exp_real_symbols_sinh": {
+      "status": "pass",
+      "message": ""
+    },
+    "test_solution::test_subs_int_to_float_no_z_div_real_symbols_sinh": {
+      "status": "pass",
+      "message": ""
+    },
+    "test_solution::test_subs_int_to_float_repeated_after_clear_cache": {
+      "status": "failure",
+      "message": "sympy.polys.polyerrors.PolynomialError: Piecewise generators do not make sense"
+    },
+    "test_solution::test_subs_int_to_float_repeated_without_clear_cache": {
+      "status": "failure",
+      "message": "sympy.polys.polyerrors.PolynomialError: Piecewise generators do not make sense"
+    },
+    "test_solution::test_subs_int_to_float_only_x_real": {
+      "status": "pass",
+      "message": ""
+    },
+    "test_solution::test_subs_int_to_float_only_y_real": {
+      "status": "pass",
+      "message": ""
+    },
+    "test_solution::test_subs_int_to_float_only_z_real": {
+      "status": "pass",
+      "message": ""
+    },
+    "test_solution::test_subs_int_to_float_positive_symbols_sinh": {
+      "status": "pass",
+      "message": ""
+    },
+    "test_solution::test_subs_int_to_float_negative_symbols_sinh": {
+      "status": "failure",
+      "message": "sympy.polys.polyerrors.PolynomialError: Piecewise generators do not make sense"
+    },
+    "test_solution::test_subs_int_to_float_returns_float_atoms": {
+      "status": "failure",
+      "message": "sympy.polys.polyerrors.PolynomialError: Piecewise generators do not make sense"
+    },
+    "test_solution::test_subs_int_to_float_does_not_raise_polynomial_error": {
+      "status": "failure",
+      "message": "Failed: Unexpected exception: PolynomialError: Piecewise generators do not make sense"
+    },
+    "test_solution::test_subs_int_to_float_after_other_subs": {
+      "status": "failure",
+      "message": "sympy.polys.polyerrors.PolynomialError: Piecewise generators do not make sense"
+    },
+    "test_solution::test_subs_int_to_float_with_float_replacement": {
+      "status": "failure",
+      "message": "sympy.polys.polyerrors.PolynomialError: Piecewise generators do not make sense"
+    },
+    "test_solution::test_subs_int_to_float_piecewise_condition_preserved": {
+      "status": "failure",
+      "message": "sympy.polys.polyerrors.PolynomialError: Piecewise generators do not make sense"
+    }
+  },
+  "test_sha256": "df4b4a7b3470a1d0b82b9f8344a1f74d5f6f54d1a2445ab7c8c0547ef263bb69",
+  "source_import_verified": true,
+  "python": "/mnt/data/furqan/Autocoderover2_validation/envs/sympy__sympy/bin/python",
+  "counts": {
+    "failure": 11,
+    "pass": 9
+  }
+}

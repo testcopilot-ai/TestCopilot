@@ -1,0 +1,36 @@
+{
+  "task_id": "sympy__sympy-21379",
+  "repo": "sympy/sympy",
+  "base_commit": "624217179aaf8d094e6ff75b7493ad1ee47599b0",
+  "fixed_commit": null,
+  "patch_sha256": "471861242dd828605f96a8cf63411124cd1bb344a301d9f71bcf7806dc1e0baa",
+  "test_sha256": "df4b4a7b3470a1d0b82b9f8344a1f74d5f6f54d1a2445ab7c8c0547ef263bb69",
+  "syntax_precheck": {
+    "syntax": "OK",
+    "test_definitions": 20,
+    "reported_test_count": 20
+  },
+  "status": "STRICT_EXECUTION_CANDIDATE",
+  "individual_candidates": [
+    "test_solution::test_subs_int_to_float_after_other_subs",
+    "test_solution::test_subs_int_to_float_does_not_raise_polynomial_error",
+    "test_solution::test_subs_int_to_float_negative_symbols_sinh",
+    "test_solution::test_subs_int_to_float_piecewise_condition_preserved",
+    "test_solution::test_subs_int_to_float_real_symbols_cosh",
+    "test_solution::test_subs_int_to_float_real_symbols_sinh",
+    "test_solution::test_subs_int_to_float_real_symbols_tanh",
+    "test_solution::test_subs_int_to_float_repeated_after_clear_cache",
+    "test_solution::test_subs_int_to_float_repeated_without_clear_cache",
+    "test_solution::test_subs_int_to_float_returns_float_atoms",
+    "test_solution::test_subs_int_to_float_with_float_replacement"
+  ],
+  "buggy_counts": {
+    "failure": 11,
+    "pass": 9
+  },
+  "fixed_counts": {
+    "pass": 20
+  },
+  "buggy_rc": 1,
+  "fixed_rc": 0
+}

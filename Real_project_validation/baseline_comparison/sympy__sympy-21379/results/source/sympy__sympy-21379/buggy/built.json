@@ -1,0 +1,9 @@
+{
+  "tracked_source_diff_log_sha256": "371c8ed44839ba7ec00a4e289bc4d444b418adbe65fa649350304a3b82e2f4ad",
+  "base_commit": "624217179aaf8d094e6ff75b7493ad1ee47599b0",
+  "checked_out_commit": "624217179aaf8d094e6ff75b7493ad1ee47599b0",
+  "patch_sha256": "471861242dd828605f96a8cf63411124cd1bb344a301d9f71bcf7806dc1e0baa",
+  "side": "buggy",
+  "private_target": "/mnt/data/furqan/Autocoderover2_validation/work/tasks/sympy__sympy-21379/buggy/installed",
+  "source_build_command": "pip install --no-deps --no-build-isolation --target ... ."
+}

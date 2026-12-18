@@ -1,0 +1,1543 @@
+$ ['/mnt/data/furqan/Autocoderover2_validation/envs/sympy__sympy/bin/python', '-I', '-c', 'import importlib, sys, pathlib\nprivate, checkout, package, harness, xml, test, plugin = sys.argv[1:]\nprivate=pathlib.Path(private).resolve(); checkout=pathlib.Path(checkout).resolve()\nsys.path[:0]=[str(private),harness,str(checkout/"tests")]\nm=importlib.import_module(package); origin=pathlib.Path(m.__file__).resolve()\nassert private in origin.parents, "Wrong source origin: "+str(origin)\nprint("SOURCE_ORIGIN:",origin,flush=True)\nimport pytest\nargs=["-q","-c",str(pathlib.Path(harness)/"pytest.ini"),"--rootdir",harness,"--junitxml",xml,"-p","no:cacheprovider",test]\nif plugin: args += ["-p",plugin]\nsys.exit(pytest.main(args))\n', '/mnt/data/furqan/Autocoderover2_validation/work/tasks/sympy__sympy-21379/buggy/installed', '/mnt/data/furqan/Autocoderover2_validation/work/tasks/sympy__sympy-21379/buggy/checkout', 'sympy', '/mnt/data/furqan/Autocoderover2_validation/work/harness/fresh/sympy__sympy-21379/buggy', '/mnt/data/furqan/Autocoderover2_validation/results/fresh/sympy__sympy-21379/buggy/junit.xml', '/mnt/data/furqan/Autocoderover2_validation/work/harness/fresh/sympy__sympy-21379/buggy/test_solution.py', '']
+SOURCE_ORIGIN: /mnt/data/furqan/Autocoderover2_validation/work/tasks/sympy__sympy-21379/buggy/installed/sympy/__init__.py
+FFF.....FF....FFFFFF                                                     [100%]
+=================================== FAILURES ===================================
+___________________ test_subs_int_to_float_real_symbols_sinh ___________________
+
+self = sinh(z**(-1.0)*Piecewise((x, x < y), (y, True)))
+
+    def getit(self):
+        try:
+>           return self._assumptions[fact]
+E           KeyError: 'zero'
+
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/assumptions.py:454: KeyError
+
+During handling of the above exception, another exception occurred:
+
+    def test_subs_int_to_float_real_symbols_sinh():
+        clear_cache()
+        x, y, z = symbols('x y z', real=True)
+        expr = exp(sinh(Piecewise((x, y > x), (y, True)) / z))
+>       result = expr.subs({1: 1.0})
+
+test_solution.py:22: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/basic.py:949: in subs
+    rv = rv._subs(old, new, **kwargs)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/cache.py:72: in wrapper
+    retval = cfunc(*args, **kwargs)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/basic.py:1063: in _subs
+    rv = fallback(self, old, new)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/basic.py:1040: in fallback
+    rv = self.func(*args)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/cache.py:72: in wrapper
+    retval = cfunc(*args, **kwargs)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/function.py:473: in __new__
+    result = super().__new__(cls, *args, **options)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/cache.py:72: in wrapper
+    retval = cfunc(*args, **kwargs)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/function.py:285: in __new__
+    evaluated = cls.eval(*args)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/functions/elementary/exponential.py:369: in eval
+    if arg.is_zero:
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/assumptions.py:458: in getit
+    return _ask(fact, self)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/assumptions.py:513: in _ask
+    _ask(pk, obj)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/assumptions.py:513: in _ask
+    _ask(pk, obj)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/assumptions.py:513: in _ask
+    _ask(pk, obj)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/assumptions.py:501: in _ask
+    a = evaluate(obj)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/functions/elementary/hyperbolic.py:251: in _eval_is_real
+    return (im%pi).is_zero
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/decorators.py:266: in _func
+    return func(self, other)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/decorators.py:136: in binary_op_wrapper
+    return func(self, other)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/expr.py:280: in __mod__
+    return Mod(self, other)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/cache.py:72: in wrapper
+    retval = cfunc(*args, **kwargs)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/function.py:473: in __new__
+    result = super().__new__(cls, *args, **options)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/cache.py:72: in wrapper
+    retval = cfunc(*args, **kwargs)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/function.py:285: in __new__
+    evaluated = cls.eval(*args)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/mod.py:169: in eval
+    G = gcd(p, q)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/polys/polytools.py:5306: in gcd
+    (F, G), opt = parallel_poly_from_expr((f, g), *gens, **args)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/polys/polytools.py:4340: in parallel_poly_from_expr
+    return _parallel_poly_from_expr(exprs, opt)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+exprs = [Piecewise((x, x < y), (y, True))*im(z**(-1.0)), pi]
+opt = {'gens': (Piecewise((x, x < y), (y, True)), im(z**(-1.0)), pi)}
+
+    def _parallel_poly_from_expr(exprs, opt):
+        """Construct polynomials from expressions. """
+        from sympy.functions.elementary.piecewise import Piecewise
+    
+        if len(exprs) == 2:
+            f, g = exprs
+    
+            if isinstance(f, Poly) and isinstance(g, Poly):
+                f = f.__class__._from_poly(f, opt)
+                g = g.__class__._from_poly(g, opt)
+    
+                f, g = f.unify(g)
+    
+                opt.gens = f.gens
+                opt.domain = f.domain
+    
+                if opt.polys is None:
+                    opt.polys = True
+    
+                return [f, g], opt
+    
+        origs, exprs = list(exprs), []
+        _exprs, _polys = [], []
+    
+        failed = False
+    
+        for i, expr in enumerate(origs):
+            expr = sympify(expr)
+    
+            if isinstance(expr, Basic):
+                if expr.is_Poly:
+                    _polys.append(i)
+                else:
+                    _exprs.append(i)
+    
+                    if opt.expand:
+                        expr = expr.expand()
+            else:
+                failed = True
+    
+            exprs.append(expr)
+    
+        if failed:
+            raise PolificationFailed(opt, origs, exprs, True)
+    
+        if _polys:
+            # XXX: this is a temporary solution
+            for i in _polys:
+                exprs[i] = exprs[i].as_expr()
+    
+        reps, opt = _parallel_dict_from_expr(exprs, opt)
+        if not opt.gens:
+            raise PolificationFailed(opt, origs, exprs, True)
+    
+        for k in opt.gens:
+            if isinstance(k, Piecewise):
+>               raise PolynomialError("Piecewise generators do not make sense")
+E               sympy.polys.polyerrors.PolynomialError: Piecewise generators do not make sense
+
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/polys/polytools.py:4399: PolynomialError
+___________________ test_subs_int_to_float_real_symbols_cosh ___________________
+
+self = cosh(z**(-1.0)*Piecewise((x, x < y), (y, True)))
+
+    def getit(self):
+        try:
+>           return self._assumptions[fact]
+E           KeyError: 'zero'
+
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/assumptions.py:454: KeyError
+
+During handling of the above exception, another exception occurred:
+
+self = cosh(z**(-1.0)*Piecewise((x, x < y), (y, True)))
+
+    def getit(self):
+        try:
+>           return self._assumptions[fact]
+E           KeyError: 'finite'
+
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/assumptions.py:454: KeyError
+
+During handling of the above exception, another exception occurred:
+
+    def test_subs_int_to_float_real_symbols_cosh():
+        clear_cache()
+        x, y, z = symbols('x y z', real=True)
+        expr = exp(cosh(Piecewise((x, y > x), (y, True)) / z))
+>       result = expr.subs({1: 1.0})
+
+test_solution.py:30: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/basic.py:949: in subs
+    rv = rv._subs(old, new, **kwargs)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/cache.py:72: in wrapper
+    retval = cfunc(*args, **kwargs)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/basic.py:1063: in _subs
+    rv = fallback(self, old, new)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/basic.py:1040: in fallback
+    rv = self.func(*args)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/cache.py:72: in wrapper
+    retval = cfunc(*args, **kwargs)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/function.py:473: in __new__
+    result = super().__new__(cls, *args, **options)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/cache.py:72: in wrapper
+    retval = cfunc(*args, **kwargs)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/function.py:285: in __new__
+    evaluated = cls.eval(*args)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/functions/elementary/exponential.py:369: in eval
+    if arg.is_zero:
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/assumptions.py:458: in getit
+    return _ask(fact, self)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/assumptions.py:513: in _ask
+    _ask(pk, obj)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/assumptions.py:501: in _ask
+    a = evaluate(obj)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/expr.py:856: in _eval_is_negative
+    finite = self.is_finite
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/assumptions.py:458: in getit
+    return _ask(fact, self)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/assumptions.py:513: in _ask
+    _ask(pk, obj)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/assumptions.py:501: in _ask
+    a = evaluate(obj)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/functions/elementary/hyperbolic.py:478: in _eval_is_nonnegative
+    ymod = y % (2*pi)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/decorators.py:266: in _func
+    return func(self, other)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/decorators.py:136: in binary_op_wrapper
+    return func(self, other)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/expr.py:280: in __mod__
+    return Mod(self, other)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/cache.py:72: in wrapper
+    retval = cfunc(*args, **kwargs)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/function.py:473: in __new__
+    result = super().__new__(cls, *args, **options)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/cache.py:72: in wrapper
+    retval = cfunc(*args, **kwargs)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/function.py:285: in __new__
+    evaluated = cls.eval(*args)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/mod.py:169: in eval
+    G = gcd(p, q)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/polys/polytools.py:5306: in gcd
+    (F, G), opt = parallel_poly_from_expr((f, g), *gens, **args)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/polys/polytools.py:4340: in parallel_poly_from_expr
+    return _parallel_poly_from_expr(exprs, opt)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+exprs = [Piecewise((x, x < y), (y, True))*im(z**(-1.0)), 2*pi]
+opt = {'gens': (Piecewise((x, x < y), (y, True)), im(z**(-1.0)), pi)}
+
+    def _parallel_poly_from_expr(exprs, opt):
+        """Construct polynomials from expressions. """
+        from sympy.functions.elementary.piecewise import Piecewise
+    
+        if len(exprs) == 2:
+            f, g = exprs
+    
+            if isinstance(f, Poly) and isinstance(g, Poly):
+                f = f.__class__._from_poly(f, opt)
+                g = g.__class__._from_poly(g, opt)
+    
+                f, g = f.unify(g)
+    
+                opt.gens = f.gens
+                opt.domain = f.domain
+    
+                if opt.polys is None:
+                    opt.polys = True
+    
+                return [f, g], opt
+    
+        origs, exprs = list(exprs), []
+        _exprs, _polys = [], []
+    
+        failed = False
+    
+        for i, expr in enumerate(origs):
+            expr = sympify(expr)
+    
+            if isinstance(expr, Basic):
+                if expr.is_Poly:
+                    _polys.append(i)
+                else:
+                    _exprs.append(i)
+    
+                    if opt.expand:
+                        expr = expr.expand()
+            else:
+                failed = True
+    
+            exprs.append(expr)
+    
+        if failed:
+            raise PolificationFailed(opt, origs, exprs, True)
+    
+        if _polys:
+            # XXX: this is a temporary solution
+            for i in _polys:
+                exprs[i] = exprs[i].as_expr()
+    
+        reps, opt = _parallel_dict_from_expr(exprs, opt)
+        if not opt.gens:
+            raise PolificationFailed(opt, origs, exprs, True)
+    
+        for k in opt.gens:
+            if isinstance(k, Piecewise):
+>               raise PolynomialError("Piecewise generators do not make sense")
+E               sympy.polys.polyerrors.PolynomialError: Piecewise generators do not make sense
+
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/polys/polytools.py:4399: PolynomialError
+___________________ test_subs_int_to_float_real_symbols_tanh ___________________
+
+self = tanh(z**(-1.0)*Piecewise((x, x < y), (y, True)))
+
+    def getit(self):
+        try:
+>           return self._assumptions[fact]
+E           KeyError: 'zero'
+
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/assumptions.py:454: KeyError
+
+During handling of the above exception, another exception occurred:
+
+    def test_subs_int_to_float_real_symbols_tanh():
+        clear_cache()
+        x, y, z = symbols('x y z', real=True)
+        expr = exp(tanh(Piecewise((x, y > x), (y, True)) / z))
+>       result = expr.subs({1: 1.0})
+
+test_solution.py:38: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/basic.py:949: in subs
+    rv = rv._subs(old, new, **kwargs)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/cache.py:72: in wrapper
+    retval = cfunc(*args, **kwargs)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/basic.py:1063: in _subs
+    rv = fallback(self, old, new)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/basic.py:1040: in fallback
+    rv = self.func(*args)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/cache.py:72: in wrapper
+    retval = cfunc(*args, **kwargs)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/function.py:473: in __new__
+    result = super().__new__(cls, *args, **options)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/cache.py:72: in wrapper
+    retval = cfunc(*args, **kwargs)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/function.py:285: in __new__
+    evaluated = cls.eval(*args)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/functions/elementary/exponential.py:369: in eval
+    if arg.is_zero:
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/assumptions.py:458: in getit
+    return _ask(fact, self)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/assumptions.py:513: in _ask
+    _ask(pk, obj)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/assumptions.py:513: in _ask
+    _ask(pk, obj)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/assumptions.py:501: in _ask
+    a = evaluate(obj)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/functions/elementary/hyperbolic.py:666: in _eval_is_real
+    return (im % (pi/2)).is_zero
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/decorators.py:266: in _func
+    return func(self, other)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/decorators.py:136: in binary_op_wrapper
+    return func(self, other)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/expr.py:280: in __mod__
+    return Mod(self, other)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/cache.py:72: in wrapper
+    retval = cfunc(*args, **kwargs)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/function.py:473: in __new__
+    result = super().__new__(cls, *args, **options)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/cache.py:72: in wrapper
+    retval = cfunc(*args, **kwargs)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/function.py:285: in __new__
+    evaluated = cls.eval(*args)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/mod.py:169: in eval
+    G = gcd(p, q)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/polys/polytools.py:5306: in gcd
+    (F, G), opt = parallel_poly_from_expr((f, g), *gens, **args)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/polys/polytools.py:4340: in parallel_poly_from_expr
+    return _parallel_poly_from_expr(exprs, opt)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+exprs = [Piecewise((x, x < y), (y, True))*im(z**(-1.0)), pi/2]
+opt = {'gens': (Piecewise((x, x < y), (y, True)), im(z**(-1.0)), pi)}
+
+    def _parallel_poly_from_expr(exprs, opt):
+        """Construct polynomials from expressions. """
+        from sympy.functions.elementary.piecewise import Piecewise
+    
+        if len(exprs) == 2:
+            f, g = exprs
+    
+            if isinstance(f, Poly) and isinstance(g, Poly):
+                f = f.__class__._from_poly(f, opt)
+                g = g.__class__._from_poly(g, opt)
+    
+                f, g = f.unify(g)
+    
+                opt.gens = f.gens
+                opt.domain = f.domain
+    
+                if opt.polys is None:
+                    opt.polys = True
+    
+                return [f, g], opt
+    
+        origs, exprs = list(exprs), []
+        _exprs, _polys = [], []
+    
+        failed = False
+    
+        for i, expr in enumerate(origs):
+            expr = sympify(expr)
+    
+            if isinstance(expr, Basic):
+                if expr.is_Poly:
+                    _polys.append(i)
+                else:
+                    _exprs.append(i)
+    
+                    if opt.expand:
+                        expr = expr.expand()
+            else:
+                failed = True
+    
+            exprs.append(expr)
+    
+        if failed:
+            raise PolificationFailed(opt, origs, exprs, True)
+    
+        if _polys:
+            # XXX: this is a temporary solution
+            for i in _polys:
+                exprs[i] = exprs[i].as_expr()
+    
+        reps, opt = _parallel_dict_from_expr(exprs, opt)
+        if not opt.gens:
+            raise PolificationFailed(opt, origs, exprs, True)
+    
+        for k in opt.gens:
+            if isinstance(k, Piecewise):
+>               raise PolynomialError("Piecewise generators do not make sense")
+E               sympy.polys.polyerrors.PolynomialError: Piecewise generators do not make sense
+
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/polys/polytools.py:4399: PolynomialError
+______________ test_subs_int_to_float_repeated_after_clear_cache _______________
+
+self = sinh(z**(-1.0)*Piecewise((x, x < y), (y, True)))
+
+    def getit(self):
+        try:
+>           return self._assumptions[fact]
+E           KeyError: 'zero'
+
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/assumptions.py:454: KeyError
+
+During handling of the above exception, another exception occurred:
+
+    def test_subs_int_to_float_repeated_after_clear_cache():
+        clear_cache()
+        x, y, z = symbols('x y z', real=True)
+        expr = exp(sinh(Piecewise((x, y > x), (y, True)) / z))
+>       r1 = expr.subs({1: 1.0})
+
+test_solution.py:86: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/basic.py:949: in subs
+    rv = rv._subs(old, new, **kwargs)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/cache.py:72: in wrapper
+    retval = cfunc(*args, **kwargs)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/basic.py:1063: in _subs
+    rv = fallback(self, old, new)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/basic.py:1040: in fallback
+    rv = self.func(*args)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/cache.py:72: in wrapper
+    retval = cfunc(*args, **kwargs)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/function.py:473: in __new__
+    result = super().__new__(cls, *args, **options)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/cache.py:72: in wrapper
+    retval = cfunc(*args, **kwargs)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/function.py:285: in __new__
+    evaluated = cls.eval(*args)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/functions/elementary/exponential.py:369: in eval
+    if arg.is_zero:
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/assumptions.py:458: in getit
+    return _ask(fact, self)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/assumptions.py:513: in _ask
+    _ask(pk, obj)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/assumptions.py:513: in _ask
+    _ask(pk, obj)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/assumptions.py:513: in _ask
+    _ask(pk, obj)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/assumptions.py:513: in _ask
+    _ask(pk, obj)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/assumptions.py:513: in _ask
+    _ask(pk, obj)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/assumptions.py:501: in _ask
+    a = evaluate(obj)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/functions/elementary/hyperbolic.py:251: in _eval_is_real
+    return (im%pi).is_zero
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/decorators.py:266: in _func
+    return func(self, other)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/decorators.py:136: in binary_op_wrapper
+    return func(self, other)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/expr.py:280: in __mod__
+    return Mod(self, other)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/cache.py:72: in wrapper
+    retval = cfunc(*args, **kwargs)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/function.py:473: in __new__
+    result = super().__new__(cls, *args, **options)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/cache.py:72: in wrapper
+    retval = cfunc(*args, **kwargs)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/function.py:285: in __new__
+    evaluated = cls.eval(*args)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/mod.py:169: in eval
+    G = gcd(p, q)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/polys/polytools.py:5306: in gcd
+    (F, G), opt = parallel_poly_from_expr((f, g), *gens, **args)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/polys/polytools.py:4340: in parallel_poly_from_expr
+    return _parallel_poly_from_expr(exprs, opt)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+exprs = [Piecewise((x, x < y), (y, True))*im(z**(-1.0)), pi]
+opt = {'gens': (Piecewise((x, x < y), (y, True)), im(z**(-1.0)), pi)}
+
+    def _parallel_poly_from_expr(exprs, opt):
+        """Construct polynomials from expressions. """
+        from sympy.functions.elementary.piecewise import Piecewise
+    
+        if len(exprs) == 2:
+            f, g = exprs
+    
+            if isinstance(f, Poly) and isinstance(g, Poly):
+                f = f.__class__._from_poly(f, opt)
+                g = g.__class__._from_poly(g, opt)
+    
+                f, g = f.unify(g)
+    
+                opt.gens = f.gens
+                opt.domain = f.domain
+    
+                if opt.polys is None:
+                    opt.polys = True
+    
+                return [f, g], opt
+    
+        origs, exprs = list(exprs), []
+        _exprs, _polys = [], []
+    
+        failed = False
+    
+        for i, expr in enumerate(origs):
+            expr = sympify(expr)
+    
+            if isinstance(expr, Basic):
+                if expr.is_Poly:
+                    _polys.append(i)
+                else:
+                    _exprs.append(i)
+    
+                    if opt.expand:
+                        expr = expr.expand()
+            else:
+                failed = True
+    
+            exprs.append(expr)
+    
+        if failed:
+            raise PolificationFailed(opt, origs, exprs, True)
+    
+        if _polys:
+            # XXX: this is a temporary solution
+            for i in _polys:
+                exprs[i] = exprs[i].as_expr()
+    
+        reps, opt = _parallel_dict_from_expr(exprs, opt)
+        if not opt.gens:
+            raise PolificationFailed(opt, origs, exprs, True)
+    
+        for k in opt.gens:
+            if isinstance(k, Piecewise):
+>               raise PolynomialError("Piecewise generators do not make sense")
+E               sympy.polys.polyerrors.PolynomialError: Piecewise generators do not make sense
+
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/polys/polytools.py:4399: PolynomialError
+_____________ test_subs_int_to_float_repeated_without_clear_cache ______________
+
+self = sinh(z**(-1.0)*Piecewise((x, x < y), (y, True)))
+
+    def getit(self):
+        try:
+>           return self._assumptions[fact]
+E           KeyError: 'zero'
+
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/assumptions.py:454: KeyError
+
+During handling of the above exception, another exception occurred:
+
+    def test_subs_int_to_float_repeated_without_clear_cache():
+        clear_cache()
+        x, y, z = symbols('x y z', real=True)
+        expr = exp(sinh(Piecewise((x, y > x), (y, True)) / z))
+>       r1 = expr.subs({1: 1.0})
+
+test_solution.py:97: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/basic.py:949: in subs
+    rv = rv._subs(old, new, **kwargs)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/cache.py:72: in wrapper
+    retval = cfunc(*args, **kwargs)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/basic.py:1063: in _subs
+    rv = fallback(self, old, new)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/basic.py:1040: in fallback
+    rv = self.func(*args)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/cache.py:72: in wrapper
+    retval = cfunc(*args, **kwargs)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/function.py:473: in __new__
+    result = super().__new__(cls, *args, **options)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/cache.py:72: in wrapper
+    retval = cfunc(*args, **kwargs)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/function.py:285: in __new__
+    evaluated = cls.eval(*args)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/functions/elementary/exponential.py:369: in eval
+    if arg.is_zero:
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/assumptions.py:458: in getit
+    return _ask(fact, self)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/assumptions.py:513: in _ask
+    _ask(pk, obj)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/assumptions.py:513: in _ask
+    _ask(pk, obj)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/assumptions.py:513: in _ask
+    _ask(pk, obj)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/assumptions.py:513: in _ask
+    _ask(pk, obj)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/assumptions.py:513: in _ask
+    _ask(pk, obj)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/assumptions.py:501: in _ask
+    a = evaluate(obj)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/functions/elementary/hyperbolic.py:251: in _eval_is_real
+    return (im%pi).is_zero
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/decorators.py:266: in _func
+    return func(self, other)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/decorators.py:136: in binary_op_wrapper
+    return func(self, other)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/expr.py:280: in __mod__
+    return Mod(self, other)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/cache.py:72: in wrapper
+    retval = cfunc(*args, **kwargs)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/function.py:473: in __new__
+    result = super().__new__(cls, *args, **options)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/cache.py:72: in wrapper
+    retval = cfunc(*args, **kwargs)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/function.py:285: in __new__
+    evaluated = cls.eval(*args)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/mod.py:169: in eval
+    G = gcd(p, q)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/polys/polytools.py:5306: in gcd
+    (F, G), opt = parallel_poly_from_expr((f, g), *gens, **args)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/polys/polytools.py:4340: in parallel_poly_from_expr
+    return _parallel_poly_from_expr(exprs, opt)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+exprs = [Piecewise((x, x < y), (y, True))*im(z**(-1.0)), pi]
+opt = {'gens': (Piecewise((x, x < y), (y, True)), im(z**(-1.0)), pi)}
+
+    def _parallel_poly_from_expr(exprs, opt):
+        """Construct polynomials from expressions. """
+        from sympy.functions.elementary.piecewise import Piecewise
+    
+        if len(exprs) == 2:
+            f, g = exprs
+    
+            if isinstance(f, Poly) and isinstance(g, Poly):
+                f = f.__class__._from_poly(f, opt)
+                g = g.__class__._from_poly(g, opt)
+    
+                f, g = f.unify(g)
+    
+                opt.gens = f.gens
+                opt.domain = f.domain
+    
+                if opt.polys is None:
+                    opt.polys = True
+    
+                return [f, g], opt
+    
+        origs, exprs = list(exprs), []
+        _exprs, _polys = [], []
+    
+        failed = False
+    
+        for i, expr in enumerate(origs):
+            expr = sympify(expr)
+    
+            if isinstance(expr, Basic):
+                if expr.is_Poly:
+                    _polys.append(i)
+                else:
+                    _exprs.append(i)
+    
+                    if opt.expand:
+                        expr = expr.expand()
+            else:
+                failed = True
+    
+            exprs.append(expr)
+    
+        if failed:
+            raise PolificationFailed(opt, origs, exprs, True)
+    
+        if _polys:
+            # XXX: this is a temporary solution
+            for i in _polys:
+                exprs[i] = exprs[i].as_expr()
+    
+        reps, opt = _parallel_dict_from_expr(exprs, opt)
+        if not opt.gens:
+            raise PolificationFailed(opt, origs, exprs, True)
+    
+        for k in opt.gens:
+            if isinstance(k, Piecewise):
+>               raise PolynomialError("Piecewise generators do not make sense")
+E               sympy.polys.polyerrors.PolynomialError: Piecewise generators do not make sense
+
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/polys/polytools.py:4399: PolynomialError
+_________________ test_subs_int_to_float_negative_symbols_sinh _________________
+
+self = sinh(z**(-1.0)*Piecewise((x, x < y), (y, True)))
+
+    def getit(self):
+        try:
+>           return self._assumptions[fact]
+E           KeyError: 'zero'
+
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/assumptions.py:454: KeyError
+
+During handling of the above exception, another exception occurred:
+
+    def test_subs_int_to_float_negative_symbols_sinh():
+        clear_cache()
+        x, y, z = symbols('x y z', negative=True)
+        expr = exp(sinh(Piecewise((x, y > x), (y, True)) / z))
+>       result = expr.subs({1: 1.0})
+
+test_solution.py:142: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/basic.py:949: in subs
+    rv = rv._subs(old, new, **kwargs)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/cache.py:72: in wrapper
+    retval = cfunc(*args, **kwargs)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/basic.py:1063: in _subs
+    rv = fallback(self, old, new)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/basic.py:1040: in fallback
+    rv = self.func(*args)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/cache.py:72: in wrapper
+    retval = cfunc(*args, **kwargs)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/function.py:473: in __new__
+    result = super().__new__(cls, *args, **options)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/cache.py:72: in wrapper
+    retval = cfunc(*args, **kwargs)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/function.py:285: in __new__
+    evaluated = cls.eval(*args)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/functions/elementary/exponential.py:369: in eval
+    if arg.is_zero:
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/assumptions.py:458: in getit
+    return _ask(fact, self)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/assumptions.py:513: in _ask
+    _ask(pk, obj)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/assumptions.py:513: in _ask
+    _ask(pk, obj)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/assumptions.py:513: in _ask
+    _ask(pk, obj)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/assumptions.py:513: in _ask
+    _ask(pk, obj)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/assumptions.py:513: in _ask
+    _ask(pk, obj)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/assumptions.py:501: in _ask
+    a = evaluate(obj)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/functions/elementary/hyperbolic.py:251: in _eval_is_real
+    return (im%pi).is_zero
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/decorators.py:266: in _func
+    return func(self, other)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/decorators.py:136: in binary_op_wrapper
+    return func(self, other)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/expr.py:280: in __mod__
+    return Mod(self, other)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/cache.py:72: in wrapper
+    retval = cfunc(*args, **kwargs)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/function.py:473: in __new__
+    result = super().__new__(cls, *args, **options)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/cache.py:72: in wrapper
+    retval = cfunc(*args, **kwargs)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/function.py:285: in __new__
+    evaluated = cls.eval(*args)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/mod.py:169: in eval
+    G = gcd(p, q)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/polys/polytools.py:5306: in gcd
+    (F, G), opt = parallel_poly_from_expr((f, g), *gens, **args)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/polys/polytools.py:4340: in parallel_poly_from_expr
+    return _parallel_poly_from_expr(exprs, opt)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+exprs = [Piecewise((x, x < y), (y, True))*im(z**(-1.0)), pi]
+opt = {'gens': (Piecewise((x, x < y), (y, True)), im(z**(-1.0)), pi)}
+
+    def _parallel_poly_from_expr(exprs, opt):
+        """Construct polynomials from expressions. """
+        from sympy.functions.elementary.piecewise import Piecewise
+    
+        if len(exprs) == 2:
+            f, g = exprs
+    
+            if isinstance(f, Poly) and isinstance(g, Poly):
+                f = f.__class__._from_poly(f, opt)
+                g = g.__class__._from_poly(g, opt)
+    
+                f, g = f.unify(g)
+    
+                opt.gens = f.gens
+                opt.domain = f.domain
+    
+                if opt.polys is None:
+                    opt.polys = True
+    
+                return [f, g], opt
+    
+        origs, exprs = list(exprs), []
+        _exprs, _polys = [], []
+    
+        failed = False
+    
+        for i, expr in enumerate(origs):
+            expr = sympify(expr)
+    
+            if isinstance(expr, Basic):
+                if expr.is_Poly:
+                    _polys.append(i)
+                else:
+                    _exprs.append(i)
+    
+                    if opt.expand:
+                        expr = expr.expand()
+            else:
+                failed = True
+    
+            exprs.append(expr)
+    
+        if failed:
+            raise PolificationFailed(opt, origs, exprs, True)
+    
+        if _polys:
+            # XXX: this is a temporary solution
+            for i in _polys:
+                exprs[i] = exprs[i].as_expr()
+    
+        reps, opt = _parallel_dict_from_expr(exprs, opt)
+        if not opt.gens:
+            raise PolificationFailed(opt, origs, exprs, True)
+    
+        for k in opt.gens:
+            if isinstance(k, Piecewise):
+>               raise PolynomialError("Piecewise generators do not make sense")
+E               sympy.polys.polyerrors.PolynomialError: Piecewise generators do not make sense
+
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/polys/polytools.py:4399: PolynomialError
+__________________ test_subs_int_to_float_returns_float_atoms __________________
+
+self = sinh(z**(-1.0)*Piecewise((x, x < y), (y, True)))
+
+    def getit(self):
+        try:
+>           return self._assumptions[fact]
+E           KeyError: 'zero'
+
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/assumptions.py:454: KeyError
+
+During handling of the above exception, another exception occurred:
+
+    def test_subs_int_to_float_returns_float_atoms():
+        clear_cache()
+        x, y, z = symbols('x y z', real=True)
+        expr = exp(sinh(Piecewise((x, y > x), (y, True)) / z))
+>       result = expr.subs({1: 1.0})
+
+test_solution.py:150: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/basic.py:949: in subs
+    rv = rv._subs(old, new, **kwargs)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/cache.py:72: in wrapper
+    retval = cfunc(*args, **kwargs)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/basic.py:1063: in _subs
+    rv = fallback(self, old, new)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/basic.py:1040: in fallback
+    rv = self.func(*args)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/cache.py:72: in wrapper
+    retval = cfunc(*args, **kwargs)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/function.py:473: in __new__
+    result = super().__new__(cls, *args, **options)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/cache.py:72: in wrapper
+    retval = cfunc(*args, **kwargs)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/function.py:285: in __new__
+    evaluated = cls.eval(*args)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/functions/elementary/exponential.py:369: in eval
+    if arg.is_zero:
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/assumptions.py:458: in getit
+    return _ask(fact, self)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/assumptions.py:513: in _ask
+    _ask(pk, obj)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/assumptions.py:501: in _ask
+    a = evaluate(obj)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/functions/elementary/hyperbolic.py:251: in _eval_is_real
+    return (im%pi).is_zero
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/decorators.py:266: in _func
+    return func(self, other)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/decorators.py:136: in binary_op_wrapper
+    return func(self, other)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/expr.py:280: in __mod__
+    return Mod(self, other)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/cache.py:72: in wrapper
+    retval = cfunc(*args, **kwargs)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/function.py:473: in __new__
+    result = super().__new__(cls, *args, **options)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/cache.py:72: in wrapper
+    retval = cfunc(*args, **kwargs)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/function.py:285: in __new__
+    evaluated = cls.eval(*args)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/mod.py:169: in eval
+    G = gcd(p, q)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/polys/polytools.py:5306: in gcd
+    (F, G), opt = parallel_poly_from_expr((f, g), *gens, **args)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/polys/polytools.py:4340: in parallel_poly_from_expr
+    return _parallel_poly_from_expr(exprs, opt)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+exprs = [Piecewise((x, x < y), (y, True))*im(z**(-1.0)), pi]
+opt = {'gens': (Piecewise((x, x < y), (y, True)), im(z**(-1.0)), pi)}
+
+    def _parallel_poly_from_expr(exprs, opt):
+        """Construct polynomials from expressions. """
+        from sympy.functions.elementary.piecewise import Piecewise
+    
+        if len(exprs) == 2:
+            f, g = exprs
+    
+            if isinstance(f, Poly) and isinstance(g, Poly):
+                f = f.__class__._from_poly(f, opt)
+                g = g.__class__._from_poly(g, opt)
+    
+                f, g = f.unify(g)
+    
+                opt.gens = f.gens
+                opt.domain = f.domain
+    
+                if opt.polys is None:
+                    opt.polys = True
+    
+                return [f, g], opt
+    
+        origs, exprs = list(exprs), []
+        _exprs, _polys = [], []
+    
+        failed = False
+    
+        for i, expr in enumerate(origs):
+            expr = sympify(expr)
+    
+            if isinstance(expr, Basic):
+                if expr.is_Poly:
+                    _polys.append(i)
+                else:
+                    _exprs.append(i)
+    
+                    if opt.expand:
+                        expr = expr.expand()
+            else:
+                failed = True
+    
+            exprs.append(expr)
+    
+        if failed:
+            raise PolificationFailed(opt, origs, exprs, True)
+    
+        if _polys:
+            # XXX: this is a temporary solution
+            for i in _polys:
+                exprs[i] = exprs[i].as_expr()
+    
+        reps, opt = _parallel_dict_from_expr(exprs, opt)
+        if not opt.gens:
+            raise PolificationFailed(opt, origs, exprs, True)
+    
+        for k in opt.gens:
+            if isinstance(k, Piecewise):
+>               raise PolynomialError("Piecewise generators do not make sense")
+E               sympy.polys.polyerrors.PolynomialError: Piecewise generators do not make sense
+
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/polys/polytools.py:4399: PolynomialError
+____________ test_subs_int_to_float_does_not_raise_polynomial_error ____________
+
+self = sinh(z**(-1.0)*Piecewise((x, x < y), (y, True)))
+
+    def getit(self):
+        try:
+>           return self._assumptions[fact]
+E           KeyError: 'zero'
+
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/assumptions.py:454: KeyError
+
+During handling of the above exception, another exception occurred:
+
+    def test_subs_int_to_float_does_not_raise_polynomial_error():
+        clear_cache()
+        x, y, z = symbols('x y z', real=True)
+        expr = exp(sinh(Piecewise((x, y > x), (y, True)) / z))
+        try:
+>           expr.subs({1: 1.0})
+
+test_solution.py:159: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/basic.py:949: in subs
+    rv = rv._subs(old, new, **kwargs)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/cache.py:72: in wrapper
+    retval = cfunc(*args, **kwargs)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/basic.py:1063: in _subs
+    rv = fallback(self, old, new)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/basic.py:1040: in fallback
+    rv = self.func(*args)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/cache.py:72: in wrapper
+    retval = cfunc(*args, **kwargs)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/function.py:473: in __new__
+    result = super().__new__(cls, *args, **options)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/cache.py:72: in wrapper
+    retval = cfunc(*args, **kwargs)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/function.py:285: in __new__
+    evaluated = cls.eval(*args)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/functions/elementary/exponential.py:369: in eval
+    if arg.is_zero:
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/assumptions.py:458: in getit
+    return _ask(fact, self)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/assumptions.py:513: in _ask
+    _ask(pk, obj)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/assumptions.py:501: in _ask
+    a = evaluate(obj)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/functions/elementary/hyperbolic.py:251: in _eval_is_real
+    return (im%pi).is_zero
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/decorators.py:266: in _func
+    return func(self, other)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/decorators.py:136: in binary_op_wrapper
+    return func(self, other)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/expr.py:280: in __mod__
+    return Mod(self, other)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/cache.py:72: in wrapper
+    retval = cfunc(*args, **kwargs)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/function.py:473: in __new__
+    result = super().__new__(cls, *args, **options)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/cache.py:72: in wrapper
+    retval = cfunc(*args, **kwargs)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/function.py:285: in __new__
+    evaluated = cls.eval(*args)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/mod.py:169: in eval
+    G = gcd(p, q)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/polys/polytools.py:5306: in gcd
+    (F, G), opt = parallel_poly_from_expr((f, g), *gens, **args)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/polys/polytools.py:4340: in parallel_poly_from_expr
+    return _parallel_poly_from_expr(exprs, opt)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+exprs = [Piecewise((x, x < y), (y, True))*im(z**(-1.0)), pi]
+opt = {'gens': (Piecewise((x, x < y), (y, True)), im(z**(-1.0)), pi)}
+
+    def _parallel_poly_from_expr(exprs, opt):
+        """Construct polynomials from expressions. """
+        from sympy.functions.elementary.piecewise import Piecewise
+    
+        if len(exprs) == 2:
+            f, g = exprs
+    
+            if isinstance(f, Poly) and isinstance(g, Poly):
+                f = f.__class__._from_poly(f, opt)
+                g = g.__class__._from_poly(g, opt)
+    
+                f, g = f.unify(g)
+    
+                opt.gens = f.gens
+                opt.domain = f.domain
+    
+                if opt.polys is None:
+                    opt.polys = True
+    
+                return [f, g], opt
+    
+        origs, exprs = list(exprs), []
+        _exprs, _polys = [], []
+    
+        failed = False
+    
+        for i, expr in enumerate(origs):
+            expr = sympify(expr)
+    
+            if isinstance(expr, Basic):
+                if expr.is_Poly:
+                    _polys.append(i)
+                else:
+                    _exprs.append(i)
+    
+                    if opt.expand:
+                        expr = expr.expand()
+            else:
+                failed = True
+    
+            exprs.append(expr)
+    
+        if failed:
+            raise PolificationFailed(opt, origs, exprs, True)
+    
+        if _polys:
+            # XXX: this is a temporary solution
+            for i in _polys:
+                exprs[i] = exprs[i].as_expr()
+    
+        reps, opt = _parallel_dict_from_expr(exprs, opt)
+        if not opt.gens:
+            raise PolificationFailed(opt, origs, exprs, True)
+    
+        for k in opt.gens:
+            if isinstance(k, Piecewise):
+>               raise PolynomialError("Piecewise generators do not make sense")
+E               sympy.polys.polyerrors.PolynomialError: Piecewise generators do not make sense
+
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/polys/polytools.py:4399: PolynomialError
+
+During handling of the above exception, another exception occurred:
+
+    def test_subs_int_to_float_does_not_raise_polynomial_error():
+        clear_cache()
+        x, y, z = symbols('x y z', real=True)
+        expr = exp(sinh(Piecewise((x, y > x), (y, True)) / z))
+        try:
+            expr.subs({1: 1.0})
+        except Exception as e:
+>           pytest.fail(f"Unexpected exception: {type(e).__name__}: {e}")
+E           Failed: Unexpected exception: PolynomialError: Piecewise generators do not make sense
+
+test_solution.py:161: Failed
+___________________ test_subs_int_to_float_after_other_subs ____________________
+
+self = sinh(z**(-1.0)*Piecewise((x + 1.0, y > x + 1.0), (y, True)))
+
+    def getit(self):
+        try:
+>           return self._assumptions[fact]
+E           KeyError: 'zero'
+
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/assumptions.py:454: KeyError
+
+During handling of the above exception, another exception occurred:
+
+    def test_subs_int_to_float_after_other_subs():
+        clear_cache()
+        x, y, z = symbols('x y z', real=True)
+        expr = exp(sinh(Piecewise((x, y > x), (y, True)) / z))
+        expr2 = expr.subs({x: x + 1})
+>       result = expr2.subs({1: 1.0})
+
+test_solution.py:169: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/basic.py:949: in subs
+    rv = rv._subs(old, new, **kwargs)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/cache.py:72: in wrapper
+    retval = cfunc(*args, **kwargs)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/basic.py:1063: in _subs
+    rv = fallback(self, old, new)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/basic.py:1040: in fallback
+    rv = self.func(*args)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/cache.py:72: in wrapper
+    retval = cfunc(*args, **kwargs)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/function.py:473: in __new__
+    result = super().__new__(cls, *args, **options)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/cache.py:72: in wrapper
+    retval = cfunc(*args, **kwargs)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/function.py:285: in __new__
+    evaluated = cls.eval(*args)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/functions/elementary/exponential.py:369: in eval
+    if arg.is_zero:
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/assumptions.py:458: in getit
+    return _ask(fact, self)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/assumptions.py:513: in _ask
+    _ask(pk, obj)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/assumptions.py:513: in _ask
+    _ask(pk, obj)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/assumptions.py:501: in _ask
+    a = evaluate(obj)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/functions/elementary/hyperbolic.py:251: in _eval_is_real
+    return (im%pi).is_zero
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/decorators.py:266: in _func
+    return func(self, other)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/decorators.py:136: in binary_op_wrapper
+    return func(self, other)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/expr.py:280: in __mod__
+    return Mod(self, other)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/cache.py:72: in wrapper
+    retval = cfunc(*args, **kwargs)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/function.py:473: in __new__
+    result = super().__new__(cls, *args, **options)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/cache.py:72: in wrapper
+    retval = cfunc(*args, **kwargs)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/function.py:285: in __new__
+    evaluated = cls.eval(*args)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/mod.py:169: in eval
+    G = gcd(p, q)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/polys/polytools.py:5306: in gcd
+    (F, G), opt = parallel_poly_from_expr((f, g), *gens, **args)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/polys/polytools.py:4340: in parallel_poly_from_expr
+    return _parallel_poly_from_expr(exprs, opt)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+exprs = [Piecewise((x + 1.0, y > x + 1.0), (y, True))*im(z**(-1.0)), pi]
+opt = {'gens': (Piecewise((x + 1.0, y > x + 1.0), (y, True)), im(z**(-1.0)), pi)}
+
+    def _parallel_poly_from_expr(exprs, opt):
+        """Construct polynomials from expressions. """
+        from sympy.functions.elementary.piecewise import Piecewise
+    
+        if len(exprs) == 2:
+            f, g = exprs
+    
+            if isinstance(f, Poly) and isinstance(g, Poly):
+                f = f.__class__._from_poly(f, opt)
+                g = g.__class__._from_poly(g, opt)
+    
+                f, g = f.unify(g)
+    
+                opt.gens = f.gens
+                opt.domain = f.domain
+    
+                if opt.polys is None:
+                    opt.polys = True
+    
+                return [f, g], opt
+    
+        origs, exprs = list(exprs), []
+        _exprs, _polys = [], []
+    
+        failed = False
+    
+        for i, expr in enumerate(origs):
+            expr = sympify(expr)
+    
+            if isinstance(expr, Basic):
+                if expr.is_Poly:
+                    _polys.append(i)
+                else:
+                    _exprs.append(i)
+    
+                    if opt.expand:
+                        expr = expr.expand()
+            else:
+                failed = True
+    
+            exprs.append(expr)
+    
+        if failed:
+            raise PolificationFailed(opt, origs, exprs, True)
+    
+        if _polys:
+            # XXX: this is a temporary solution
+            for i in _polys:
+                exprs[i] = exprs[i].as_expr()
+    
+        reps, opt = _parallel_dict_from_expr(exprs, opt)
+        if not opt.gens:
+            raise PolificationFailed(opt, origs, exprs, True)
+    
+        for k in opt.gens:
+            if isinstance(k, Piecewise):
+>               raise PolynomialError("Piecewise generators do not make sense")
+E               sympy.polys.polyerrors.PolynomialError: Piecewise generators do not make sense
+
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/polys/polytools.py:4399: PolynomialError
+________________ test_subs_int_to_float_with_float_replacement _________________
+
+self = sinh(z**(-1.0)*Piecewise((x, x < y), (y, True)))
+
+    def getit(self):
+        try:
+>           return self._assumptions[fact]
+E           KeyError: 'zero'
+
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/assumptions.py:454: KeyError
+
+During handling of the above exception, another exception occurred:
+
+    def test_subs_int_to_float_with_float_replacement():
+        clear_cache()
+        x, y, z = symbols('x y z', real=True)
+        expr = exp(sinh(Piecewise((x, y > x), (y, True)) / z))
+>       result = expr.subs({Integer(1): Float(1.0)})
+
+test_solution.py:177: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/basic.py:949: in subs
+    rv = rv._subs(old, new, **kwargs)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/cache.py:72: in wrapper
+    retval = cfunc(*args, **kwargs)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/basic.py:1063: in _subs
+    rv = fallback(self, old, new)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/basic.py:1040: in fallback
+    rv = self.func(*args)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/cache.py:72: in wrapper
+    retval = cfunc(*args, **kwargs)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/function.py:473: in __new__
+    result = super().__new__(cls, *args, **options)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/cache.py:72: in wrapper
+    retval = cfunc(*args, **kwargs)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/function.py:285: in __new__
+    evaluated = cls.eval(*args)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/functions/elementary/exponential.py:369: in eval
+    if arg.is_zero:
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/assumptions.py:458: in getit
+    return _ask(fact, self)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/assumptions.py:513: in _ask
+    _ask(pk, obj)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/assumptions.py:513: in _ask
+    _ask(pk, obj)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/assumptions.py:513: in _ask
+    _ask(pk, obj)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/assumptions.py:513: in _ask
+    _ask(pk, obj)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/assumptions.py:501: in _ask
+    a = evaluate(obj)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/functions/elementary/hyperbolic.py:251: in _eval_is_real
+    return (im%pi).is_zero
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/decorators.py:266: in _func
+    return func(self, other)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/decorators.py:136: in binary_op_wrapper
+    return func(self, other)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/expr.py:280: in __mod__
+    return Mod(self, other)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/cache.py:72: in wrapper
+    retval = cfunc(*args, **kwargs)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/function.py:473: in __new__
+    result = super().__new__(cls, *args, **options)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/cache.py:72: in wrapper
+    retval = cfunc(*args, **kwargs)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/function.py:285: in __new__
+    evaluated = cls.eval(*args)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/mod.py:169: in eval
+    G = gcd(p, q)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/polys/polytools.py:5306: in gcd
+    (F, G), opt = parallel_poly_from_expr((f, g), *gens, **args)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/polys/polytools.py:4340: in parallel_poly_from_expr
+    return _parallel_poly_from_expr(exprs, opt)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+exprs = [Piecewise((x, x < y), (y, True))*im(z**(-1.0)), pi]
+opt = {'gens': (Piecewise((x, x < y), (y, True)), im(z**(-1.0)), pi)}
+
+    def _parallel_poly_from_expr(exprs, opt):
+        """Construct polynomials from expressions. """
+        from sympy.functions.elementary.piecewise import Piecewise
+    
+        if len(exprs) == 2:
+            f, g = exprs
+    
+            if isinstance(f, Poly) and isinstance(g, Poly):
+                f = f.__class__._from_poly(f, opt)
+                g = g.__class__._from_poly(g, opt)
+    
+                f, g = f.unify(g)
+    
+                opt.gens = f.gens
+                opt.domain = f.domain
+    
+                if opt.polys is None:
+                    opt.polys = True
+    
+                return [f, g], opt
+    
+        origs, exprs = list(exprs), []
+        _exprs, _polys = [], []
+    
+        failed = False
+    
+        for i, expr in enumerate(origs):
+            expr = sympify(expr)
+    
+            if isinstance(expr, Basic):
+                if expr.is_Poly:
+                    _polys.append(i)
+                else:
+                    _exprs.append(i)
+    
+                    if opt.expand:
+                        expr = expr.expand()
+            else:
+                failed = True
+    
+            exprs.append(expr)
+    
+        if failed:
+            raise PolificationFailed(opt, origs, exprs, True)
+    
+        if _polys:
+            # XXX: this is a temporary solution
+            for i in _polys:
+                exprs[i] = exprs[i].as_expr()
+    
+        reps, opt = _parallel_dict_from_expr(exprs, opt)
+        if not opt.gens:
+            raise PolificationFailed(opt, origs, exprs, True)
+    
+        for k in opt.gens:
+            if isinstance(k, Piecewise):
+>               raise PolynomialError("Piecewise generators do not make sense")
+E               sympy.polys.polyerrors.PolynomialError: Piecewise generators do not make sense
+
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/polys/polytools.py:4399: PolynomialError
+_____________ test_subs_int_to_float_piecewise_condition_preserved _____________
+
+self = sinh(z**(-1.0)*Piecewise((x, x < y), (y, True)))
+
+    def getit(self):
+        try:
+>           return self._assumptions[fact]
+E           KeyError: 'zero'
+
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/assumptions.py:454: KeyError
+
+During handling of the above exception, another exception occurred:
+
+    def test_subs_int_to_float_piecewise_condition_preserved():
+        clear_cache()
+        x, y, z = symbols('x y z', real=True)
+        expr = exp(sinh(Piecewise((x, y > x), (y, True)) / z))
+>       result = expr.subs({1: 1.0})
+
+test_solution.py:185: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/basic.py:949: in subs
+    rv = rv._subs(old, new, **kwargs)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/cache.py:72: in wrapper
+    retval = cfunc(*args, **kwargs)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/basic.py:1063: in _subs
+    rv = fallback(self, old, new)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/basic.py:1040: in fallback
+    rv = self.func(*args)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/cache.py:72: in wrapper
+    retval = cfunc(*args, **kwargs)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/function.py:473: in __new__
+    result = super().__new__(cls, *args, **options)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/cache.py:72: in wrapper
+    retval = cfunc(*args, **kwargs)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/function.py:285: in __new__
+    evaluated = cls.eval(*args)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/functions/elementary/exponential.py:369: in eval
+    if arg.is_zero:
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/assumptions.py:458: in getit
+    return _ask(fact, self)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/assumptions.py:513: in _ask
+    _ask(pk, obj)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/assumptions.py:501: in _ask
+    a = evaluate(obj)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/functions/elementary/hyperbolic.py:251: in _eval_is_real
+    return (im%pi).is_zero
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/decorators.py:266: in _func
+    return func(self, other)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/decorators.py:136: in binary_op_wrapper
+    return func(self, other)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/expr.py:280: in __mod__
+    return Mod(self, other)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/cache.py:72: in wrapper
+    retval = cfunc(*args, **kwargs)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/function.py:473: in __new__
+    result = super().__new__(cls, *args, **options)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/cache.py:72: in wrapper
+    retval = cfunc(*args, **kwargs)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/function.py:285: in __new__
+    evaluated = cls.eval(*args)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/core/mod.py:169: in eval
+    G = gcd(p, q)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/polys/polytools.py:5306: in gcd
+    (F, G), opt = parallel_poly_from_expr((f, g), *gens, **args)
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/polys/polytools.py:4340: in parallel_poly_from_expr
+    return _parallel_poly_from_expr(exprs, opt)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+exprs = [Piecewise((x, x < y), (y, True))*im(z**(-1.0)), pi]
+opt = {'gens': (Piecewise((x, x < y), (y, True)), im(z**(-1.0)), pi)}
+
+    def _parallel_poly_from_expr(exprs, opt):
+        """Construct polynomials from expressions. """
+        from sympy.functions.elementary.piecewise import Piecewise
+    
+        if len(exprs) == 2:
+            f, g = exprs
+    
+            if isinstance(f, Poly) and isinstance(g, Poly):
+                f = f.__class__._from_poly(f, opt)
+                g = g.__class__._from_poly(g, opt)
+    
+                f, g = f.unify(g)
+    
+                opt.gens = f.gens
+                opt.domain = f.domain
+    
+                if opt.polys is None:
+                    opt.polys = True
+    
+                return [f, g], opt
+    
+        origs, exprs = list(exprs), []
+        _exprs, _polys = [], []
+    
+        failed = False
+    
+        for i, expr in enumerate(origs):
+            expr = sympify(expr)
+    
+            if isinstance(expr, Basic):
+                if expr.is_Poly:
+                    _polys.append(i)
+                else:
+                    _exprs.append(i)
+    
+                    if opt.expand:
+                        expr = expr.expand()
+            else:
+                failed = True
+    
+            exprs.append(expr)
+    
+        if failed:
+            raise PolificationFailed(opt, origs, exprs, True)
+    
+        if _polys:
+            # XXX: this is a temporary solution
+            for i in _polys:
+                exprs[i] = exprs[i].as_expr()
+    
+        reps, opt = _parallel_dict_from_expr(exprs, opt)
+        if not opt.gens:
+            raise PolificationFailed(opt, origs, exprs, True)
+    
+        for k in opt.gens:
+            if isinstance(k, Piecewise):
+>               raise PolynomialError("Piecewise generators do not make sense")
+E               sympy.polys.polyerrors.PolynomialError: Piecewise generators do not make sense
+
+../../../../tasks/sympy__sympy-21379/buggy/installed/sympy/polys/polytools.py:4399: PolynomialError
+- generated xml file: /mnt/data/furqan/Autocoderover2_validation/results/fresh/sympy__sympy-21379/buggy/junit.xml -
+=========================== short test summary info ============================
+FAILED test_solution.py::test_subs_int_to_float_real_symbols_sinh - sympy.pol...
+FAILED test_solution.py::test_subs_int_to_float_real_symbols_cosh - sympy.pol...
+FAILED test_solution.py::test_subs_int_to_float_real_symbols_tanh - sympy.pol...
+FAILED test_solution.py::test_subs_int_to_float_repeated_after_clear_cache - ...
+FAILED test_solution.py::test_subs_int_to_float_repeated_without_clear_cache
+FAILED test_solution.py::test_subs_int_to_float_negative_symbols_sinh - sympy...
+FAILED test_solution.py::test_subs_int_to_float_returns_float_atoms - sympy.p...
+FAILED test_solution.py::test_subs_int_to_float_does_not_raise_polynomial_error
+FAILED test_solution.py::test_subs_int_to_float_after_other_subs - sympy.poly...
+FAILED test_solution.py::test_subs_int_to_float_with_float_replacement - symp...
+FAILED test_solution.py::test_subs_int_to_float_piecewise_condition_preserved
+11 failed, 9 passed in 5.32s

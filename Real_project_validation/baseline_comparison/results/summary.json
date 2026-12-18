@@ -1,0 +1,16 @@
+{
+  "fresh": {
+    "cohort_size": 50,
+    "counts": {
+      "PARTIAL_OR_UNRESOLVED": 2,
+      "INVALID_GENERATED_SYNTAX": 13,
+      "NO_STRICT_REGRESSION": 32,
+      "STRICT_EXECUTION_CANDIDATE": 2,
+      "NO_TESTS_COLLECTED": 1
+    },
+    "individual_fail_to_pass_candidates": 477,
+    "recovery_target_count": 25,
+    "recovery_attempted": 25,
+    "candidate_task_count": 24
+  }
+}

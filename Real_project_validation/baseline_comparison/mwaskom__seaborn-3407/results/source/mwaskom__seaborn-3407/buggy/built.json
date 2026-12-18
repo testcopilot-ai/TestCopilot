@@ -1,0 +1,9 @@
+{
+  "tracked_source_diff_log_sha256": "f48f2a0c32cb722af496d62b6164008b7aa08f4bf72762a3079f620d68af6072",
+  "base_commit": "515286e02be3e4c0ff2ef4addb34a53c4a676ee4",
+  "checked_out_commit": "515286e02be3e4c0ff2ef4addb34a53c4a676ee4",
+  "patch_sha256": "a1d60cf5bd6ca42f45bbd89aef9d736758cdf9ca4c81357efddf7fb78a942b1a",
+  "side": "buggy",
+  "private_target": "/mnt/data/furqan/Autocoderover2_recovery/work/tasks/mwaskom__seaborn-3407/buggy/installed",
+  "source_build_command": "pip install --no-deps --no-build-isolation --target ... ."
+}

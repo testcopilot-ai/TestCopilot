@@ -1,0 +1,13 @@
+$ ['/mnt/data/furqan/Autocoderover2_validation/envs/mwaskom__seaborn/bin/python', '-m', 'pip', 'install', '--no-deps', '--no-build-isolation', '--no-user', '--target', '/mnt/data/furqan/Autocoderover2_recovery/work/tasks/mwaskom__seaborn-3407/fixed/installed', '.']
+Looking in links: /mnt/data/furqan/ACR_offline_wheels
+Processing /mnt/data/furqan/Autocoderover2_recovery/work/tasks/mwaskom__seaborn-3407/fixed/checkout
+  Preparing metadata (pyproject.toml): started
+  Preparing metadata (pyproject.toml): finished with status 'done'
+Building wheels for collected packages: seaborn
+  Building wheel for seaborn (pyproject.toml): started
+  Building wheel for seaborn (pyproject.toml): finished with status 'done'
+  Created wheel for seaborn: filename=seaborn-0.13.0.dev0-py3-none-any.whl size=297532 sha256=d0a75fea32817c9585bb807e525f06c024f569f3ea7260b2a2e4b17545aa363c
+  Stored in directory: /mnt/data/furqan/Autocoderover2_recovery/tmp/pip-ephem-wheel-cache-y6knragt/wheels/b7/02/72/d53214970264c82984623091612415da7a188a2e49434cda58
+Successfully built seaborn
+Installing collected packages: seaborn
+Successfully installed seaborn-0.13.0.dev0

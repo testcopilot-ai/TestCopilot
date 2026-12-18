@@ -1,0 +1,1 @@
+$ ['git', '-C', '/mnt/data/furqan/Autocoderover2_validation/work/git/sympy__sympy', 'worktree', 'remove', '--force', '/mnt/data/furqan/Autocoderover2_validation/work/tasks/sympy__sympy-21379/fixed/checkout']

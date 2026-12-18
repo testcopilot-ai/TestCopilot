@@ -1,0 +1,1 @@
+$ ['git', '-C', '/mnt/data/furqan/Autocoderover2_recovery/work/git/mwaskom__seaborn', 'worktree', 'remove', '--force', '/mnt/data/furqan/Autocoderover2_recovery/work/tasks/mwaskom__seaborn-3407/fixed/checkout']

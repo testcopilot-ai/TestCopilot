@@ -1,0 +1,2 @@
+$ ['/mnt/data/furqan/Autocoderover2_validation/envs/mwaskom__seaborn/bin/python', '-c', 'import flit_core; print(flit_core.__version__, flit_core.__file__)']
+3.9.0 /mnt/data/furqan/Autocoderover2_recovery/build_dependencies/seaborn_3407/flit_core/__init__.py

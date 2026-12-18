@@ -1,0 +1,3 @@
+$ ['git', '-C', '/mnt/data/furqan/Autocoderover2_recovery/work/git/mwaskom__seaborn', 'worktree', 'add', '--detach', '/mnt/data/furqan/Autocoderover2_recovery/work/tasks/mwaskom__seaborn-3407/buggy/checkout', '515286e02be3e4c0ff2ef4addb34a53c4a676ee4']
+Preparing worktree (detached HEAD 515286e)
+HEAD is now at 515286e Improve handling of edge cases with nullable dtypes (#3394)

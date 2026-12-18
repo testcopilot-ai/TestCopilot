@@ -1,0 +1,41 @@
+{
+  "task_id": "mwaskom__seaborn-3407",
+  "repo": "mwaskom/seaborn",
+  "base_commit": "515286e02be3e4c0ff2ef4addb34a53c4a676ee4",
+  "fixed_commit": null,
+  "patch_sha256": "a1d60cf5bd6ca42f45bbd89aef9d736758cdf9ca4c81357efddf7fb78a942b1a",
+  "test_sha256": "73a8d08d69d7afc83641cb07089bb587b89a501d3435fd98ad91fa6dec2baef3",
+  "syntax_precheck": {
+    "syntax": "OK",
+    "test_definitions": 19,
+    "reported_test_count": 19
+  },
+  "status": "STRICT_EXECUTION_CANDIDATE",
+  "individual_candidates": [
+    "test_solution::test_pairplot_multiindex_axes_labels_not_missing",
+    "test_solution::test_pairplot_multiindex_axes_shape",
+    "test_solution::test_pairplot_multiindex_corner_true",
+    "test_solution::test_pairplot_multiindex_diag_kind_hist",
+    "test_solution::test_pairplot_multiindex_diag_kind_kde",
+    "test_solution::test_pairplot_multiindex_does_not_raise_keyerror",
+    "test_solution::test_pairplot_multiindex_dropna_false",
+    "test_solution::test_pairplot_multiindex_dropna_true",
+    "test_solution::test_pairplot_multiindex_kind_reg",
+    "test_solution::test_pairplot_multiindex_kind_scatter",
+    "test_solution::test_pairplot_multiindex_returns_pairgrid",
+    "test_solution::test_pairplot_multiindex_three_level_columns",
+    "test_solution::test_pairplot_multiindex_with_height_aspect",
+    "test_solution::test_pairplot_multiindex_with_hue",
+    "test_solution::test_pairplot_multiindex_with_markers",
+    "test_solution::test_pairplot_multiindex_with_vars_subset"
+  ],
+  "buggy_counts": {
+    "failure": 16,
+    "pass": 3
+  },
+  "fixed_counts": {
+    "pass": 19
+  },
+  "buggy_rc": 1,
+  "fixed_rc": 0
+}

@@ -1,0 +1,12 @@
+$ ['/mnt/data/furqan/Autocoderover2_validation/envs/sympy__sympy/bin/python', '-m', 'pip', 'install', '--no-deps', '--no-build-isolation', '--no-user', '--target', '/mnt/data/furqan/Autocoderover2_validation/work/tasks/sympy__sympy-21379/fixed/installed', '.']
+Processing /mnt/data/furqan/Autocoderover2_validation/work/tasks/sympy__sympy-21379/fixed/checkout
+  Preparing metadata (setup.py): started
+  Preparing metadata (setup.py): finished with status 'done'
+Building wheels for collected packages: sympy
+  Building wheel for sympy (setup.py): started
+  Building wheel for sympy (setup.py): finished with status 'done'
+  Created wheel for sympy: filename=sympy-1.9.dev0-py3-none-any.whl size=6105872 sha256=44317b080708c450497f96e0e1e66b7823c99d2e180a8178e072064a557c006c
+  Stored in directory: /mnt/data/furqan/Autocoderover2_validation/tmp/pip-ephem-wheel-cache-bc6tzipl/wheels/b6/e6/f6/e1b4ff089912da42666b3eb9dec1cd320f8577034b5f3fc71a
+Successfully built sympy
+Installing collected packages: sympy
+Successfully installed sympy-1.9.dev0

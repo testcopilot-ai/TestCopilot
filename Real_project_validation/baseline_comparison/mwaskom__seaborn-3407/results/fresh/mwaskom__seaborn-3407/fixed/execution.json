@@ -1,0 +1,87 @@
+{
+  "returncode": 0,
+  "ids": {
+    "test_solution::test_pairplot_multiindex_does_not_raise_keyerror": {
+      "status": "pass",
+      "message": ""
+    },
+    "test_solution::test_pairplot_multiindex_returns_pairgrid": {
+      "status": "pass",
+      "message": ""
+    },
+    "test_solution::test_pairplot_multiindex_axes_shape": {
+      "status": "pass",
+      "message": ""
+    },
+    "test_solution::test_pairplot_multiindex_with_hue": {
+      "status": "pass",
+      "message": ""
+    },
+    "test_solution::test_pairplot_multiindex_with_vars_subset": {
+      "status": "pass",
+      "message": ""
+    },
+    "test_solution::test_pairplot_multiindex_with_x_vars_y_vars": {
+      "status": "pass",
+      "message": ""
+    },
+    "test_solution::test_pairplot_multiindex_diag_kind_hist": {
+      "status": "pass",
+      "message": ""
+    },
+    "test_solution::test_pairplot_multiindex_diag_kind_kde": {
+      "status": "pass",
+      "message": ""
+    },
+    "test_solution::test_pairplot_multiindex_diag_kind_none": {
+      "status": "pass",
+      "message": ""
+    },
+    "test_solution::test_pairplot_multiindex_corner_true": {
+      "status": "pass",
+      "message": ""
+    },
+    "test_solution::test_pairplot_multiindex_kind_reg": {
+      "status": "pass",
+      "message": ""
+    },
+    "test_solution::test_pairplot_multiindex_kind_scatter": {
+      "status": "pass",
+      "message": ""
+    },
+    "test_solution::test_pairplot_multiindex_dropna_true": {
+      "status": "pass",
+      "message": ""
+    },
+    "test_solution::test_pairplot_multiindex_dropna_false": {
+      "status": "pass",
+      "message": ""
+    },
+    "test_solution::test_pairplot_multiindex_three_level_columns": {
+      "status": "pass",
+      "message": ""
+    },
+    "test_solution::test_pairplot_multiindex_single_level_columns_workaround_equivalent": {
+      "status": "pass",
+      "message": ""
+    },
+    "test_solution::test_pairplot_multiindex_axes_labels_not_missing": {
+      "status": "pass",
+      "message": ""
+    },
+    "test_solution::test_pairplot_multiindex_with_height_aspect": {
+      "status": "pass",
+      "message": ""
+    },
+    "test_solution::test_pairplot_multiindex_with_markers": {
+      "status": "pass",
+      "message": ""
+    }
+  },
+  "test_sha256": "73a8d08d69d7afc83641cb07089bb587b89a501d3435fd98ad91fa6dec2baef3",
+  "source_import_verified": true,
+  "python": "/mnt/data/furqan/Autocoderover2_validation/envs/mwaskom__seaborn/bin/python",
+  "counts": {
+    "pass": 19
+  }
+}
