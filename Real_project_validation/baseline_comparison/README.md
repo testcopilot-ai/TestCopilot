@@ -1,4 +1,4 @@
-# Final 50-task adapted AutoCodeRover comparison (18 December 2026)
+# Final 50-task adapted AutoCodeRover comparison 
 
 This is the latest observed suite-level comparison on the final **curated** TestCopilot cohort of 50 identical task IDs (48 SWE-bench instances and two historical Django tickets). It supersedes the earlier retrospective paired pilot for this particular endpoint, not the historical records themselves. The previous reported ACR 17/50 could not be substantiated and is not used here. The ACR configuration is a test-generation adaptation, not a claim about full AutoCodeRover repair capabilities. Equal task membership does not establish identical historical information access, model budgets, or execution environments.
 
