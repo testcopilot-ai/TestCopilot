@@ -1,0 +1,53 @@
+dataset,method,operator,attempted_candidates,invalid_generation,duplicate_or_unchanged_source,retained_generation,ast_identical_retained,equivalence_status,manually_excluded_equivalents,not_run_common_reference_ineligible,attempted_execution,killed,survived,inconclusive,timeout,harness_error,other_inconclusive,common_resolved,excluded_from_common_due_to_any_method_inconclusive,common_killed,common_survived,common_pooled_MS_pct,full_attempted_lower_MS_pct,full_attempted_upper_MS_pct
+HumanEval,TestCopilot,BinOp Add->Sub,87,0,0,87,0,NOT_ASSESSED,0,70,17,16,1,0,0,0,0,17,0,16,1,94.117647,94.117647,94.117647
+HumanEval,TestCopilot,BinOp Div->Mult,10,0,0,10,0,NOT_ASSESSED,0,9,1,1,0,0,0,0,0,1,0,1,0,100.0,100.0,100.0
+HumanEval,TestCopilot,BinOp FloorDiv->Mult,15,0,0,15,0,NOT_ASSESSED,0,7,8,8,0,0,0,0,0,8,0,8,0,100.0,100.0,100.0
+HumanEval,TestCopilot,BinOp Mod->Add,55,0,0,55,0,NOT_ASSESSED,0,40,15,15,0,0,0,0,0,15,0,15,0,100.0,100.0,100.0
+HumanEval,TestCopilot,BinOp Mult->FloorDiv,23,0,0,23,0,NOT_ASSESSED,0,17,6,5,1,0,0,0,0,6,0,5,1,83.333333,83.333333,83.333333
+HumanEval,TestCopilot,BinOp Sub->Add,50,0,0,50,0,NOT_ASSESSED,0,43,7,7,0,0,0,0,0,7,0,7,0,100.0,100.0,100.0
+HumanEval,TestCopilot,BoolOp And->Or,11,0,0,11,0,NOT_ASSESSED,0,9,2,2,0,0,0,0,0,2,0,2,0,100.0,100.0,100.0
+HumanEval,TestCopilot,BoolOp Or->And,15,0,0,15,0,NOT_ASSESSED,0,11,4,4,0,0,0,0,0,4,0,4,0,100.0,100.0,100.0
+HumanEval,TestCopilot,Compare Eq->NotEq,150,0,0,150,0,NOT_ASSESSED,0,114,36,36,0,0,0,0,0,36,0,36,0,100.0,100.0,100.0
+HumanEval,TestCopilot,Compare Gt->GtE,25,0,0,25,0,NOT_ASSESSED,0,21,4,2,2,0,0,0,0,4,0,2,2,50.0,50.0,50.0
+HumanEval,TestCopilot,Compare GtE->Gt,7,0,0,7,0,NOT_ASSESSED,0,4,3,1,2,0,0,0,0,3,0,1,2,33.333333,33.333333,33.333333
+HumanEval,TestCopilot,Compare In->NotIn,15,0,0,15,0,NOT_ASSESSED,0,10,5,5,0,0,0,0,0,5,0,5,0,100.0,100.0,100.0
+HumanEval,TestCopilot,Compare Lt->LtE,22,0,0,22,0,NOT_ASSESSED,0,17,5,4,1,0,0,0,0,5,0,4,1,80.0,80.0,80.0
+HumanEval,TestCopilot,Compare LtE->Lt,14,0,0,14,0,NOT_ASSESSED,0,10,4,3,1,0,0,0,0,4,0,3,1,75.0,75.0,75.0
+HumanEval,TestCopilot,Compare NotEq->Eq,25,0,0,25,0,NOT_ASSESSED,0,18,7,7,0,0,0,0,0,7,0,7,0,100.0,100.0,100.0
+HumanEval,TestCopilot,Compare NotIn->In,12,0,0,12,0,NOT_ASSESSED,0,8,4,4,0,0,0,0,0,4,0,4,0,100.0,100.0,100.0
+HumanEval,TestCopilot,Constant bool,56,0,0,56,0,NOT_ASSESSED,0,41,15,15,0,0,0,0,0,15,0,15,0,100.0,100.0,100.0
+HumanEval,TestCopilot,Constant float,16,0,0,16,0,NOT_ASSESSED,0,15,1,1,0,0,0,0,0,1,0,1,0,100.0,100.0,100.0
+HumanEval,TestCopilot,Constant int,516,0,0,516,0,NOT_ASSESSED,0,418,98,86,11,1,1,0,0,97,1,86,11,88.659794,87.755102,88.77551
+HumanEval,TestCopilot,UnaryOp remove Not,13,0,0,13,0,NOT_ASSESSED,0,12,1,1,0,0,0,0,0,1,0,1,0,100.0,100.0,100.0
+MBPP,TestCopilot,BinOp Add->Sub,57,0,0,57,0,NOT_ASSESSED,0,51,6,6,0,0,0,0,0,6,0,6,0,100.0,100.0,100.0
+MBPP,TestCopilot,BinOp Div->Mult,13,0,0,13,0,NOT_ASSESSED,0,13,0,0,0,0,0,0,0,0,0,0,0,,,
+MBPP,TestCopilot,BinOp FloorDiv->Mult,4,0,0,4,0,NOT_ASSESSED,0,4,0,0,0,0,0,0,0,0,0,0,0,,,
+MBPP,TestCopilot,BinOp Mod->Add,17,0,0,17,0,NOT_ASSESSED,0,17,0,0,0,0,0,0,0,0,0,0,0,,,
+MBPP,TestCopilot,BinOp Mult->FloorDiv,55,0,0,55,0,NOT_ASSESSED,0,51,4,4,0,0,0,0,0,4,0,4,0,100.0,100.0,100.0
+MBPP,TestCopilot,BinOp Sub->Add,39,0,0,39,0,NOT_ASSESSED,0,38,1,0,1,0,0,0,0,1,0,0,1,0.0,0.0,0.0
+MBPP,TestCopilot,BoolOp And->Or,5,0,0,5,0,NOT_ASSESSED,0,5,0,0,0,0,0,0,0,0,0,0,0,,,
+MBPP,TestCopilot,BoolOp Or->And,8,0,0,8,0,NOT_ASSESSED,0,7,1,1,0,0,0,0,0,1,0,1,0,100.0,100.0,100.0
+MBPP,TestCopilot,Compare Eq->NotEq,41,0,0,41,0,NOT_ASSESSED,0,39,2,2,0,0,0,0,0,2,0,2,0,100.0,100.0,100.0
+MBPP,TestCopilot,Compare Gt->GtE,11,0,0,11,0,NOT_ASSESSED,0,11,0,0,0,0,0,0,0,0,0,0,0,,,
+MBPP,TestCopilot,Compare GtE->Gt,5,0,0,5,0,NOT_ASSESSED,0,4,1,1,0,0,0,0,0,1,0,1,0,100.0,100.0,100.0
+MBPP,TestCopilot,Compare In->NotIn,6,0,0,6,0,NOT_ASSESSED,0,6,0,0,0,0,0,0,0,0,0,0,0,,,
+MBPP,TestCopilot,Compare Lt->LtE,12,0,0,12,0,NOT_ASSESSED,0,10,2,1,1,0,0,0,0,2,0,1,1,50.0,50.0,50.0
+MBPP,TestCopilot,Compare LtE->Lt,7,0,0,7,0,NOT_ASSESSED,0,6,1,1,0,0,0,0,0,1,0,1,0,100.0,100.0,100.0
+MBPP,TestCopilot,Compare NotEq->Eq,14,0,0,14,0,NOT_ASSESSED,0,14,0,0,0,0,0,0,0,0,0,0,0,,,
+MBPP,TestCopilot,Compare NotIn->In,2,0,0,2,0,NOT_ASSESSED,0,2,0,0,0,0,0,0,0,0,0,0,0,,,
+MBPP,TestCopilot,Constant bool,19,0,0,19,0,NOT_ASSESSED,0,18,1,1,0,0,0,0,0,1,0,1,0,100.0,100.0,100.0
+MBPP,TestCopilot,Constant float,4,0,0,4,0,NOT_ASSESSED,0,4,0,0,0,0,0,0,0,0,0,0,0,,,
+MBPP,TestCopilot,Constant int,254,0,0,254,0,NOT_ASSESSED,0,240,14,13,1,0,0,0,0,14,0,13,1,92.857143,92.857143,92.857143
+MBPP,TestCopilot,UnaryOp remove Not,3,0,0,3,0,NOT_ASSESSED,0,3,0,0,0,0,0,0,0,0,0,0,0,,,
+LeetCode,TestCopilot,!= -> ==,101,0,0,101,0,NOT_ASSESSED,0,95,6,6,0,0,0,0,0,6,0,6,0,100.0,100.0,100.0
+LeetCode,TestCopilot,+ -> -,592,0,1,591,0,NOT_ASSESSED,0,541,50,45,3,2,2,0,0,48,2,45,3,93.75,90.0,94.0
+LeetCode,TestCopilot,- -> +,451,0,0,451,0,NOT_ASSESSED,0,415,36,32,4,0,0,0,0,36,0,32,4,88.888889,88.888889,88.888889
+LeetCode,TestCopilot,< -> <=,245,0,0,245,0,NOT_ASSESSED,0,222,23,11,11,1,1,0,0,22,1,11,11,50.0,47.826087,52.173913
+LeetCode,TestCopilot,<= -> <,73,0,0,73,0,NOT_ASSESSED,0,68,5,1,2,2,2,0,0,3,2,1,2,33.333333,20.0,60.0
+LeetCode,TestCopilot,== -> !=,557,0,0,557,0,NOT_ASSESSED,0,508,49,48,0,1,1,0,0,48,1,48,0,100.0,97.959184,100.0
+LeetCode,TestCopilot,> -> >=,172,0,0,172,0,NOT_ASSESSED,0,142,30,14,16,0,0,0,0,30,0,14,16,46.666667,46.666667,46.666667
+LeetCode,TestCopilot,>= -> >,52,0,0,52,0,NOT_ASSESSED,0,43,9,6,1,2,2,0,0,7,2,6,1,85.714286,66.666667,88.888889
+LeetCode,TestCopilot,False -> True,85,0,0,85,0,NOT_ASSESSED,0,68,17,16,1,0,0,0,0,17,0,16,1,94.117647,94.117647,94.117647
+LeetCode,TestCopilot,True -> False,75,0,0,75,0,NOT_ASSESSED,0,62,13,13,0,0,0,0,0,13,0,13,0,100.0,100.0,100.0
+LeetCode,TestCopilot,and -> or,252,0,0,252,0,NOT_ASSESSED,0,222,30,28,2,0,0,0,0,30,0,28,2,93.333333,93.333333,93.333333
+LeetCode,TestCopilot,or -> and,157,0,0,157,0,NOT_ASSESSED,0,145,12,8,4,0,0,0,0,12,0,8,4,66.666667,66.666667,66.666667

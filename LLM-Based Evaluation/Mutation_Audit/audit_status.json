@@ -1,0 +1,18 @@
+{
+  "scope": "NEW_AUDIT_ONLY",
+  "input_rows": 525,
+  "mapped_rows": 525,
+  "unmapped_rows": 0,
+  "data_mismatch_rows": 0,
+  "methods": [
+    "TestCopilot"
+  ],
+  "smoke_test": false,
+  "manual_equivalence_assessment": "NOT_PERFORMED",
+  "manually_excluded_equivalents": 0,
+  "manual_exclusion_sensitivity": "NOT_APPLICABLE: no manual exclusions",
+  "historical_scores_verified": false,
+  "all_methods_identical_attempted_sets": false,
+  "unresolved_outcomes": 9,
+  "warning": "Review mapping and all exclusions; common resolved score conditions on common reference eligibility and conclusive outcomes. Do not equate it to historical MS."
+}

@@ -1,0 +1,39 @@
+{
+  "args": {
+    "human": "testcopilot_final_audit_inputs/HumanEval_final.csv",
+    "mbpp": "testcopilot_final_audit_inputs/MBPP_final.csv",
+    "leetcode": "agent_per_row_scenarios.csv",
+    "human_reference": "TestEval/data/humaneval_leetcode_schema.jsonl",
+    "mbpp_reference": "TestEval/data/mbpp_leetcode_schema.jsonl",
+    "row_map": null,
+    "baseline": [],
+    "expected_methods": [
+      "TestCopilot"
+    ],
+    "human_tests": "Generated_Testcases_Final",
+    "mbpp_tests": "Generated_Testcases_Final",
+    "leetcode_tests": "Fixed_Testcases",
+    "ast_cap": 15,
+    "leetcode_cap": 40,
+    "timeout": 30,
+    "jobs": 4,
+    "limit": null,
+    "out": "mutation_audit_testcopilot_final_merged",
+    "manifest_only": false
+  },
+  "methods": [
+    "TestCopilot"
+  ],
+  "input_sha256": {
+    "testcopilot_final_audit_inputs/HumanEval_final.csv": "6ae590d098b23ac2fa402b927f1393e5655acead8f0dc426db690754a6e20fc4",
+    "testcopilot_final_audit_inputs/MBPP_final.csv": "83b19b1ebd1c96301330f6bf573548579d635507dc706dea649a20230ead26f5",
+    "agent_per_row_scenarios.csv": "18b9fe7c2268c86147f50078a8844aea49c692ec80c80aeff7544e27c09d0441",
+    "TestEval/data/humaneval_leetcode_schema.jsonl": "8cedcac2bf96bac77a1c9945c57393e826fbd1d847f2fa93880840b71863b7d3",
+    "TestEval/data/mbpp_leetcode_schema.jsonl": "0d9f464f56cb71ec93206e74c94d61c8097dace6804455b3b5acfa42993cac63"
+  },
+  "python": "3.12.5 | packaged by conda-forge | (main, Aug  8 2024, 18:36:51) [GCC 12.4.0]",
+  "script_sha256": "3adcb09f7d7973994ac928930a975199b77e59e54a5b5288e6d315c975a6a806",
+  "manual_equivalence_assessed": false,
+  "manual_exclusions": 0,
+  "historical_reproduction": false
+}

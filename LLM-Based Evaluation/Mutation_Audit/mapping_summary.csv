@@ -1,0 +1,4 @@
+dataset,total_rows,mapped,ambiguous,reference_missing,reference_invalid,data_mismatch,review,audit_tasks,generated_candidates,retained_candidates
+HumanEval,164,164,0,0,0,0,11,164,1137,1137
+MBPP,151,151,0,0,0,0,11,151,576,576
+LeetCode,210,210,0,0,0,0,6,210,2812,2811
