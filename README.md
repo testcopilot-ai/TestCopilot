@@ -1,7 +1,7 @@
 # Replication package for paper  
 # "Scenario-Driven Test Case Generation via a Structured LLM Pipeline"
 
-![Architecture](TestCopilot_module.PNG)
+![Architecture](TestCopilot.PNG)
 
 # TestCopilot  
 Scenario-enriched LLM-based framework for automatic test case generation, bug detection, and test cases evaluation.
