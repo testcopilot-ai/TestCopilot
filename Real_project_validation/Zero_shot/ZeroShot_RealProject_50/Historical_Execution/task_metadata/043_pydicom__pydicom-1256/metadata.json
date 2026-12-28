@@ -1,0 +1,9 @@
+{
+  "index": 43,
+  "instance_id": "pydicom__pydicom-1256",
+  "repo": "pydicom/pydicom",
+  "base_commit": "",
+  "source_csv": "/home/furqan/ScenarioGenerated/Real_project_validation/task_selection/swebench_balanced_50_LOCAL.csv",
+  "status": "SKIPPED_REPO_NOT_AVAILABLE",
+  "repo_path": "/home/furqan/ScenarioGenerated/Real_project_validation/repo_cache/pydicom__pydicom"
+}
