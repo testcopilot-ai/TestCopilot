@@ -1,0 +1,281 @@
+
+You are given a real Python repository bug-fixing task.
+
+Task ID:
+mwaskom__seaborn-2576
+
+Repository:
+mwaskom/seaborn
+
+Repository path:
+/home/furqan/ScenarioGenerated/Real_project_validation/repo_cache/mwaskom__seaborn
+
+Problem statement:
+ lmplot(sharey=False) not working
+The following code behaves as if `sharey=True`.
+(edit: actually, it does not behave the same, but it is still not rescaling the plots individually the way it should)
+
+```
+df=pd.DataFrame({'x':[1,2,3,1,2,3], 'y':[4,5,2,400,500,200], 't':[1,1,1,2,2,2]}) 
+sns.lmplot(data=df, x='x', y='y', col='t', sharey=False);
+```
+
+If you do this, it suddenly works:
+```
+sns.lmplot(data=df, x='x', y='y', col='t', sharex=False, sharey=False);
+```
+
+
+Versions of seaborn and matplotlib:
+```
+sns.__version__ 
+'0.11.1'
+
+matplotlib.__version__
+'3.3.1'
+```
+
+![image](https://user-images.githubusercontent.com/35338267/111419598-2525a900-86c0-11eb-9f22-8f0afb2f5007.png)
+
+
+ lmplot(sharey=False) not working
+The following code behaves as if `sharey=True`.
+(edit: actually, it does not behave the same, but it is still not rescaling the plots individually the way it should)
+
+```
+df=pd.DataFrame({'x':[1,2,3,1,2,3], 'y':[4,5,2,400,500,200], 't':[1,1,1,2,2,2]}) 
+sns.lmplot(data=df, x='x', y='y', col='t', sharey=False);
+```
+
+If you do this, it suddenly works:
+```
+sns.lmplot(data=df, x='x', y='y', col='t', sharex=False, sharey=False);
+```
+
+
+Versions of seaborn and matplotlib:
+```
+sns.__version__ 
+'0.11.1'
+
+matplotlib.__version__
+'3.3.1'
+```
+
+![image](https://user-images.githubusercontent.com/35338267/111419598-2525a900-86c0-11eb-9f22-8f0afb2f5007.png)
+
+
+Allow xlim as parameter for lmplot
+Seaborn versions: latest dev version and 0.11.1
+
+`lmplot` doesn't seem to accept the `xlim=` parameter, although FacetGrid does.
+
+Use case: when `truncate=False`, the regression lines are extrapolated until they touch the current xlims.  If one afterwards want to extend these xlims, the regression lines are floating again.  A workaround is either to call FacetGrid and regplot separately, or to set very wide xmargins via the rcParams.
+
+Example code.
+```
+import seaborn as sns
+import matplotlib as mpl
+
+tips = sns.load_dataset('tips')
+# mpl.rcParams['axes.xmargin'] = 0.5  # set very wide margins: 50% of the actual range
+g = sns.lmplot(x="total_bill", y="tip", col="smoker", data=tips, truncate=False, xlim=(0, 80))
+# mpl.rcParams['axes.xmargin'] = 0.05 # set the margins back to the default
+g.set(xlim=(0, 80))
+```
+
+
+
+
+
+Developer patch:
+diff --git a/seaborn/regression.py b/seaborn/regression.py
+--- a/seaborn/regression.py
++++ b/seaborn/regression.py
+@@ -419,7 +419,8 @@ def lineplot(self, ax, kws):
+ 
+         # Draw the regression line and confidence interval
+         line, = ax.plot(grid, yhat, **kws)
+-        line.sticky_edges.x[:] = edges  # Prevent mpl from adding margin
++        if not self.truncate:
++            line.sticky_edges.x[:] = edges  # Prevent mpl from adding margin
+         if err_bands is not None:
+             ax.fill_between(grid, *err_bands, facecolor=fill_color, alpha=.15)
+ 
+@@ -562,13 +563,13 @@ def lmplot(
+     data=None,
+     hue=None, col=None, row=None,  # TODO move before data once * is enforced
+     palette=None, col_wrap=None, height=5, aspect=1, markers="o",
+-    sharex=True, sharey=True, hue_order=None, col_order=None, row_order=None,
+-    legend=True, legend_out=True, x_estimator=None, x_bins=None,
++    sharex=None, sharey=None, hue_order=None, col_order=None, row_order=None,
++    legend=True, legend_out=None, x_estimator=None, x_bins=None,
+     x_ci="ci", scatter=True, fit_reg=True, ci=95, n_boot=1000,
+     units=None, seed=None, order=1, logistic=False, lowess=False,
+     robust=False, logx=False, x_partial=None, y_partial=None,
+     truncate=True, x_jitter=None, y_jitter=None, scatter_kws=None,
+-    line_kws=None, size=None
++    line_kws=None, facet_kws=None, size=None,
+ ):
+ 
+     # Handle deprecations
+@@ -578,6 +579,22 @@ def lmplot(
+                "please update your code.")
+         warnings.warn(msg, UserWarning)
+ 
++    if facet_kws is None:
++        facet_kws = {}
++
++    def facet_kw_deprecation(key, val):
++        msg = (
++            f"{key} is deprecated from the `lmplot` function signature. "
++            "Please update your code to pass it using `facet_kws`."
++        )
++        if val is not None:
++            warnings.warn(msg, UserWarning)
++            facet_kws[key] = val
++
++    facet_kw_deprecation("sharex", sharex)
++    facet_kw_deprecation("sharey", sharey)
++    facet_kw_deprecation("legend_out", legend_out)
++
+     if data is None:
+         raise TypeError("Missing required keyword argument `data`.")
+ 
+@@ -592,7 +609,7 @@ def lmplot(
+         palette=palette,
+         row_order=row_order, col_order=col_order, hue_order=hue_order,
+         height=height, aspect=aspect, col_wrap=col_wrap,
+-        sharex=sharex, sharey=sharey, legend_out=legend_out
++        **facet_kws,
+     )
+ 
+     # Add the markers here as FacetGrid has figured out how many levels of the
+@@ -608,12 +625,12 @@ def lmplot(
+                           "for each level of the hue variable"))
+     facets.hue_kws = {"marker": markers}
+ 
+-    # Hack to set the x limits properly, which needs to happen here
+-    # because the extent of the regression estimate is determined
+-    # by the limits of the plot
+-    if sharex:
+-        for ax in facets.axes.flat:
+-            ax.scatter(data[x], np.ones(len(data)) * data[y].mean()).remove()
++    def update_datalim(data, x, y, ax, **kws):
++        xys = data[[x, y]].to_numpy().astype(float)
++        ax.update_datalim(xys, updatey=False)
++        ax.autoscale_view(scaley=False)
++
++    facets.map_dataframe(update_datalim, x=x, y=y)
+ 
+     # Draw the regression plot on each facet
+     regplot_kws = dict(
+@@ -625,8 +642,6 @@ def lmplot(
+         scatter_kws=scatter_kws, line_kws=line_kws,
+     )
+     facets.map_dataframe(regplot, x=x, y=y, **regplot_kws)
+-
+-    # TODO this will need to change when we relax string requirement
+     facets.set_axis_labels(x, y)
+ 
+     # Add a legend
+@@ -671,6 +686,10 @@ def lmplot(
+         Markers for the scatterplot. If a list, each marker in the list will be
+         used for each level of the ``hue`` variable.
+     {share_xy}
++
++        .. deprecated:: 0.12.0
++            Pass using the `facet_kws` dictionary.
++
+     {{hue,col,row}}_order : lists, optional
+         Order for the levels of the faceting variables. By default, this will
+         be the order that the levels appear in ``data`` or, if the variables
+@@ -678,6 +697,10 @@ def lmplot(
+     legend : bool, optional
+         If ``True`` and there is a ``hue`` variable, add a legend.
+     {legend_out}
++
++        .. deprecated:: 0.12.0
++            Pass using the `facet_kws` dictionary.
++
+     {x_estimator}
+     {x_bins}
+     {x_ci}
+@@ -696,6 +719,8 @@ def lmplot(
+     {truncate}
+     {xy_jitter}
+     {scatter_line_kws}
++    facet_kws : dict
++        Dictionary of keyword arguments for :class:`FacetGrid`.
+ 
+     See Also
+     --------
+
+
+Reference test patch, if available:
+diff --git a/seaborn/tests/test_regression.py b/seaborn/tests/test_regression.py
+--- a/seaborn/tests/test_regression.py
++++ b/seaborn/tests/test_regression.py
+@@ -1,3 +1,4 @@
++from distutils.version import LooseVersion
+ import numpy as np
+ import matplotlib as mpl
+ import matplotlib.pyplot as plt
+@@ -596,6 +597,44 @@ def test_lmplot_scatter_kws(self):
+         npt.assert_array_equal(red, red_scatter.get_facecolors()[0, :3])
+         npt.assert_array_equal(blue, blue_scatter.get_facecolors()[0, :3])
+ 
++    @pytest.mark.skipif(LooseVersion(mpl.__version__) < "3.4",
++                        reason="MPL bug #15967")
++    @pytest.mark.parametrize("sharex", [True, False])
++    def test_lmplot_facet_truncate(self, sharex):
++
++        g = lm.lmplot(
++            data=self.df, x="x", y="y", hue="g", col="h",
++            truncate=False, facet_kws=dict(sharex=sharex),
++        )
++
++        for ax in g.axes.flat:
++            for line in ax.lines:
++                xdata = line.get_xdata()
++                assert ax.get_xlim() == tuple(xdata[[0, -1]])
++
++    def test_lmplot_sharey(self):
++
++        df = pd.DataFrame(dict(
++            x=[0, 1, 2, 0, 1, 2],
++            y=[1, -1, 0, -100, 200, 0],
++            z=["a", "a", "a", "b", "b", "b"],
++        ))
++
++        with pytest.warns(UserWarning):
++            g = lm.lmplot(data=df, x="x", y="y", col="z", sharey=False)
++        ax1, ax2 = g.axes.flat
++        assert ax1.get_ylim()[0] > ax2.get_ylim()[0]
++        assert ax1.get_ylim()[1] < ax2.get_ylim()[1]
++
++    def test_lmplot_facet_kws(self):
++
++        xlim = -4, 20
++        g = lm.lmplot(
++            data=self.df, x="x", y="y", col="h", facet_kws={"xlim": xlim}
++        )
++        for ax in g.axes.flat:
++            assert ax.get_xlim() == xlim
++
+     def test_residplot(self):
+ 
+         x, y = self.df.x, self.df.y
+
+
+Your task:
+Generate pytest test cases that expose the bug in the buggy version and pass after the fix.
+
+Rules:
+1. Generate only executable pytest tests.
+2. Do not modify source code.
+3. Do not use the reference test patch directly.
+4. Write tests that check the externally visible buggy behavior.
+5. Prefer small focused tests.
+6. Use imports from the target repository.
+7. Return only Python test code.
