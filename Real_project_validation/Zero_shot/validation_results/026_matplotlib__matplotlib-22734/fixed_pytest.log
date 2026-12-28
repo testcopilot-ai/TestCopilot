@@ -1,0 +1,43 @@
+[PATCH APPLY FAILED]
+error: patch failed: lib/matplotlib/tri/tripcolor.py:115
+error: lib/matplotlib/tri/tripcolor.py: patch does not apply
+
+
+--- RETRY ---
+Checking patch lib/matplotlib/tri/tripcolor.py...
+error: while searching for:
+    if 'antialiaseds' not in kwargs and ec.lower() == "none":
+        kwargs['antialiaseds'] = False
+
+    if shading == 'gouraud':
+        if facecolors is not None:
+            raise ValueError(
+                "shading='gouraud' can only be used when the colors "
+                "are specified at the points, not at the faces.")
+        collection = TriMesh(tri, **kwargs)
+        colors = point_colors
+    else:
+        # Vertices of triangles.
+        maskedTris = tri.get_masked_triangles()
+
+error: patch failed: lib/matplotlib/tri/tripcolor.py:115
+error: while searching for:
+            colors = facecolors[~tri.mask]
+        else:
+            colors = facecolors
+
+        collection = PolyCollection(verts, **kwargs)
+
+    collection.set_alpha(alpha)
+    collection.set_array(colors)
+    _api.check_isinstance((Normalize, None), norm=norm)
+    collection.set_cmap(cmap)
+    collection.set_norm(norm)
+    collection._scale_norm(norm, vmin, vmax)
+    ax.grid(False)
+
+
+error: patch failed: lib/matplotlib/tri/tripcolor.py:136
+Applying patch lib/matplotlib/tri/tripcolor.py with 2 rejects...
+Rejected hunk #1.
+Rejected hunk #2.

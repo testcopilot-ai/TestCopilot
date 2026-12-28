@@ -1,0 +1,29 @@
+error: patch failed: requests/models.py:640
+error: requests/models.py: patch does not apply
+
+
+--- RETRY ---
+Checking patch requests/models.py...
+error: while searching for:
+        #: is a response.
+        self.request = None
+
+    def __enter__(self):
+        return self
+
+
+error: patch failed: requests/models.py:640
+Hunk #2 succeeded at 738 (offset -15 lines).
+error: while searching for:
+            else:
+                self._content = b''.join(self.iter_content(CONTENT_CHUNK_SIZE)) or b''
+
+        self._content_consumed = True
+        # don't need to release the connection; that's been handled by urllib3
+        # since we exhausted the data.
+
+error: patch failed: requests/models.py:827
+Applying patch requests/models.py with 2 rejects...
+Rejected hunk #1.
+Hunk #2 applied cleanly.
+Rejected hunk #3.

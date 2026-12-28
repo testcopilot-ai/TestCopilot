@@ -1,0 +1,39 @@
+error: patch failed: src/flask/config.py:244
+error: src/flask/config.py: patch does not apply
+
+
+--- RETRY ---
+Checking patch src/flask/config.py...
+Hunk #1 succeeded at 168 (offset -66 lines).
+error: while searching for:
+            import json
+            app.config.from_file("config.json", load=json.load)
+
+            import toml
+            app.config.from_file("config.toml", load=toml.load)
+
+        :param filename: The path to the data file. This can be an
+            absolute path or relative to the config root path.
+
+error: patch failed: src/flask/config.py:244
+error: while searching for:
+        :type load: ``Callable[[Reader], Mapping]`` where ``Reader``
+            implements a ``read`` method.
+        :param silent: Ignore the file if it doesn't exist.
+        :return: ``True`` if the file was loaded successfully.
+
+        .. versionadded:: 2.0
+        """
+        filename = os.path.join(self.root_path, filename)
+
+        try:
+            with open(filename) as f:
+                obj = load(f)
+        except OSError as e:
+            if silent and e.errno in (errno.ENOENT, errno.EISDIR):
+
+error: patch failed: src/flask/config.py:254
+Applying patch src/flask/config.py with 2 rejects...
+Hunk #1 applied cleanly.
+Rejected hunk #2.
+Rejected hunk #3.

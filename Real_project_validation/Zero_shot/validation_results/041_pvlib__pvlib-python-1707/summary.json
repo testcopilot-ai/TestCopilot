@@ -1,0 +1,20 @@
+{
+  "task_id": "pvlib__pvlib-python-1707",
+  "status": "UNRESOLVED",
+  "strict_execution_candidate": 0,
+  "model": "deepseek-chat",
+  "temperature": 0.2,
+  "base_commit": "40e9e978c170bdde4eeee1547729417665dbc34c",
+  "python": "/home/furqan/miniconda3/envs/furqan_env/bin/python",
+  "repo_path": "/home/furqan/ScenarioGenerated/Real_project_validation/repo_cache/pvlib__pvlib-python",
+  "protocol": "historical_patch_informed_zero_shot",
+  "test_sha256": "99dda1a6ebf64d56ec222209771e8d89b608b7adac948c64d5029a5c7b16190f",
+  "buggy_rc": 2,
+  "fixed_rc": 2,
+  "buggy_outcomes": {
+    "::test_zeroshot_generated": "ERROR"
+  },
+  "fixed_outcomes": {
+    "::test_zeroshot_generated": "ERROR"
+  }
+}

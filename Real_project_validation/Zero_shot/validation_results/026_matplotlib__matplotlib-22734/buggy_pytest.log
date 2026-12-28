@@ -1,0 +1,50 @@
+....FF                                                                   [100%]
+=================================== FAILURES ===================================
+________________________ test_tripcolor_clim_with_norm _________________________
+
+    def test_tripcolor_clim_with_norm():
+        """Test that norm overrides clim when both are specified."""
+        np.random.seed(19680801)
+        x = np.random.rand(100)
+        y = np.random.rand(100)
+        z = np.random.rand(100)
+    
+        fig, ax = plt.subplots()
+        norm = Normalize(vmin=0.4, vmax=0.6)
+        clim = (0.2, 0.8)
+        collection = ax.tripcolor(x, y, z, norm=norm, clim=clim)
+    
+        # norm should take precedence over clim
+>       assert collection.norm.vmin == 0.4, f"Expected vmin=0.4, got {collection.norm.vmin}"
+E       AssertionError: Expected vmin=0.4, got 0.2
+E       assert 0.2 == 0.4
+E        +  where 0.2 = <matplotlib.colors.Normalize object at 0x75c80ea07b80>.vmin
+E        +    where <matplotlib.colors.Normalize object at 0x75c80ea07b80> = <matplotlib.collections.PolyCollection object at 0x75c80e9dbf40>.norm
+
+test_zeroshot_generated.py:91: AssertionError
+_________________________ test_tripcolor_clim_default __________________________
+
+    def test_tripcolor_clim_default():
+        """Test that without clim, vmin/vmax are set from data."""
+        np.random.seed(19680801)
+        x = np.random.rand(100)
+        y = np.random.rand(100)
+        z = np.random.rand(100)
+    
+        fig, ax = plt.subplots()
+        collection = ax.tripcolor(x, y, z)
+    
+        # Without clim, vmin/vmax should be data min/max
+>       assert collection.norm.vmin == z.min(), f"Expected vmin={z.min()}, got {collection.norm.vmin}"
+E       AssertionError: Expected vmin=0.0053249993111221805, got 0.07531307111725394
+E       assert 0.07531307111725394 == 0.0053249993111221805
+E        +  where 0.07531307111725394 = <matplotlib.colors.Normalize object at 0x75c80ea48220>.vmin
+E        +    where <matplotlib.colors.Normalize object at 0x75c80ea48220> = <matplotlib.collections.PolyCollection object at 0x75c80ea4a7a0>.norm
+E        +  and   0.0053249993111221805 = <built-in method min of numpy.ndarray object at 0x75c80e9cbb10>()
+E        +    where <built-in method min of numpy.ndarray object at 0x75c80e9cbb10> = array([0.08942799, 0.07520633, 0.58867013, 0.90696054, 0.3321954 ,\n       0.70743918, 0.66812661, 0.42624287, 0.034780...6 , 0.01007244, 0.6481479 , 0.75928194, 0.9580445 ,\n       0.04781437, 0.13161391, 0.93843477, 0.10462454, 0.09647549]).min
+
+test_zeroshot_generated.py:108: AssertionError
+=========================== short test summary info ============================
+FAILED test_zeroshot_generated.py::test_tripcolor_clim_with_norm - AssertionE...
+FAILED test_zeroshot_generated.py::test_tripcolor_clim_default - AssertionErr...
+2 failed, 4 passed in 1.85s
