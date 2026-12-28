@@ -1,0 +1,235 @@
+error: patch failed: sympy/core/add.py:350
+error: sympy/core/add.py: patch does not apply
+error: patch failed: sympy/core/expr.py:1928
+error: sympy/core/expr.py: patch does not apply
+error: patch failed: sympy/core/mul.py:625
+error: sympy/core/mul.py: patch does not apply
+error: patch failed: sympy/core/power.py:288
+error: sympy/core/power.py: patch does not apply
+error: patch failed: sympy/simplify/hyperexpand.py:462
+error: sympy/simplify/hyperexpand.py: patch does not apply
+error: patch failed: sympy/simplify/radsimp.py:651
+error: sympy/simplify/radsimp.py: patch does not apply
+
+
+--- RETRY ---
+Checking patch sympy/core/add.py...
+error: while searching for:
+    # let Expr.as_coeff_mul() just always return (S.One, self) for an Add.  See
+    # issue 5524.
+
+    @cacheit
+    def _eval_derivative(self, s):
+        return self.func(*[a.diff(s) for a in self.args])
+
+error: patch failed: sympy/core/add.py:350
+Checking patch sympy/core/expr.py...
+error: while searching for:
+        return self, S.One
+
+    def normal(self):
+        n, d = self.as_numer_denom()
+        if d is S.One:
+            return n
+        return n/d
+
+    def extract_multiplicatively(self, c):
+        """Return None if it's not possible to make self in the form
+
+error: patch failed: sympy/core/expr.py:1928
+Checking patch sympy/core/mul.py...
+error: while searching for:
+        if e.is_Integer:
+            return Mul(*[Pow(b, e, evaluate=False) for b in cargs]) * \
+                Pow(Mul._from_args(nc), e, evaluate=False)
+
+        p = Pow(b, e, evaluate=False)
+
+
+error: patch failed: sympy/core/mul.py:625
+error: while searching for:
+        coeffi = []
+        addterms = S.One
+        for a in self.args:
+            if a.is_real:
+                coeffr.append(a)
+            elif a.is_imaginary:
+                coeffi.append(a)
+            elif a.is_commutative:
+                # search for complex conjugate pairs:
+                for i, x in enumerate(other):
+
+error: patch failed: sympy/core/mul.py:764
+error: while searching for:
+        return self._eval_real_imag(True)
+
+    def _eval_real_imag(self, real):
+        zero = one_neither = False
+
+        for t in self.args:
+            if not t.is_complex:
+                return t.is_complex
+            elif t.is_imaginary:
+                real = not real
+            elif t.is_real:
+                if not zero:
+                    z = t.is_zero
+                    if not z and zero is False:
+
+error: patch failed: sympy/core/mul.py:1114
+error: while searching for:
+                            return True
+                        return
+            elif t.is_real is False:
+                if one_neither:
+                    return  # complex terms might cancel
+                one_neither = True
+            else:
+                return
+
+        if one_neither:  # self is a+I*b or I*b
+            if real:
+                return zero  # real*self is like self: neither is real
+        elif zero is False:
+            return real  # can't be trumped by 0
+        elif real:
+
+error: patch failed: sympy/core/mul.py:1131
+Checking patch sympy/core/power.py...
+error: while searching for:
+                # floor(S.Half - e*arg(b)/2/pi) == 0
+
+                # handle -1 as special case
+                if (e == -1) == True:
+                    # floor arg. is 1/2 + arg(b)/2/pi
+                    if _half(other):
+                        if b.is_negative is True:
+
+error: patch failed: sympy/core/power.py:288
+error: while searching for:
+                    if b.is_imaginary:
+                        b = abs(im(b))*S.ImaginaryUnit
+
+                if (abs(e) < 1) == True or (e == 1) == True:
+                    s = 1  # floor = 0
+                elif b.is_nonnegative:
+                    s = 1  # floor = 0
+                elif re(b).is_nonnegative and (abs(e) < 2) == True:
+                    s = 1  # floor = 0
+                elif fuzzy_not(im(b).is_zero) and (abs(e) == 2) == True:
+                    s = 1  # floor = 0
+                elif _half(other):
+                    s = exp(2*S.Pi*S.ImaginaryUnit*other*floor(
+
+error: patch failed: sympy/core/power.py:301
+error: while searching for:
+            nc = [Mul(*nc)]
+
+        # sift the commutative bases
+        def pred(x):
+            if x is S.ImaginaryUnit:
+                return S.ImaginaryUnit
+
+error: patch failed: sympy/core/power.py:735
+error: while searching for:
+                return True
+            if polar is None:
+                return fuzzy_bool(x.is_nonnegative)
+        sifted = sift(cargs, pred)
+        nonneg = sifted[True]
+        other = sifted[None]
+        neg = sifted[False]
+        imag = sifted[S.ImaginaryUnit]
+        if imag:
+
+error: patch failed: sympy/core/power.py:743
+Checking patch sympy/simplify/hyperexpand.py...
+error: while searching for:
+    def simp(expr):
+        """ Efficiently simplify the rational function ``expr``. """
+        numer, denom = expr.as_numer_denom()
+        c, numer, denom = poly(numer, z).cancel(poly(denom, z))
+        return c * numer.as_expr() / denom.as_expr()
+
+
+error: patch failed: sympy/simplify/hyperexpand.py:462
+Checking patch sympy/simplify/radsimp.py...
+error: while searching for:
+    >>> from sympy.simplify.radsimp import collect_sqrt
+    >>> from sympy.abc import a, b, c
+
+    >>> radsimp(1/(I + 1))
+    (1 - I)/2
+    >>> radsimp(1/(2 + sqrt(2)))
+    (-sqrt(2) + 2)/2
+    >>> x,y = map(Symbol, 'xy')
+
+error: patch failed: sympy/simplify/radsimp.py:651
+error: while searching for:
+        if not d.is_Pow:
+            return False
+        e = d.exp
+        if e.is_Rational and e.q == 2 or symbolic and fraction(e)[1] == 2:
+            return True
+        if log2:
+            q = 1
+            if e.is_Rational:
+                q = e.q
+            elif symbolic:
+                d = fraction(e)[1]
+                if d.is_Integer:
+                    q = d
+            if q != 1 and log(q, 2).is_Integer:
+
+error: patch failed: sympy/simplify/radsimp.py:735
+error: while searching for:
+            return expr
+
+        if ispow2(d):
+            d2 = sqrtdenest(sqrt(d.base))**fraction(d.exp)[0]
+            if d2 != d:
+                return handle(1/d2)
+        elif d.is_Pow and (d.exp.is_integer or d.base.is_positive):
+
+error: patch failed: sympy/simplify/radsimp.py:772
+error: while searching for:
+       flag is unset, then structure this exponent's structure will
+       be analyzed and pretty fraction will be returned:
+
+       >>> from sympy import exp
+       >>> fraction(2*x**(-y))
+       (2, x**y)
+
+
+error: patch failed: sympy/simplify/radsimp.py:936
+error: while searching for:
+       >>> fraction(exp(-x), exact=True)
+       (exp(-x), 1)
+
+    """
+    expr = sympify(expr)
+
+
+error: patch failed: sympy/simplify/radsimp.py:946
+Applying patch sympy/core/add.py with 1 reject...
+Rejected hunk #1.
+Applying patch sympy/core/expr.py with 1 reject...
+Rejected hunk #1.
+Applying patch sympy/core/mul.py with 4 rejects...
+Rejected hunk #1.
+Rejected hunk #2.
+Rejected hunk #3.
+Rejected hunk #4.
+Applying patch sympy/core/power.py with 4 rejects...
+Rejected hunk #1.
+Rejected hunk #2.
+Rejected hunk #3.
+Rejected hunk #4.
+Applying patch sympy/simplify/hyperexpand.py with 1 reject...
+Rejected hunk #1.
+Applying patch sympy/simplify/radsimp.py with 5 rejects...
+Rejected hunk #1.
+Rejected hunk #2.
+Rejected hunk #3.
+Rejected hunk #4.
+Rejected hunk #5.

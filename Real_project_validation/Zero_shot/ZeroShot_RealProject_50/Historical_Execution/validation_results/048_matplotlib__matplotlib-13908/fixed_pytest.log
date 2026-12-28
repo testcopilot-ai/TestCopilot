@@ -1,0 +1,92 @@
+FF..                                                                     [100%]
+=================================== FAILURES ===================================
+___________________ test_minor_ticklabels_at_major_positions ___________________
+
+    def test_minor_ticklabels_at_major_positions():
+        """
+        Test that minor ticklabels are not missing at positions of major ticks.
+        This was a bug where minor ticklabels at the same positions as major ticks
+        were being filtered out incorrectly.
+        """
+        t = np.arange("2018-11-03", "2018-11-06", dtype="datetime64")
+        x = np.ones(len(t))
+    
+        fig, ax = plt.subplots()
+        ax.plot(t, x)
+    
+        ax.xaxis.set_major_locator(mdates.DayLocator())
+        ax.xaxis.set_major_formatter(mdates.DateFormatter('\n%a'))
+    
+        ax.xaxis.set_minor_locator(mdates.HourLocator((0, 6, 12, 18)))
+        ax.xaxis.set_minor_formatter(mdates.DateFormatter('%H:%M'))
+    
+        # Force a draw to trigger _update_ticks
+        fig.canvas.draw()
+    
+        # Get the minor tick labels
+        minor_labels = ax.xaxis.get_minorticklabels()
+        minor_label_texts = [label.get_text() for label in minor_labels]
+    
+        # Check that we have the expected number of minor tick labels
+        # There should be 6 minor ticks (0,6,12,18 for each of 3 days, but
+        # the first and last day are partially outside the view interval)
+        # Actually with the bug, the 00:00 labels at major tick positions were missing
+        # so we should have at least the 00:00 labels present
+        assert len(minor_label_texts) > 0, "No minor tick labels found"
+    
+        # Check that '00:00' labels are present (these were the ones missing)
+>       assert '00:00' in minor_label_texts, (
+            "Minor tick label '00:00' is missing at major tick position"
+        )
+E       AssertionError: Minor tick label '00:00' is missing at major tick position
+E       assert '00:00' in ['06:00', '12:00', '18:00', '06:00', '12:00', '18:00']
+
+test_zeroshot_generated.py:40: AssertionError
+____________ test_minor_ticklabels_not_filtered_at_major_positions _____________
+
+    def test_minor_ticklabels_not_filtered_at_major_positions():
+        """
+        Test that the remove_overlapping_locs property works correctly
+        and that by default minor ticklabels at major positions are kept.
+        """
+        t = np.arange("2018-11-03", "2018-11-06", dtype="datetime64")
+        x = np.ones(len(t))
+    
+        fig, ax = plt.subplots()
+        ax.plot(t, x)
+    
+        ax.xaxis.set_major_locator(mdates.DayLocator())
+        ax.xaxis.set_major_formatter(mdates.DateFormatter('\n%a'))
+    
+        ax.xaxis.set_minor_locator(mdates.HourLocator((0, 6, 12, 18)))
+        ax.xaxis.set_minor_formatter(mdates.DateFormatter('%H:%M'))
+    
+        # Check that the default is True (remove overlapping locs)
+        assert ax.xaxis.remove_overlapping_locs is True
+    
+        # Get minor tick locations
+        minor_locs = ax.xaxis.get_minorticklocs()
+    
+        # Get major tick locations
+        major_locs = ax.xaxis.get_majorticklocs()
+    
+        # Check that minor tick locations include positions that coincide with major ticks
+        # (e.g., midnight positions which are also day boundaries)
+        for major_loc in major_locs:
+            # Check if any minor loc is close to this major loc
+            close_minor = any(
+                np.isclose(minor_loc, major_loc, atol=1e-5)
+                for minor_loc in minor_locs
+            )
+            # With the bug, these were being removed; after fix they should be present
+>           assert close_minor, (
+                f"No minor tick at major tick position {major_loc}"
+            )
+E           AssertionError: No minor tick at major tick position 17838.0
+E           assert False
+
+test_zeroshot_generated.py:88: AssertionError
+=========================== short test summary info ============================
+FAILED test_zeroshot_generated.py::test_minor_ticklabels_at_major_positions
+FAILED test_zeroshot_generated.py::test_minor_ticklabels_not_filtered_at_major_positions
+2 failed, 2 passed in 1.84s

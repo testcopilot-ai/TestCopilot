@@ -1,0 +1,189 @@
+[PATCH APPLY FAILED]
+/home/furqan/ScenarioGenerated/zeroshot_deepseek_validation_output/049_psf__requests-2678/fixed_repo/__developer_patch.diff:314: trailing whitespace.
+ 
+error: patch failed: requests/adapters.py:19
+error: requests/adapters.py: patch does not apply
+error: patch failed: requests/auth.py:11
+error: requests/auth.py: patch does not apply
+error: requests/packages/__init__.py: No such file or directory
+error: requests/packages/urllib3/__init__.py: No such file or directory
+error: requests/packages/urllib3/connection.py: No such file or directory
+error: requests/packages/urllib3/connectionpool.py: No such file or directory
+error: requests/packages/urllib3/contrib/pyopenssl.py: No such file or directory
+error: requests/packages/urllib3/exceptions.py: No such file or directory
+error: requests/packages/urllib3/poolmanager.py: No such file or directory
+error: requests/packages/urllib3/request.py: No such file or directory
+error: requests/packages/urllib3/response.py: No such file or directory
+error: requests/packages/urllib3/util/connection.py: No such file or directory
+error: requests/packages/urllib3/util/response.py: No such file or directory
+error: requests/packages/urllib3/util/retry.py: No such file or directory
+error: requests/packages/urllib3/util/ssl_.py: No such file or directory
+
+
+--- RETRY ---
+/home/furqan/ScenarioGenerated/zeroshot_deepseek_validation_output/049_psf__requests-2678/fixed_repo/__developer_patch.diff:314: trailing whitespace.
+ 
+Checking patch requests/adapters.py...
+error: while searching for:
+from .utils import (DEFAULT_CA_BUNDLE_PATH, get_encoding_from_headers,
+                    prepend_scheme_if_needed, get_auth_from_url, urldefragauth)
+from .structures import CaseInsensitiveDict
+from .packages.urllib3.exceptions import ConnectTimeoutError
+from .packages.urllib3.exceptions import HTTPError as _HTTPError
+from .packages.urllib3.exceptions import MaxRetryError
+
+error: patch failed: requests/adapters.py:19
+error: while searching for:
+
+            raise ConnectionError(e, request=request)
+
+        except _ProxyError as e:
+            raise ProxyError(e)
+
+
+error: patch failed: requests/adapters.py:421
+Checking patch requests/auth.py...
+error: while searching for:
+import re
+import time
+import hashlib
+
+from base64 import b64encode
+
+
+error: patch failed: requests/auth.py:11
+error: while searching for:
+    def __init__(self, username, password):
+        self.username = username
+        self.password = password
+        self.last_nonce = ''
+        self.nonce_count = 0
+        self.chal = {}
+        self.pos = None
+        self.num_401_calls = 1
+
+    def build_digest_header(self, method, url):
+
+        realm = self.chal['realm']
+        nonce = self.chal['nonce']
+        qop = self.chal.get('qop')
+        algorithm = self.chal.get('algorithm')
+        opaque = self.chal.get('opaque')
+
+        if algorithm is None:
+            _algorithm = 'MD5'
+
+error: patch failed: requests/auth.py:63
+error: while searching for:
+        HA1 = hash_utf8(A1)
+        HA2 = hash_utf8(A2)
+
+        if nonce == self.last_nonce:
+            self.nonce_count += 1
+        else:
+            self.nonce_count = 1
+        ncvalue = '%08x' % self.nonce_count
+        s = str(self.nonce_count).encode('utf-8')
+        s += nonce.encode('utf-8')
+        s += time.ctime().encode('utf-8')
+        s += os.urandom(8)
+
+error: patch failed: requests/auth.py:114
+error: while searching for:
+            # XXX handle auth-int.
+            return None
+
+        self.last_nonce = nonce
+
+        # XXX should the partial digests be encoded too?
+        base = 'username="%s", realm="%s", nonce="%s", uri="%s", ' \
+
+error: patch failed: requests/auth.py:139
+error: while searching for:
+    def handle_redirect(self, r, **kwargs):
+        """Reset num_401_calls counter on redirects."""
+        if r.is_redirect:
+            self.num_401_calls = 1
+
+    def handle_401(self, r, **kwargs):
+        """Takes the given response and tries digest-auth, if needed."""
+
+        if self.pos is not None:
+            # Rewind the file position indicator of the body to where
+            # it was to resend the request.
+            r.request.body.seek(self.pos)
+        num_401_calls = getattr(self, 'num_401_calls', 1)
+        s_auth = r.headers.get('www-authenticate', '')
+
+        if 'digest' in s_auth.lower() and num_401_calls < 2:
+
+            self.num_401_calls += 1
+            pat = re.compile(r'digest ', flags=re.IGNORECASE)
+            self.chal = parse_dict_header(pat.sub('', s_auth, count=1))
+
+            # Consume content and release the original connection
+            # to allow our new request to reuse the same one.
+
+error: patch failed: requests/auth.py:158
+error: while searching for:
+
+            return _r
+
+        self.num_401_calls = 1
+        return r
+
+    def __call__(self, r):
+        # If we have a saved nonce, skip the 401
+        if self.last_nonce:
+            r.headers['Authorization'] = self.build_digest_header(r.method, r.url)
+        try:
+            self.pos = r.body.tell()
+        except AttributeError:
+            # In the case of HTTPDigestAuth being reused and the body of
+            # the previous request was a file-like object, pos has the
+            # file position of the previous body. Ensure it's set to
+            # None.
+            self.pos = None
+        r.register_hook('response', self.handle_401)
+        r.register_hook('response', self.handle_redirect)
+        return r
+
+error: patch failed: requests/auth.py:192
+Checking patch requests/packages/__init__.py...
+error: requests/packages/__init__.py: No such file or directory
+Checking patch requests/packages/urllib3/__init__.py...
+error: requests/packages/urllib3/__init__.py: No such file or directory
+Checking patch requests/packages/urllib3/connection.py...
+error: requests/packages/urllib3/connection.py: No such file or directory
+Checking patch requests/packages/urllib3/connectionpool.py...
+error: requests/packages/urllib3/connectionpool.py: No such file or directory
+Checking patch requests/packages/urllib3/contrib/appengine.py...
+Checking patch requests/packages/urllib3/contrib/pyopenssl.py...
+error: requests/packages/urllib3/contrib/pyopenssl.py: No such file or directory
+Checking patch requests/packages/urllib3/exceptions.py...
+error: requests/packages/urllib3/exceptions.py: No such file or directory
+Checking patch requests/packages/urllib3/poolmanager.py...
+error: requests/packages/urllib3/poolmanager.py: No such file or directory
+Checking patch requests/packages/urllib3/request.py...
+error: requests/packages/urllib3/request.py: No such file or directory
+Checking patch requests/packages/urllib3/response.py...
+error: requests/packages/urllib3/response.py: No such file or directory
+Checking patch requests/packages/urllib3/util/connection.py...
+error: requests/packages/urllib3/util/connection.py: No such file or directory
+Checking patch requests/packages/urllib3/util/response.py...
+error: requests/packages/urllib3/util/response.py: No such file or directory
+Checking patch requests/packages/urllib3/util/retry.py...
+error: requests/packages/urllib3/util/retry.py: No such file or directory
+Checking patch requests/packages/urllib3/util/ssl_.py...
+error: requests/packages/urllib3/util/ssl_.py: No such file or directory
+Applying patch requests/adapters.py with 2 rejects...
+Rejected hunk #1.
+Rejected hunk #2.
+Applying patch requests/auth.py with 6 rejects...
+Rejected hunk #1.
+Rejected hunk #2.
+Rejected hunk #3.
+Rejected hunk #4.
+Rejected hunk #5.
+Rejected hunk #6.
+Applied patch requests/packages/urllib3/contrib/appengine.py cleanly.

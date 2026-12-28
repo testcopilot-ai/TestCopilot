@@ -1,0 +1,146 @@
+F.F...                                                                   [100%]
+=================================== FAILURES ===================================
+________________ test_blueprint_mounted_twice_relative_url_for _________________
+
+    def test_blueprint_mounted_twice_relative_url_for():
+        """Test that url_for with relative endpoint works for both mounts of the same blueprint."""
+        bp = Blueprint('foo', __name__)
+    
+        @bp.route('/')
+        def func():
+            return url_for('.func')
+    
+        app = Flask(__name__)
+        app.register_blueprint(bp, url_prefix='/foo')
+>       app.register_blueprint(bp, url_prefix='/bar')
+
+test_zeroshot_generated.py:15: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../miniconda3/envs/furqan_env/lib/python3.10/site-packages/flask/sansio/scaffold.py:47: in wrapper_func
+    return f(self, *args, **kwargs)
+../../../../miniconda3/envs/furqan_env/lib/python3.10/site-packages/flask/sansio/app.py:595: in register_blueprint
+    blueprint.register(self, options)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Blueprint 'foo'>, app = <Flask 'test_zeroshot_generated'>
+options = {'url_prefix': '/bar'}
+
+    def register(self, app: App, options: dict[str, t.Any]) -> None:
+        """Called by :meth:`Flask.register_blueprint` to register all
+        views and callbacks registered on the blueprint with the
+        application. Creates a :class:`.BlueprintSetupState` and calls
+        each :meth:`record` callback with it.
+    
+        :param app: The application this blueprint is being registered
+            with.
+        :param options: Keyword arguments forwarded from
+            :meth:`~Flask.register_blueprint`.
+    
+        .. versionchanged:: 2.3
+            Nested blueprints now correctly apply subdomains.
+    
+        .. versionchanged:: 2.1
+            Registering the same blueprint with the same name multiple
+            times is an error.
+    
+        .. versionchanged:: 2.0.1
+            Nested blueprints are registered with their dotted name.
+            This allows different blueprints with the same name to be
+            nested at different locations.
+    
+        .. versionchanged:: 2.0.1
+            The ``name`` option can be used to change the (pre-dotted)
+            name the blueprint is registered with. This allows the same
+            blueprint to be registered multiple times with unique names
+            for ``url_for``.
+        """
+        name_prefix = options.get("name_prefix", "")
+        self_name = options.get("name", self.name)
+        name = f"{name_prefix}.{self_name}".lstrip(".")
+    
+        if name in app.blueprints:
+            bp_desc = "this" if app.blueprints[name] is self else "a different"
+            existing_at = f" '{name}'" if self_name != name else ""
+    
+>           raise ValueError(
+                f"The name '{self_name}' is already registered for"
+                f" {bp_desc} blueprint{existing_at}. Use 'name=' to"
+                f" provide a unique name."
+            )
+E           ValueError: The name 'foo' is already registered for this blueprint. Use 'name=' to provide a unique name.
+
+../../../../miniconda3/envs/furqan_env/lib/python3.10/site-packages/flask/sansio/blueprints.py:310: ValueError
+________________ test_blueprint_mounted_twice_absolute_url_for _________________
+
+    def test_blueprint_mounted_twice_absolute_url_for():
+        """Test that url_for with absolute endpoint works for both mounts."""
+        bp = Blueprint('foo', __name__)
+    
+        @bp.route('/')
+        def func():
+            return url_for('foo.func')
+    
+        app = Flask(__name__)
+        app.register_blueprint(bp, url_prefix='/foo')
+>       app.register_blueprint(bp, url_prefix='/bar')
+
+test_zeroshot_generated.py:58: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../miniconda3/envs/furqan_env/lib/python3.10/site-packages/flask/sansio/scaffold.py:47: in wrapper_func
+    return f(self, *args, **kwargs)
+../../../../miniconda3/envs/furqan_env/lib/python3.10/site-packages/flask/sansio/app.py:595: in register_blueprint
+    blueprint.register(self, options)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Blueprint 'foo'>, app = <Flask 'test_zeroshot_generated'>
+options = {'url_prefix': '/bar'}
+
+    def register(self, app: App, options: dict[str, t.Any]) -> None:
+        """Called by :meth:`Flask.register_blueprint` to register all
+        views and callbacks registered on the blueprint with the
+        application. Creates a :class:`.BlueprintSetupState` and calls
+        each :meth:`record` callback with it.
+    
+        :param app: The application this blueprint is being registered
+            with.
+        :param options: Keyword arguments forwarded from
+            :meth:`~Flask.register_blueprint`.
+    
+        .. versionchanged:: 2.3
+            Nested blueprints now correctly apply subdomains.
+    
+        .. versionchanged:: 2.1
+            Registering the same blueprint with the same name multiple
+            times is an error.
+    
+        .. versionchanged:: 2.0.1
+            Nested blueprints are registered with their dotted name.
+            This allows different blueprints with the same name to be
+            nested at different locations.
+    
+        .. versionchanged:: 2.0.1
+            The ``name`` option can be used to change the (pre-dotted)
+            name the blueprint is registered with. This allows the same
+            blueprint to be registered multiple times with unique names
+            for ``url_for``.
+        """
+        name_prefix = options.get("name_prefix", "")
+        self_name = options.get("name", self.name)
+        name = f"{name_prefix}.{self_name}".lstrip(".")
+    
+        if name in app.blueprints:
+            bp_desc = "this" if app.blueprints[name] is self else "a different"
+            existing_at = f" '{name}'" if self_name != name else ""
+    
+>           raise ValueError(
+                f"The name '{self_name}' is already registered for"
+                f" {bp_desc} blueprint{existing_at}. Use 'name=' to"
+                f" provide a unique name."
+            )
+E           ValueError: The name 'foo' is already registered for this blueprint. Use 'name=' to provide a unique name.
+
+../../../../miniconda3/envs/furqan_env/lib/python3.10/site-packages/flask/sansio/blueprints.py:310: ValueError
+=========================== short test summary info ============================
+FAILED test_zeroshot_generated.py::test_blueprint_mounted_twice_relative_url_for
+FAILED test_zeroshot_generated.py::test_blueprint_mounted_twice_absolute_url_for
+2 failed, 4 passed in 0.70s
