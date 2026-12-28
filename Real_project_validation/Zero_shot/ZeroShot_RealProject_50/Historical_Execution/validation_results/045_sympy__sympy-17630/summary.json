@@ -1,0 +1,11 @@
+{
+  "task": "045_sympy__sympy-17630",
+  "repo": "sympy/sympy",
+  "generated_test": "/home/furqan/ScenarioGenerated/zeroshot_deepseek_real_project_output/045_sympy__sympy-17630/test_zeroshot_generated.py",
+  "buggy_status": "FAIL",
+  "fixed_status": "PASS",
+  "buggy_rc": 1,
+  "fixed_rc": 0,
+  "patch_rc": 0,
+  "final_status": "VALID_EXPOSES_BUG"
+}

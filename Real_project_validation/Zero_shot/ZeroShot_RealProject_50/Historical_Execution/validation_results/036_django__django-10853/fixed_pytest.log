@@ -1,0 +1,67 @@
+[PATCH APPLY FAILED]
+error: patch failed: django/db/backends/base/features.py:239
+error: django/db/backends/base/features.py: patch does not apply
+error: patch failed: django/db/backends/oracle/features.py:52
+error: django/db/backends/oracle/features.py: patch does not apply
+error: patch failed: django/db/backends/sqlite3/features.py:40
+error: django/db/backends/sqlite3/features.py: patch does not apply
+error: patch failed: django/db/models/expressions.py:7
+error: django/db/models/expressions.py: patch does not apply
+
+
+--- RETRY ---
+Checking patch django/db/backends/base/features.py...
+error: while searching for:
+
+    # Does the backend support window expressions (expression OVER (...))?
+    supports_over_clause = False
+
+    # Does the backend support CAST with precision?
+    supports_cast_with_precision = True
+
+error: patch failed: django/db/backends/base/features.py:239
+Checking patch django/db/backends/oracle/features.py...
+error: while searching for:
+    """
+    supports_callproc_kwargs = True
+    supports_over_clause = True
+    supports_ignore_conflicts = False
+    max_query_params = 2**16 - 1
+    supports_partial_indexes = False
+
+error: patch failed: django/db/backends/oracle/features.py:52
+Checking patch django/db/backends/sqlite3/features.py...
+error: while searching for:
+    supports_pragma_foreign_key_check = Database.sqlite_version_info >= (3, 20, 0)
+    can_defer_constraint_checks = supports_pragma_foreign_key_check
+    supports_functions_in_partial_indexes = Database.sqlite_version_info >= (3, 15, 0)
+
+error: patch failed: django/db/backends/sqlite3/features.py:40
+Checking patch django/db/models/expressions.py...
+error: while searching for:
+from django.db import connection
+from django.db.models import fields
+from django.db.models.query_utils import Q
+from django.utils.deconstruct import deconstructible
+from django.utils.functional import cached_property
+from django.utils.hashable import make_hashable
+
+error: patch failed: django/db/models/expressions.py:7
+error: while searching for:
+
+    def as_sql(self, compiler, connection, template=None):
+        connection.ops.check_expression_support(self)
+        expr_sql, params = compiler.compile(self.source_expression)
+        window_sql, window_params = [], []
+
+
+error: patch failed: django/db/models/expressions.py:1237
+Applying patch django/db/backends/base/features.py with 1 reject...
+Rejected hunk #1.
+Applying patch django/db/backends/oracle/features.py with 1 reject...
+Rejected hunk #1.
+Applying patch django/db/backends/sqlite3/features.py with 1 reject...
+Rejected hunk #1.
+Applying patch django/db/models/expressions.py with 2 rejects...
+Rejected hunk #1.
+Rejected hunk #2.

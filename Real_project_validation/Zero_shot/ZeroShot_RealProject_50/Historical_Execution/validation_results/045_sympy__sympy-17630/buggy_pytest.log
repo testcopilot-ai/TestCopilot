@@ -1,0 +1,253 @@
+FFFFF                                                                    [100%]
+=================================== FAILURES ===================================
+____________________ test_block_mul_with_zero_blocks_twice _____________________
+
+    def test_block_mul_with_zero_blocks_twice():
+        a = MatrixSymbol("a", 2, 2)
+        z = ZeroMatrix(2, 2)
+        b = BlockMatrix([[a, z], [z, z]])
+        # This should not raise an AttributeError
+>       result = block_collapse(b * b * b)
+
+test_zeroshot_generated.py:9: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+sympy/matrices/expressions/blockmatrix.py:393: in block_collapse
+    result = rule(expr)
+sympy/strategies/core.py:11: in exhaustive_rl
+    new, old = rule(expr), expr
+sympy/strategies/core.py:44: in chain_rl
+    expr = rule(expr)
+sympy/strategies/core.py:11: in exhaustive_rl
+    new, old = rule(expr), expr
+sympy/strategies/core.py:33: in conditioned_rl
+    return rule(expr)
+sympy/strategies/core.py:95: in switch_rl
+    return rl(expr)
+sympy/matrices/expressions/blockmatrix.py:467: in bc_matmul
+    matrices[i] = A._blockmul(B)
+sympy/matrices/expressions/blockmatrix.py:167: in _blockmul
+    return BlockMatrix(self.blocks*other.blocks)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cls = <class 'sympy.matrices.expressions.blockmatrix.BlockMatrix'>
+args = (Matrix([
+[a**2, 0],
+[   0, 0]]),), kwargs = {}
+ImmutableDenseMatrix = <class 'sympy.matrices.immutable.ImmutableDenseMatrix'>
+is_sequence = <function is_sequence at 0x7505355c9360>
+
+    def __new__(cls, *args, **kwargs):
+        from sympy.matrices.immutable import ImmutableDenseMatrix
+        from sympy.utilities.iterables import is_sequence
+        isMat = lambda i: getattr(i, 'is_Matrix', False)
+        if len(args) != 1 or \
+                not is_sequence(args[0]) or \
+                len(set([isMat(r) for r in args[0]])) != 1:
+>           raise ValueError(filldedent('''
+                expecting a sequence of 1 or more rows
+                containing Matrices.'''))
+E           ValueError: 
+E           expecting a sequence of 1 or more rows containing Matrices.
+
+sympy/matrices/expressions/blockmatrix.py:86: ValueError
+_____________________ test_block_mul_with_zero_blocks_once _____________________
+
+    def test_block_mul_with_zero_blocks_once():
+        a = MatrixSymbol("a", 2, 2)
+        z = ZeroMatrix(2, 2)
+        b = BlockMatrix([[a, z], [z, z]])
+>       result = block_collapse(b * b)
+
+test_zeroshot_generated.py:21: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+sympy/matrices/expressions/blockmatrix.py:393: in block_collapse
+    result = rule(expr)
+sympy/strategies/core.py:11: in exhaustive_rl
+    new, old = rule(expr), expr
+sympy/strategies/core.py:44: in chain_rl
+    expr = rule(expr)
+sympy/strategies/core.py:11: in exhaustive_rl
+    new, old = rule(expr), expr
+sympy/strategies/core.py:33: in conditioned_rl
+    return rule(expr)
+sympy/strategies/core.py:95: in switch_rl
+    return rl(expr)
+sympy/matrices/expressions/blockmatrix.py:467: in bc_matmul
+    matrices[i] = A._blockmul(B)
+sympy/matrices/expressions/blockmatrix.py:167: in _blockmul
+    return BlockMatrix(self.blocks*other.blocks)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cls = <class 'sympy.matrices.expressions.blockmatrix.BlockMatrix'>
+args = (Matrix([
+[a**2, 0],
+[   0, 0]]),), kwargs = {}
+ImmutableDenseMatrix = <class 'sympy.matrices.immutable.ImmutableDenseMatrix'>
+is_sequence = <function is_sequence at 0x7505355c9360>
+
+    def __new__(cls, *args, **kwargs):
+        from sympy.matrices.immutable import ImmutableDenseMatrix
+        from sympy.utilities.iterables import is_sequence
+        isMat = lambda i: getattr(i, 'is_Matrix', False)
+        if len(args) != 1 or \
+                not is_sequence(args[0]) or \
+                len(set([isMat(r) for r in args[0]])) != 1:
+>           raise ValueError(filldedent('''
+                expecting a sequence of 1 or more rows
+                containing Matrices.'''))
+E           ValueError: 
+E           expecting a sequence of 1 or more rows containing Matrices.
+
+sympy/matrices/expressions/blockmatrix.py:86: ValueError
+_________________ test_block_mul_with_zero_blocks_three_times __________________
+
+    def test_block_mul_with_zero_blocks_three_times():
+        a = MatrixSymbol("a", 2, 2)
+        z = ZeroMatrix(2, 2)
+        b = BlockMatrix([[a, z], [z, z]])
+        # Direct _blockmul calls should also work
+>       result = b._blockmul(b)._blockmul(b)
+
+test_zeroshot_generated.py:33: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+sympy/matrices/expressions/blockmatrix.py:167: in _blockmul
+    return BlockMatrix(self.blocks*other.blocks)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cls = <class 'sympy.matrices.expressions.blockmatrix.BlockMatrix'>
+args = (Matrix([
+[a**2, 0],
+[   0, 0]]),), kwargs = {}
+ImmutableDenseMatrix = <class 'sympy.matrices.immutable.ImmutableDenseMatrix'>
+is_sequence = <function is_sequence at 0x7505355c9360>
+
+    def __new__(cls, *args, **kwargs):
+        from sympy.matrices.immutable import ImmutableDenseMatrix
+        from sympy.utilities.iterables import is_sequence
+        isMat = lambda i: getattr(i, 'is_Matrix', False)
+        if len(args) != 1 or \
+                not is_sequence(args[0]) or \
+                len(set([isMat(r) for r in args[0]])) != 1:
+>           raise ValueError(filldedent('''
+                expecting a sequence of 1 or more rows
+                containing Matrices.'''))
+E           ValueError: 
+E           expecting a sequence of 1 or more rows containing Matrices.
+
+sympy/matrices/expressions/blockmatrix.py:86: ValueError
+__________________ test_block_mul_with_zero_blocks_four_times __________________
+
+    def test_block_mul_with_zero_blocks_four_times():
+        a = MatrixSymbol("a", 2, 2)
+        z = ZeroMatrix(2, 2)
+        b = BlockMatrix([[a, z], [z, z]])
+>       result = block_collapse(b * b * b * b)
+
+test_zeroshot_generated.py:44: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+sympy/matrices/expressions/blockmatrix.py:393: in block_collapse
+    result = rule(expr)
+sympy/strategies/core.py:11: in exhaustive_rl
+    new, old = rule(expr), expr
+sympy/strategies/core.py:44: in chain_rl
+    expr = rule(expr)
+sympy/strategies/core.py:11: in exhaustive_rl
+    new, old = rule(expr), expr
+sympy/strategies/core.py:33: in conditioned_rl
+    return rule(expr)
+sympy/strategies/core.py:95: in switch_rl
+    return rl(expr)
+sympy/matrices/expressions/blockmatrix.py:467: in bc_matmul
+    matrices[i] = A._blockmul(B)
+sympy/matrices/expressions/blockmatrix.py:167: in _blockmul
+    return BlockMatrix(self.blocks*other.blocks)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cls = <class 'sympy.matrices.expressions.blockmatrix.BlockMatrix'>
+args = (Matrix([
+[a**2, 0],
+[   0, 0]]),), kwargs = {}
+ImmutableDenseMatrix = <class 'sympy.matrices.immutable.ImmutableDenseMatrix'>
+is_sequence = <function is_sequence at 0x7505355c9360>
+
+    def __new__(cls, *args, **kwargs):
+        from sympy.matrices.immutable import ImmutableDenseMatrix
+        from sympy.utilities.iterables import is_sequence
+        isMat = lambda i: getattr(i, 'is_Matrix', False)
+        if len(args) != 1 or \
+                not is_sequence(args[0]) or \
+                len(set([isMat(r) for r in args[0]])) != 1:
+>           raise ValueError(filldedent('''
+                expecting a sequence of 1 or more rows
+                containing Matrices.'''))
+E           ValueError: 
+E           expecting a sequence of 1 or more rows containing Matrices.
+
+sympy/matrices/expressions/blockmatrix.py:86: ValueError
+_______________ test_block_mul_with_zero_blocks_different_sizes ________________
+
+    def test_block_mul_with_zero_blocks_different_sizes():
+        a = MatrixSymbol("a", 3, 3)
+        z = ZeroMatrix(3, 3)
+        b = BlockMatrix([[a, z], [z, z]])
+>       result = block_collapse(b * b * b)
+
+test_zeroshot_generated.py:55: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+sympy/matrices/expressions/blockmatrix.py:393: in block_collapse
+    result = rule(expr)
+sympy/strategies/core.py:11: in exhaustive_rl
+    new, old = rule(expr), expr
+sympy/strategies/core.py:44: in chain_rl
+    expr = rule(expr)
+sympy/strategies/core.py:11: in exhaustive_rl
+    new, old = rule(expr), expr
+sympy/strategies/core.py:33: in conditioned_rl
+    return rule(expr)
+sympy/strategies/core.py:95: in switch_rl
+    return rl(expr)
+sympy/matrices/expressions/blockmatrix.py:467: in bc_matmul
+    matrices[i] = A._blockmul(B)
+sympy/matrices/expressions/blockmatrix.py:167: in _blockmul
+    return BlockMatrix(self.blocks*other.blocks)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cls = <class 'sympy.matrices.expressions.blockmatrix.BlockMatrix'>
+args = (Matrix([
+[a**2, 0],
+[   0, 0]]),), kwargs = {}
+ImmutableDenseMatrix = <class 'sympy.matrices.immutable.ImmutableDenseMatrix'>
+is_sequence = <function is_sequence at 0x7505355c9360>
+
+    def __new__(cls, *args, **kwargs):
+        from sympy.matrices.immutable import ImmutableDenseMatrix
+        from sympy.utilities.iterables import is_sequence
+        isMat = lambda i: getattr(i, 'is_Matrix', False)
+        if len(args) != 1 or \
+                not is_sequence(args[0]) or \
+                len(set([isMat(r) for r in args[0]])) != 1:
+>           raise ValueError(filldedent('''
+                expecting a sequence of 1 or more rows
+                containing Matrices.'''))
+E           ValueError: 
+E           expecting a sequence of 1 or more rows containing Matrices.
+
+sympy/matrices/expressions/blockmatrix.py:86: ValueError
+=============================== warnings summary ===============================
+sympy/external/importtools.py:159
+  /home/furqan/ScenarioGenerated/zeroshot_deepseek_validation_output/045_sympy__sympy-17630/buggy_repo/sympy/external/importtools.py:159: DeprecationWarning: distutils Version classes are deprecated. Use packaging.version instead.
+    if LooseVersion(modversion) < LooseVersion(min_module_version):
+
+../../../../miniconda3/envs/furqan_env/lib/python3.10/site-packages/_pytest/config/__init__.py:1373
+  /home/furqan/miniconda3/envs/furqan_env/lib/python3.10/site-packages/_pytest/config/__init__.py:1373: PytestConfigWarning: Unknown config option: doctestplus
+  
+    self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED test_zeroshot_generated.py::test_block_mul_with_zero_blocks_twice - Va...
+FAILED test_zeroshot_generated.py::test_block_mul_with_zero_blocks_once - Val...
+FAILED test_zeroshot_generated.py::test_block_mul_with_zero_blocks_three_times
+FAILED test_zeroshot_generated.py::test_block_mul_with_zero_blocks_four_times
+FAILED test_zeroshot_generated.py::test_block_mul_with_zero_blocks_different_sizes
+5 failed, 2 warnings in 0.93s

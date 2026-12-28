@@ -1,0 +1,34 @@
+error: patch failed: xarray/core/merge.py:355
+error: xarray/core/merge.py: patch does not apply
+
+
+--- RETRY ---
+Checking patch xarray/core/merge.py...
+error: while searching for:
+
+        for name, variable in mapping.items():
+            if isinstance(variable, DataArray):
+                coords = variable._coords.copy()  # use private API for speed
+                indexes = dict(variable._indexes)
+                # explicitly overwritten variables should take precedence
+                coords.pop(name, None)
+                indexes.pop(name, None)
+                append_all(coords, indexes)
+
+            variable = as_variable(variable, name=name)
+            if name in indexes:
+
+error: patch failed: xarray/core/merge.py:355
+error: while searching for:
+    aligned = deep_align(
+        coerced, join=join, copy=False, indexes=indexes, fill_value=fill_value
+    )
+    collected = collect_variables_and_indexes(aligned)
+    prioritized = _get_priority_vars_and_indexes(aligned, priority_arg, compat=compat)
+    variables, out_indexes = merge_collected(collected, prioritized, compat=compat)
+    return variables, out_indexes
+
+error: patch failed: xarray/core/merge.py:561
+Applying patch xarray/core/merge.py with 2 rejects...
+Rejected hunk #1.
+Rejected hunk #2.
