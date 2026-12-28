@@ -1,0 +1,72 @@
+task,repo,buggy_rc,fixed_rc,patch_rc,buggy_status,fixed_status,original_final_status,audited_execution_status,audited_status,source_run,task_id,strict_execution_candidate,status,error
+001_astropy__astropy-14702,astropy/astropy,4,999,1,FAIL,NOT_EXECUTED,FAIL_BOTH_INVALID_OR_ENV,UNRESOLVED_PATCH_FAILURE,UNRESOLVED_PATCH_FAILURE,historical,astropy__astropy-14702,0,,
+002_django__django-13824,django/django,1,999,1,FAIL,NOT_EXECUTED,FAIL_BOTH_INVALID_OR_ENV,UNRESOLVED_PATCH_FAILURE,UNRESOLVED_PATCH_FAILURE,historical,django__django-13824,0,,
+003_matplotlib__matplotlib-13980,matplotlib/matplotlib,1,1,0,FAIL,FAIL,FAIL_BOTH_INVALID_OR_ENV,REQUIRES_LOG_REVIEW,REQUIRES_LOG_REVIEW,historical,matplotlib__matplotlib-13980,0,,
+004_mwaskom__seaborn-2576,mwaskom/seaborn,1,999,1,FAIL,NOT_EXECUTED,FAIL_BOTH_INVALID_OR_ENV,UNRESOLVED_PATCH_FAILURE,UNRESOLVED_PATCH_FAILURE,historical,mwaskom__seaborn-2576,0,,
+005_pallets__flask-5063,pallets/flask,0,999,1,PASS,NOT_EXECUTED,PASS_BUGGY_FAIL_FIXED_REGRESSION,UNRESOLVED_PATCH_FAILURE,UNRESOLVED_PATCH_FAILURE,historical,pallets__flask-5063,0,,
+006_psf__requests-3718,psf/requests,2,999,1,FAIL,NOT_EXECUTED,FAIL_BOTH_INVALID_OR_ENV,UNRESOLVED_PATCH_FAILURE,UNRESOLVED_PATCH_FAILURE,historical,psf__requests-3718,0,,
+007_pvlib__pvlib-python-1072,pvlib/pvlib-python,1,0,,,,,,STRICT_EXECUTION_CANDIDATE,supplementary,pvlib__pvlib-python-1072,1,STRICT_EXECUTION_CANDIDATE,
+008_pydata__xarray-3631,pydata/xarray,2,999,1,FAIL,NOT_EXECUTED,FAIL_BOTH_INVALID_OR_ENV,UNRESOLVED_PATCH_FAILURE,UNRESOLVED_PATCH_FAILURE,historical,pydata__xarray-3631,0,,
+009_pydicom__pydicom-1139,pydicom/pydicom,2,999,1,FAIL,NOT_EXECUTED,FAIL_BOTH_INVALID_OR_ENV,UNRESOLVED_PATCH_FAILURE,UNRESOLVED_PATCH_FAILURE,historical,pydicom__pydicom-1139,0,,
+010_pyvista__pyvista-4315,pyvista/pyvista,3,999,1,FAIL,NOT_EXECUTED,FAIL_BOTH_INVALID_OR_ENV,UNRESOLVED_PATCH_FAILURE,UNRESOLVED_PATCH_FAILURE,historical,pyvista__pyvista-4315,0,,
+011_sqlfluff__sqlfluff-1517,sqlfluff/sqlfluff,2,999,1,FAIL,NOT_EXECUTED,FAIL_BOTH_INVALID_OR_ENV,UNRESOLVED_PATCH_FAILURE,UNRESOLVED_PATCH_FAILURE,historical,sqlfluff__sqlfluff-1517,0,,
+012_sympy__sympy-21379,sympy/sympy,1,1,0,FAIL,FAIL,FAIL_BOTH_INVALID_OR_ENV,REQUIRES_LOG_REVIEW,REQUIRES_LOG_REVIEW,historical,sympy__sympy-21379,0,,
+013_django_32332,django/django,,,,,,,,UNRESOLVED,supplementary,django_32332,0,UNRESOLVED,"remote: warning: lazy fetching disabled; some objects may not be available        
+remote: fatal: could not fetch 5240b07cd645305aaa0cac43c0554de5f01aac71 from promisor remote        
+error: git upload-pack: git-pack-objects died with error.
+fatal: git upload-pack: aborting due to possible repository corruption on the remote side.
+remote: aborting due to possible repository corruption on the remote side.
+fatal: early EOF
+fatal: fetch-pack: invalid index-pack output
+"
+014_django__django-15744,django/django,0,999,1,PASS,NOT_EXECUTED,PASS_BUGGY_FAIL_FIXED_REGRESSION,UNRESOLVED_PATCH_FAILURE,UNRESOLVED_PATCH_FAILURE,historical,django__django-15744,0,,
+015_matplotlib__matplotlib-25334,matplotlib/matplotlib,1,999,1,FAIL,NOT_EXECUTED,FAIL_BOTH_INVALID_OR_ENV,UNRESOLVED_PATCH_FAILURE,UNRESOLVED_PATCH_FAILURE,historical,matplotlib__matplotlib-25334,0,,
+016_mwaskom__seaborn-2853,mwaskom/seaborn,0,999,1,PASS,NOT_EXECUTED,PASS_BUGGY_FAIL_FIXED_REGRESSION,UNRESOLVED_PATCH_FAILURE,UNRESOLVED_PATCH_FAILURE,historical,mwaskom__seaborn-2853,0,,
+017_pallets__flask-4575,pallets/flask,1,999,1,FAIL,NOT_EXECUTED,FAIL_BOTH_INVALID_OR_ENV,UNRESOLVED_PATCH_FAILURE,UNRESOLVED_PATCH_FAILURE,historical,pallets__flask-4575,0,,
+018_psf__requests-1724,psf/requests,2,999,1,FAIL,NOT_EXECUTED,FAIL_BOTH_INVALID_OR_ENV,UNRESOLVED_PATCH_FAILURE,UNRESOLVED_PATCH_FAILURE,historical,psf__requests-1724,0,,
+019_pvlib__pvlib-python-1854,pvlib/pvlib-python,2,2,,,,,,UNRESOLVED,supplementary,pvlib__pvlib-python-1854,0,UNRESOLVED,
+020_pydata__xarray-3406,pydata/xarray,2,999,1,FAIL,NOT_EXECUTED,FAIL_BOTH_INVALID_OR_ENV,UNRESOLVED_PATCH_FAILURE,UNRESOLVED_PATCH_FAILURE,historical,pydata__xarray-3406,0,,
+021_pydicom__pydicom-1413,pydicom/pydicom,2,999,1,FAIL,NOT_EXECUTED,FAIL_BOTH_INVALID_OR_ENV,UNRESOLVED_PATCH_FAILURE,UNRESOLVED_PATCH_FAILURE,historical,pydicom__pydicom-1413,0,,
+022_sqlfluff__sqlfluff-1625,sqlfluff/sqlfluff,2,999,1,FAIL,NOT_EXECUTED,FAIL_BOTH_INVALID_OR_ENV,UNRESOLVED_PATCH_FAILURE,UNRESOLVED_PATCH_FAILURE,historical,sqlfluff__sqlfluff-1625,0,,
+023_sympy__sympy-17103,sympy/sympy,0,0,0,PASS,PASS,PASS_BOTH_MISSED_BUG,PASS_BOTH_MISSED_BUG,PASS_BOTH_MISSED_BUG,historical,sympy__sympy-17103,0,,
+024_django_32347,django/django,,,,,,,,UNRESOLVED,supplementary,django_32347,0,UNRESOLVED,"remote: warning: lazy fetching disabled; some objects may not be available        
+remote: fatal: could not fetch 5240b07cd645305aaa0cac43c0554de5f01aac71 from promisor remote        
+error: git upload-pack: git-pack-objects died with error.
+fatal: git upload-pack: aborting due to possible repository corruption on the remote side.
+remote: aborting due to possible repository corruption on the remote side.
+fatal: early EOF
+fatal: fetch-pack: invalid index-pack output
+"
+025_django__django-12796,django/django,0,999,1,PASS,NOT_EXECUTED,PASS_BUGGY_FAIL_FIXED_REGRESSION,UNRESOLVED_PATCH_FAILURE,UNRESOLVED_PATCH_FAILURE,historical,django__django-12796,0,,
+026_matplotlib__matplotlib-22734,matplotlib/matplotlib,1,999,1,FAIL,NOT_EXECUTED,FAIL_BOTH_INVALID_OR_ENV,UNRESOLVED_PATCH_FAILURE,UNRESOLVED_PATCH_FAILURE,historical,matplotlib__matplotlib-22734,0,,
+027_mwaskom__seaborn-2389,mwaskom/seaborn,2,999,1,FAIL,NOT_EXECUTED,FAIL_BOTH_INVALID_OR_ENV,UNRESOLVED_PATCH_FAILURE,UNRESOLVED_PATCH_FAILURE,historical,mwaskom__seaborn-2389,0,,
+028_pallets__flask-4992,pallets/flask,0,999,1,PASS,NOT_EXECUTED,PASS_BUGGY_FAIL_FIXED_REGRESSION,UNRESOLVED_PATCH_FAILURE,UNRESOLVED_PATCH_FAILURE,historical,pallets__flask-4992,0,,
+029_psf__requests-5087,psf/requests,2,999,1,FAIL,NOT_EXECUTED,FAIL_BOTH_INVALID_OR_ENV,UNRESOLVED_PATCH_FAILURE,UNRESOLVED_PATCH_FAILURE,historical,psf__requests-5087,0,,
+030_pvlib__pvlib-python-1154,pvlib/pvlib-python,1,0,,,,,,STRICT_EXECUTION_CANDIDATE,supplementary,pvlib__pvlib-python-1154,1,STRICT_EXECUTION_CANDIDATE,
+031_pydata__xarray-7347,pydata/xarray,2,999,1,FAIL,NOT_EXECUTED,FAIL_BOTH_INVALID_OR_ENV,UNRESOLVED_PATCH_FAILURE,UNRESOLVED_PATCH_FAILURE,historical,pydata__xarray-7347,0,,
+032_pydicom__pydicom-901,pydicom/pydicom,2,999,1,FAIL,NOT_EXECUTED,FAIL_BOTH_INVALID_OR_ENV,UNRESOLVED_PATCH_FAILURE,UNRESOLVED_PATCH_FAILURE,historical,pydicom__pydicom-901,0,,
+033_sqlfluff__sqlfluff-1733,sqlfluff/sqlfluff,2,999,1,FAIL,NOT_EXECUTED,FAIL_BOTH_INVALID_OR_ENV,UNRESOLVED_PATCH_FAILURE,UNRESOLVED_PATCH_FAILURE,historical,sqlfluff__sqlfluff-1733,0,,
+034_sympy__sympy-18191,sympy/sympy,1,1,0,FAIL,FAIL,FAIL_BOTH_INVALID_OR_ENV,REQUIRES_LOG_REVIEW,REQUIRES_LOG_REVIEW,historical,sympy__sympy-18191,0,,
+035_django__django-11133,django/django,,,,,,,,UNRESOLVED,supplementary,django__django-11133,0,UNRESOLVED,"remote: warning: lazy fetching disabled; some objects may not be available        
+remote: fatal: could not fetch 5240b07cd645305aaa0cac43c0554de5f01aac71 from promisor remote        
+error: git upload-pack: git-pack-objects died with error.
+fatal: git upload-pack: aborting due to possible repository corruption on the remote side.
+remote: aborting due to possible repository corruption on the remote side.
+fatal: early EOF
+fatal: fetch-pack: invalid index-pack output
+"
+036_django__django-10853,django/django,2,999,1,FAIL,NOT_EXECUTED,FAIL_BOTH_INVALID_OR_ENV,UNRESOLVED_PATCH_FAILURE,UNRESOLVED_PATCH_FAILURE,historical,django__django-10853,0,,
+037_matplotlib__matplotlib-23198,matplotlib/matplotlib,1,999,1,FAIL,NOT_EXECUTED,FAIL_BOTH_INVALID_OR_ENV,UNRESOLVED_PATCH_FAILURE,UNRESOLVED_PATCH_FAILURE,historical,matplotlib__matplotlib-23198,0,,
+038_mwaskom__seaborn-2848,mwaskom/seaborn,1,999,1,FAIL,NOT_EXECUTED,FAIL_BOTH_INVALID_OR_ENV,UNRESOLVED_PATCH_FAILURE,UNRESOLVED_PATCH_FAILURE,historical,mwaskom__seaborn-2848,0,,
+039_pallets__flask-5014,pallets/flask,1,1,0,FAIL,FAIL,FAIL_BOTH_INVALID_OR_ENV,REQUIRES_LOG_REVIEW,REQUIRES_LOG_REVIEW,historical,pallets__flask-5014,0,,
+040_psf__requests-4106,psf/requests,2,2,0,FAIL,FAIL,FAIL_BOTH_INVALID_OR_ENV,REQUIRES_LOG_REVIEW,REQUIRES_LOG_REVIEW,historical,psf__requests-4106,0,,
+041_pvlib__pvlib-python-1707,pvlib/pvlib-python,2,2,,,,,,UNRESOLVED,supplementary,pvlib__pvlib-python-1707,0,UNRESOLVED,
+042_pydata__xarray-3905,pydata/xarray,2,2,0,FAIL,FAIL,FAIL_BOTH_INVALID_OR_ENV,REQUIRES_LOG_REVIEW,REQUIRES_LOG_REVIEW,historical,pydata__xarray-3905,0,,
+043_pydicom__pydicom-1256,pydicom/pydicom,2,999,1,FAIL,NOT_EXECUTED,FAIL_BOTH_INVALID_OR_ENV,UNRESOLVED_PATCH_FAILURE,UNRESOLVED_PATCH_FAILURE,historical,pydicom__pydicom-1256,0,,
+044_sqlfluff__sqlfluff-1763,sqlfluff/sqlfluff,2,999,1,FAIL,NOT_EXECUTED,FAIL_BOTH_INVALID_OR_ENV,UNRESOLVED_PATCH_FAILURE,UNRESOLVED_PATCH_FAILURE,historical,sqlfluff__sqlfluff-1763,0,,
+045_sympy__sympy-17630,sympy/sympy,1,0,0,FAIL,PASS,VALID_EXPOSES_BUG,REGRESSION_CANDIDATE,REGRESSION_CANDIDATE,historical,sympy__sympy-17630,1,,
+046_astropy__astropy-13306,astropy/astropy,4,4,0,FAIL,FAIL,FAIL_BOTH_INVALID_OR_ENV,REQUIRES_LOG_REVIEW,REQUIRES_LOG_REVIEW,historical,astropy__astropy-13306,0,,
+047_django__django-16693,django/django,1,1,0,FAIL,FAIL,FAIL_BOTH_INVALID_OR_ENV,REQUIRES_LOG_REVIEW,REQUIRES_LOG_REVIEW,historical,django__django-16693,0,,
+048_matplotlib__matplotlib-13908,matplotlib/matplotlib,1,1,0,FAIL,FAIL,FAIL_BOTH_INVALID_OR_ENV,REQUIRES_LOG_REVIEW,REQUIRES_LOG_REVIEW,historical,matplotlib__matplotlib-13908,0,,
+049_mwaskom__seaborn-3407,mwaskom/seaborn,1,1,0,FAIL,FAIL,FAIL_BOTH_INVALID_OR_ENV,REQUIRES_LOG_REVIEW,REQUIRES_LOG_REVIEW,historical,mwaskom__seaborn-3407,0,,
+050_pallets__flask-4074,pallets/flask,1,1,0,FAIL,FAIL,FAIL_BOTH_INVALID_OR_ENV,REQUIRES_LOG_REVIEW,REQUIRES_LOG_REVIEW,historical,pallets__flask-4074,0,,

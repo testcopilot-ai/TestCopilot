@@ -1,0 +1,23 @@
+
+# conda environments:
+#
+                       /home/furqan/ScenarioGenerated/Real_project_validation/TestCopilot_v4_compat_envs/astropy
+                       /home/furqan/ScenarioGenerated/Real_project_validation/TestCopilot_v4_compat_envs/flask
+                       /home/furqan/ScenarioGenerated/Real_project_validation/TestCopilot_v4_compat_envs/matplotlib
+                       /home/furqan/ScenarioGenerated/Real_project_validation/TestCopilot_v4_compat_envs/xarray
+base                   /home/furqan/miniconda3
+auto-code-rover      * /home/furqan/miniconda3/envs/auto-code-rover
+defects4j-env          /home/furqan/miniconda3/envs/defects4j-env
+furqan_env             /home/furqan/miniconda3/envs/furqan_env
+java11                 /home/furqan/miniconda3/envs/java11
+java8                  /home/furqan/miniconda3/envs/java8
+pynguin310             /home/furqan/miniconda3/envs/pynguin310
+setup_django_32332     /home/furqan/miniconda3/envs/setup_django_32332
+setup_django_32347     /home/furqan/miniconda3/envs/setup_django_32347
+setup_django__django__3.0   /home/furqan/miniconda3/envs/setup_django__django__3.0
+swe-bench              /home/furqan/miniconda3/envs/swe-bench
+testcopilot_all39      /home/furqan/miniconda3/envs/testcopilot_all39
+testcopilot_requests39   /home/furqan/miniconda3/envs/testcopilot_requests39
+testeval               /home/furqan/miniconda3/envs/testeval
+toga39                 /home/furqan/miniconda3/envs/toga39
+

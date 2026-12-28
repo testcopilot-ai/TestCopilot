@@ -1,0 +1,35 @@
+FINAL COHORT: 50
+HISTORICAL COMMON TASKS: 43
+MISSING TASKS: 7
+django_32332 | READY | /home/furqan/miniconda3/envs/furqan_env/bin/python
+django_32347 | READY | /home/furqan/miniconda3/envs/furqan_env/bin/python
+django__django-11133 | READY | /home/furqan/miniconda3/envs/furqan_env/bin/python
+pvlib__pvlib-python-1072 | READY | /home/furqan/miniconda3/envs/furqan_env/bin/python
+pvlib__pvlib-python-1154 | READY | /home/furqan/miniconda3/envs/furqan_env/bin/python
+pvlib__pvlib-python-1707 | READY | /home/furqan/miniconda3/envs/furqan_env/bin/python
+pvlib__pvlib-python-1854 | READY | /home/furqan/miniconda3/envs/furqan_env/bin/python
+
+=====  django_32332  =====
+django_32332 UNRESOLVED
+
+=====  django_32347  =====
+django_32347 UNRESOLVED
+
+=====  django__django-11133  =====
+django__django-11133 UNRESOLVED
+
+=====  pvlib__pvlib-python-1072  =====
+pvlib__pvlib-python-1072 STRICT_EXECUTION_CANDIDATE
+
+=====  pvlib__pvlib-python-1154  =====
+pvlib__pvlib-python-1154 STRICT_EXECUTION_CANDIDATE
+
+=====  pvlib__pvlib-python-1707  =====
+pvlib__pvlib-python-1707 UNRESOLVED
+
+=====  pvlib__pvlib-python-1854  =====
+pvlib__pvlib-python-1854 UNRESOLVED
+
+Tasks: 7
+Strict execution candidates: 2
+Results: /home/furqan/ScenarioGenerated/zeroshot_missing7_results
