@@ -1,0 +1,24 @@
+{
+  "task_id": "pvlib__pvlib-python-1154",
+  "status": "STRICT_EXECUTION_CANDIDATE",
+  "strict_execution_candidate": 1,
+  "model": "deepseek-chat",
+  "temperature": 0.2,
+  "base_commit": "0b8f24c265d76320067a5ee908a57d475cd1bb24",
+  "python": "/home/furqan/miniconda3/envs/furqan_env/bin/python",
+  "repo_path": "/home/furqan/ScenarioGenerated/Real_project_validation/repo_cache/pvlib__pvlib-python",
+  "protocol": "historical_patch_informed_zero_shot",
+  "test_sha256": "c1d649d2bc5ff9d24ba39995a6f02c887fd09d19de79ba6db8c5ae74d0cd974f",
+  "buggy_rc": 1,
+  "fixed_rc": 0,
+  "buggy_outcomes": {
+    "test_zeroshot_generated::test_reindl_ghi_zero_returns_zero": "FAIL",
+    "test_zeroshot_generated::test_reindl_ghi_zero_array_returns_zero": "FAIL",
+    "test_zeroshot_generated::test_reindl_mixed_ghi_zero_and_nonzero": "FAIL"
+  },
+  "fixed_outcomes": {
+    "test_zeroshot_generated::test_reindl_ghi_zero_returns_zero": "PASS",
+    "test_zeroshot_generated::test_reindl_ghi_zero_array_returns_zero": "PASS",
+    "test_zeroshot_generated::test_reindl_mixed_ghi_zero_and_nonzero": "PASS"
+  }
+}

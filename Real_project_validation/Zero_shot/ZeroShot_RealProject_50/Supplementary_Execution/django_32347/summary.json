@@ -1,0 +1,13 @@
+{
+  "task_id": "django_32347",
+  "status": "UNRESOLVED",
+  "strict_execution_candidate": 0,
+  "model": "deepseek-chat",
+  "temperature": 0.2,
+  "base_commit": "42e8cf47c7ee2db238bf91197ea398126c546741",
+  "python": "/home/furqan/miniconda3/envs/furqan_env/bin/python",
+  "repo_path": "/home/furqan/ScenarioGenerated/Real_project_validation/repo_cache/django__django",
+  "protocol": "historical_patch_informed_zero_shot",
+  "test_sha256": "52d8271af139db88bc5aaba232b0a7d13b49bf2d514d5d0f0cf3d8be8960d04e",
+  "error": "remote: warning: lazy fetching disabled; some objects may not be available        \nremote: fatal: could not fetch 5240b07cd645305aaa0cac43c0554de5f01aac71 from promisor remote        \nerror: git upload-pack: git-pack-objects died with error.\nfatal: git upload-pack: aborting due to possible repository corruption on the remote side.\nremote: aborting due to possible repository corruption on the remote side.\nfatal: early EOF\nfatal: fetch-pack: invalid index-pack output\n"
+}

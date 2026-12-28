@@ -1,0 +1,41 @@
+{
+  "id": "f58aff4d-8e37-4111-a4fc-d558e1bfd76c",
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "logprobs": null,
+      "message": {
+        "content": "```python\nimport pytest\nfrom django.db import models\nfrom django.test import TestCase\n\n\nclass Parent(models.Model):\n    id = models.CharField(primary_key=True, max_length=50)\n    name = models.CharField(max_length=50)\n\n    class Meta:\n        app_label = \"test_app\"\n\n\nclass Child(models.Model):\n    parent = models.ForeignKey(Parent, on_delete=models.CASCADE)\n    name = models.CharField(max_length=50)\n\n    class Meta:\n        app_label = \"test_app\"\n\n\n@pytest.mark.django_db\ndef test_child_save_preserves_parent_fk_with_non_numeric_pk():\n    parent = Parent.objects.create(id=\"parent-abc\", name=\"parent\")\n    child = Child.objects.create(parent=parent, name=\"child\")\n\n    child.name = \"child-updated\"\n    child.save()\n\n    child.refresh_from_db()\n    assert child.parent_id == \"parent-abc\"\n    assert child.parent == parent\n\n\n@pytest.mark.django_db\ndef test_child_save_after_parent_save_preserves_fk():\n    parent = Parent.objects.create(id=\"non-numeric-pk\", name=\"parent\")\n    parent.name = \"parent-updated\"\n    parent.save()\n\n    child = Child.objects.create(parent=parent, name=\"child\")\n    child.name = \"child-updated\"\n    child.save()\n\n    child.refresh_from_db()\n    assert child.parent_id == \"non-numeric-pk\"\n    assert child.parent.name == \"parent-updated\"\n```",
+        "refusal": null,
+        "role": "assistant",
+        "audio": null,
+        "function_call": null,
+        "tool_calls": null
+      }
+    }
+  ],
+  "created": 1798444296,
+  "model": "deepseek-flash",
+  "object": "chat.completion",
+  "service_tier": null,
+  "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+  "usage": {
+    "completion_tokens": 308,
+    "prompt_tokens": 163,
+    "total_tokens": 471,
+    "completion_tokens_details": {
+      "accepted_prediction_tokens": null,
+      "audio_tokens": null,
+      "reasoning_tokens": 0,
+      "rejected_prediction_tokens": null,
+      "safety_tokens": 0
+    },
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 163
+  }
+}

@@ -1,0 +1,33 @@
+
+You are given a real Python repository bug-fixing task.
+
+Task ID:
+django_32332
+
+Repository:
+django/django
+
+Repository path:
+
+
+Problem statement:
+Saving a child model after saving a parent model with a non-numeric primary key should preserve the parent ForeignKey relationship.
+
+Developer patch:
+
+
+Reference test patch, if available:
+
+
+Your task:
+Generate pytest test cases that expose the bug in the buggy
+version and pass after the fix.
+
+Rules:
+1. Generate only executable pytest tests.
+2. Do not modify source code.
+3. Do not use the reference test patch directly.
+4. Write tests that check externally visible buggy behavior.
+5. Prefer small focused tests.
+6. Use imports from the target repository.
+7. Return only Python test code.
