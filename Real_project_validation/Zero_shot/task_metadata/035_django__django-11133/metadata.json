@@ -1,0 +1,10 @@
+{
+  "task_id": "django__django-11133",
+  "repo": "django/django",
+  "requirement": "HttpResponse should correctly handle memoryview objects and return their bytes content.",
+  "base_commit": "879cc3da6249e920b8d54518a0ae06de835d7373",
+  "repo_path": null,
+  "fixed_commit": "9aa56cb0d5dede7fc176a46c745dfd3dacdad773",
+  "patch": "",
+  "patch_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

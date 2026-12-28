@@ -1,0 +1,10 @@
+{
+  "task_id": "django_32332",
+  "repo": "django/django",
+  "requirement": "Saving a child model after saving a parent model with a non-numeric primary key should preserve the parent ForeignKey relationship.",
+  "base_commit": "f39634ff229887bf7790c069d0c411b38494ca38",
+  "repo_path": null,
+  "fixed_commit": "7cba92ec55a5d05450261f375830619870ca84fa",
+  "patch": "",
+  "patch_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}
