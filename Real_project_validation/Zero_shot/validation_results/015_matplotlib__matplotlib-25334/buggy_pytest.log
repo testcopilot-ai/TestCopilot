@@ -1,0 +1,19 @@
+..F..                                                                    [100%]
+=================================== FAILURES ===================================
+________________________ test_contour_all_nan_zmin_zmax ________________________
+
+    def test_contour_all_nan_zmin_zmax():
+        """Test that zmin and zmax are properly set for all-NaN data."""
+        x = np.array([[np.nan, np.nan], [np.nan, np.nan]])
+        cs = plt.contour(x)
+        # zmin and zmax should be finite (not NaN)
+>       assert np.isfinite(cs.zmin)
+E       AssertionError: assert masked
+E        +  where masked = <ufunc 'isfinite'>(masked_array(data=--,\n             mask=True,\n       fill_value=1e+20,\n            dtype=float64))
+E        +    where <ufunc 'isfinite'> = np.isfinite
+E        +    and   masked_array(data=--,\n             mask=True,\n       fill_value=1e+20,\n            dtype=float64) = <matplotlib.contour.QuadContourSet object at 0x7bc13c0fe950>.zmin
+
+test_zeroshot_generated.py:28: AssertionError
+=========================== short test summary info ============================
+FAILED test_zeroshot_generated.py::test_contour_all_nan_zmin_zmax - Assertion...
+1 failed, 4 passed in 1.71s

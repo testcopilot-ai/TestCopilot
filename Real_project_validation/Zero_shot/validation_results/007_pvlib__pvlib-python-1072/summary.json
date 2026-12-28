@@ -1,0 +1,26 @@
+{
+  "task_id": "pvlib__pvlib-python-1072",
+  "status": "STRICT_EXECUTION_CANDIDATE",
+  "strict_execution_candidate": 1,
+  "model": "deepseek-chat",
+  "temperature": 0.2,
+  "base_commit": "04a523fafbd61bc2e49420963b84ed8e2bd1b3cf",
+  "python": "/home/furqan/miniconda3/envs/furqan_env/bin/python",
+  "repo_path": "/home/furqan/ScenarioGenerated/Real_project_validation/repo_cache/pvlib__pvlib-python",
+  "protocol": "historical_patch_informed_zero_shot",
+  "test_sha256": "2f20c13be6afbaced5a08c89e5e5a4a60dc8a2f798bb8497b89c87d43ba03429",
+  "buggy_rc": 1,
+  "fixed_rc": 0,
+  "buggy_outcomes": {
+    "test_zeroshot_generated::test_fuentes_tz_aware_index[None]": "PASS",
+    "test_zeroshot_generated::test_fuentes_tz_aware_index[UTC]": "FAIL",
+    "test_zeroshot_generated::test_fuentes_tz_aware_index[Etc/GMT+5]": "FAIL",
+    "test_zeroshot_generated::test_fuentes_tz_aware_matches_tz_naive": "FAIL"
+  },
+  "fixed_outcomes": {
+    "test_zeroshot_generated::test_fuentes_tz_aware_index[None]": "PASS",
+    "test_zeroshot_generated::test_fuentes_tz_aware_index[UTC]": "PASS",
+    "test_zeroshot_generated::test_fuentes_tz_aware_index[Etc/GMT+5]": "PASS",
+    "test_zeroshot_generated::test_fuentes_tz_aware_matches_tz_naive": "PASS"
+  }
+}

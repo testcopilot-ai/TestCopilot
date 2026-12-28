@@ -1,0 +1,124 @@
+.....FF                                                                  [100%]
+=================================== FAILURES ===================================
+_____________________ test_subs_piecewise_mod_interaction ______________________
+
+    def test_subs_piecewise_mod_interaction():
+        """Test that Mod with Piecewise and real symbols does not raise PolynomialError."""
+        from sympy import Mod
+        x_r, y_r = symbols('x_r y_r', real=True)
+        z = symbols('z')
+    
+        clear_cache()
+        # This should not raise PolynomialError
+>       result = Mod(Piecewise((x_r, y_r > x_r), (y_r, True)) / z, 1)
+
+test_zeroshot_generated.py:79: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+sympy/core/cache.py:94: in wrapper
+    retval = cfunc(*args, **kwargs)
+sympy/core/function.py:473: in __new__
+    result = super(Function, cls).__new__(cls, *args, **options)
+sympy/core/cache.py:94: in wrapper
+    retval = cfunc(*args, **kwargs)
+sympy/core/function.py:288: in __new__
+    evaluated = cls.eval(*args)
+sympy/core/mod.py:157: in eval
+    G = gcd(p, q)
+sympy/polys/polytools.py:5272: in gcd
+    (F, G), opt = parallel_poly_from_expr((f, g), *gens, **args)
+sympy/polys/polytools.py:4309: in parallel_poly_from_expr
+    return _parallel_poly_from_expr(exprs, opt)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+exprs = [Piecewise((x_r, x_r < y_r), (y_r, True))/z, 1]
+opt = {'gens': (1/z, Piecewise((x_r, x_r < y_r), (y_r, True)))}
+
+    def _parallel_poly_from_expr(exprs, opt):
+        """Construct polynomials from expressions. """
+        from sympy.functions.elementary.piecewise import Piecewise
+    
+        if len(exprs) == 2:
+            f, g = exprs
+    
+            if isinstance(f, Poly) and isinstance(g, Poly):
+                f = f.__class__._from_poly(f, opt)
+                g = g.__class__._from_poly(g, opt)
+    
+                f, g = f.unify(g)
+    
+                opt.gens = f.gens
+                opt.domain = f.domain
+    
+                if opt.polys is None:
+                    opt.polys = True
+    
+                return [f, g], opt
+    
+        origs, exprs = list(exprs), []
+        _exprs, _polys = [], []
+    
+        failed = False
+    
+        for i, expr in enumerate(origs):
+            expr = sympify(expr)
+    
+            if isinstance(expr, Basic):
+                if expr.is_Poly:
+                    _polys.append(i)
+                else:
+                    _exprs.append(i)
+    
+                    if opt.expand:
+                        expr = expr.expand()
+            else:
+                failed = True
+    
+            exprs.append(expr)
+    
+        if failed:
+            raise PolificationFailed(opt, origs, exprs, True)
+    
+        if _polys:
+            # XXX: this is a temporary solution
+            for i in _polys:
+                exprs[i] = exprs[i].as_expr()
+    
+        reps, opt = _parallel_dict_from_expr(exprs, opt)
+        if not opt.gens:
+            raise PolificationFailed(opt, origs, exprs, True)
+    
+        for k in opt.gens:
+            if isinstance(k, Piecewise):
+>               raise PolynomialError("Piecewise generators do not make sense")
+E               sympy.polys.polyerrors.PolynomialError: Piecewise generators do not make sense
+
+sympy/polys/polytools.py:4368: PolynomialError
+_________________________ test_subs_piecewise_is_zero __________________________
+
+    def test_subs_piecewise_is_zero():
+        """Test that is_zero works with Piecewise and hyperbolic functions."""
+        x_r, y_r = symbols('x_r y_r', real=True)
+        z = symbols('z')
+    
+        clear_cache()
+        # This should not raise PolynomialError
+        result = sinh(Piecewise((x_r, y_r > x_r), (y_r, True)) * z ** -1.0).is_zero
+>       assert result is not None
+E       assert None is not None
+
+test_zeroshot_generated.py:90: AssertionError
+=============================== warnings summary ===============================
+sympy/external/importtools.py:159
+  /home/furqan/ScenarioGenerated/zeroshot_deepseek_validation_output/012_sympy__sympy-21379/buggy_repo/sympy/external/importtools.py:159: DeprecationWarning: distutils Version classes are deprecated. Use packaging.version instead.
+    if LooseVersion(modversion) < LooseVersion(min_module_version):
+
+../../../../miniconda3/envs/furqan_env/lib/python3.10/site-packages/_pytest/config/__init__.py:1373
+  /home/furqan/miniconda3/envs/furqan_env/lib/python3.10/site-packages/_pytest/config/__init__.py:1373: PytestConfigWarning: Unknown config option: doctestplus
+  
+    self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED test_zeroshot_generated.py::test_subs_piecewise_mod_interaction - symp...
+FAILED test_zeroshot_generated.py::test_subs_piecewise_is_zero - assert None ...
+2 failed, 5 passed, 2 warnings in 1.15s

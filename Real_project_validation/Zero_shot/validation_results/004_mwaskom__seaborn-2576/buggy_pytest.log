@@ -1,0 +1,78 @@
+.F..F......                                                              [100%]
+=================================== FAILURES ===================================
+_________ TestLmplotSharey.test_lmplot_sharey_false_with_sharex_false __________
+
+self = <test_zeroshot_generated.TestLmplotSharey object at 0x73a59d0b0970>
+
+    def test_lmplot_sharey_false_with_sharex_false(self):
+        """Test that sharey=False works when also specifying sharex=False."""
+        df = pd.DataFrame({
+            'x': [1, 2, 3, 1, 2, 3],
+            'y': [4, 5, 2, 400, 500, 200],
+            't': [1, 1, 1, 2, 2, 2]
+        })
+    
+        with pytest.warns(UserWarning):
+            g = sns.lmplot(data=df, x='x', y='y', col='t',
+                          sharex=False, sharey=False)
+    
+        ax1, ax2 = g.axes.flat
+        # Both x and y limits should be different
+>       assert ax1.get_xlim() != ax2.get_xlim(), (
+            "sharex=False should allow different x-limits per facet"
+        )
+E       AssertionError: sharex=False should allow different x-limits per facet
+E       assert (0.9, 3.1) != (0.9, 3.1)
+E        +  where (0.9, 3.1) = <bound method _AxesBase.get_xlim of <Axes: title={'center': 't = 1'}, xlabel='x', ylabel='y'>>()
+E        +    where <bound method _AxesBase.get_xlim of <Axes: title={'center': 't = 1'}, xlabel='x', ylabel='y'>> = <Axes: title={'center': 't = 1'}, xlabel='x', ylabel='y'>.get_xlim
+E        +  and   (0.9, 3.1) = <bound method _AxesBase.get_xlim of <Axes: title={'center': 't = 2'}, xlabel='x'>>()
+E        +    where <bound method _AxesBase.get_xlim of <Axes: title={'center': 't = 2'}, xlabel='x'>> = <Axes: title={'center': 't = 2'}, xlabel='x'>.get_xlim
+
+test_zeroshot_generated.py:44: AssertionError
+_______________ TestLmplotFacetKws.test_lmplot_facet_kws_sharex ________________
+
+self = <test_zeroshot_generated.TestLmplotFacetKws object at 0x73a59d0b0af0>
+
+    def test_lmplot_facet_kws_sharex(self):
+        """Test that facet_kws can pass sharex to FacetGrid."""
+        df = pd.DataFrame({
+            'x': [1, 2, 3, 1, 2, 3],
+            'y': [4, 5, 2, 400, 500, 200],
+            't': [1, 1, 1, 2, 2, 2]
+        })
+    
+        g = sns.lmplot(
+            data=df, x='x', y='y', col='t',
+            facet_kws={"sharex": False}
+        )
+    
+        ax1, ax2 = g.axes.flat
+>       assert ax1.get_xlim() != ax2.get_xlim(), (
+            "sharex=False via facet_kws should allow different x-limits"
+        )
+E       AssertionError: sharex=False via facet_kws should allow different x-limits
+E       assert (0.9, 3.1) != (0.9, 3.1)
+E        +  where (0.9, 3.1) = <bound method _AxesBase.get_xlim of <Axes: title={'center': 't = 1'}, xlabel='x', ylabel='y'>>()
+E        +    where <bound method _AxesBase.get_xlim of <Axes: title={'center': 't = 1'}, xlabel='x', ylabel='y'>> = <Axes: title={'center': 't = 1'}, xlabel='x', ylabel='y'>.get_xlim
+E        +  and   (0.9, 3.1) = <bound method _AxesBase.get_xlim of <Axes: title={'center': 't = 2'}, xlabel='x'>>()
+E        +    where <bound method _AxesBase.get_xlim of <Axes: title={'center': 't = 2'}, xlabel='x'>> = <Axes: title={'center': 't = 2'}, xlabel='x'>.get_xlim
+
+test_zeroshot_generated.py:100: AssertionError
+=============================== warnings summary ===============================
+test_zeroshot_generated.py:127
+  /home/furqan/ScenarioGenerated/zeroshot_deepseek_validation_output/004_mwaskom__seaborn-2576/buggy_repo/test_zeroshot_generated.py:127: DeprecationWarning: distutils Version classes are deprecated. Use packaging.version instead.
+    LooseVersion(mpl.__version__) < "3.4",
+
+../../../../miniconda3/envs/furqan_env/lib/python3.10/site-packages/setuptools/_distutils/version.py:336
+  /home/furqan/miniconda3/envs/furqan_env/lib/python3.10/site-packages/setuptools/_distutils/version.py:336: DeprecationWarning: distutils Version classes are deprecated. Use packaging.version instead.
+    other = LooseVersion(other)
+
+test_zeroshot_generated.py::TestLmplotSharey::test_lmplot_sharey_true_keeps_same_ylim
+  /home/furqan/ScenarioGenerated/zeroshot_deepseek_validation_output/004_mwaskom__seaborn-2576/buggy_repo/seaborn/regression.py:588: UserWarning: sharey is deprecated from the `lmplot` function signature. Please update your code to pass it using `facet_kws`.
+    warnings.warn(msg, UserWarning)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED test_zeroshot_generated.py::TestLmplotSharey::test_lmplot_sharey_false_with_sharex_false
+FAILED test_zeroshot_generated.py::TestLmplotFacetKws::test_lmplot_facet_kws_sharex
+2 failed, 9 passed, 3 warnings in 19.31s

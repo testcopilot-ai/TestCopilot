@@ -1,0 +1,11 @@
+{
+  "task": "014_django__django-15744",
+  "repo": "django/django",
+  "generated_test": "/home/furqan/ScenarioGenerated/zeroshot_deepseek_real_project_output/014_django__django-15744/test_zeroshot_generated.py",
+  "buggy_status": "PASS",
+  "fixed_status": "FAIL",
+  "buggy_rc": 0,
+  "fixed_rc": 999,
+  "patch_rc": 1,
+  "final_status": "PASS_BUGGY_FAIL_FIXED_REGRESSION"
+}

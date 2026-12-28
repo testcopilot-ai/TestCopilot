@@ -1,0 +1,11 @@
+{
+  "task": "010_pyvista__pyvista-4315",
+  "repo": "pyvista/pyvista",
+  "generated_test": "/home/furqan/ScenarioGenerated/zeroshot_deepseek_real_project_output/010_pyvista__pyvista-4315/test_zeroshot_generated.py",
+  "buggy_status": "FAIL",
+  "fixed_status": "FAIL",
+  "buggy_rc": 3,
+  "fixed_rc": 999,
+  "patch_rc": 1,
+  "final_status": "FAIL_BOTH_INVALID_OR_ENV"
+}

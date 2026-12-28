@@ -1,0 +1,17 @@
+error: patch failed: seaborn/regression.py:396
+error: seaborn/regression.py: patch does not apply
+
+
+--- RETRY ---
+Checking patch seaborn/regression.py...
+error: while searching for:
+        else:
+            # TODO abstraction
+            ci_kws = {"color": kws["color"]}
+            ci_kws["linewidth"] = mpl.rcParams["lines.linewidth"] * 1.75
+            kws.setdefault("s", 50)
+
+
+error: patch failed: seaborn/regression.py:396
+Applying patch seaborn/regression.py with 1 reject...
+Rejected hunk #1.

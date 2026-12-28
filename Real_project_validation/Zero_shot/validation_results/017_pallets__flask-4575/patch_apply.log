@@ -1,0 +1,48 @@
+error: patch failed: src/flask/__init__.py:23
+error: src/flask/__init__.py: patch does not apply
+error: patch failed: src/flask/helpers.py:12
+error: src/flask/helpers.py: patch does not apply
+
+
+--- RETRY ---
+Checking patch src/flask/__init__.py...
+error: while searching for:
+from .helpers import get_flashed_messages as get_flashed_messages
+from .helpers import get_template_attribute as get_template_attribute
+from .helpers import make_response as make_response
+from .helpers import send_file as send_file
+from .helpers import send_from_directory as send_from_directory
+from .helpers import stream_with_context as stream_with_context
+
+error: patch failed: src/flask/__init__.py:23
+Checking patch src/flask/app.py...
+Hunk #1 succeeded at 23 (offset 1 line).
+Hunk #2 succeeded at 1621 (offset -10 lines).
+Checking patch src/flask/helpers.py...
+error: while searching for:
+import werkzeug.utils
+from werkzeug.routing import BuildError
+from werkzeug.urls import url_quote
+
+from .globals import _app_ctx_stack
+from .globals import _request_ctx_stack
+
+error: patch failed: src/flask/helpers.py:12
+error: while searching for:
+from .signals import message_flashed
+
+if t.TYPE_CHECKING:  # pragma: no cover
+    from .wrappers import Response
+
+
+
+error: patch failed: src/flask/helpers.py:21
+Hunk #3 succeeded at 339 (offset -3 lines).
+Applying patch src/flask/__init__.py with 1 reject...
+Hunk #1 applied cleanly.
+Rejected hunk #2.
+Applied patch src/flask/app.py cleanly.
+Applying patch src/flask/helpers.py with 2 rejects...
+Rejected hunk #1.
+Rejected hunk #2.
+Hunk #3 applied cleanly.
