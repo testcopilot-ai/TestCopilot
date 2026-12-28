@@ -1,6 +1,6 @@
 # Zero-Shot Real-Project Validation
 
-Final matched cohort: 50 tasks (43 historical and seven supplementary).
+Final matched cohort: 50 tasks 
 
 Buggy exit code 1: 18
 
