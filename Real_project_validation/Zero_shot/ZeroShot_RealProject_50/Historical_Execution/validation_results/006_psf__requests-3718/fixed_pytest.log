@@ -1,0 +1,19 @@
+[PATCH APPLY FAILED]
+error: patch failed: requests/models.py:769
+error: requests/models.py: patch does not apply
+
+
+--- RETRY ---
+Checking patch requests/models.py...
+error: while searching for:
+                raise RuntimeError(
+                    'The content for this response was already consumed')
+
+            if self.status_code == 0:
+                self._content = None
+            else:
+                self._content = bytes().join(self.iter_content(CONTENT_CHUNK_SIZE)) or bytes()
+
+error: patch failed: requests/models.py:769
+Applying patch requests/models.py with 1 reject...
+Rejected hunk #1.

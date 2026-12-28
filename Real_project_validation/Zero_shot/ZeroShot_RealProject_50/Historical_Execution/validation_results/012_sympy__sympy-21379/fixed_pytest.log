@@ -1,0 +1,30 @@
+......F                                                                  [100%]
+=================================== FAILURES ===================================
+_________________________ test_subs_piecewise_is_zero __________________________
+
+    def test_subs_piecewise_is_zero():
+        """Test that is_zero works with Piecewise and hyperbolic functions."""
+        x_r, y_r = symbols('x_r y_r', real=True)
+        z = symbols('z')
+    
+        clear_cache()
+        # This should not raise PolynomialError
+        result = sinh(Piecewise((x_r, y_r > x_r), (y_r, True)) * z ** -1.0).is_zero
+>       assert result is not None
+E       assert None is not None
+
+test_zeroshot_generated.py:90: AssertionError
+=============================== warnings summary ===============================
+sympy/external/importtools.py:159
+  /home/furqan/ScenarioGenerated/zeroshot_deepseek_validation_output/012_sympy__sympy-21379/fixed_repo/sympy/external/importtools.py:159: DeprecationWarning: distutils Version classes are deprecated. Use packaging.version instead.
+    if LooseVersion(modversion) < LooseVersion(min_module_version):
+
+../../../../miniconda3/envs/furqan_env/lib/python3.10/site-packages/_pytest/config/__init__.py:1373
+  /home/furqan/miniconda3/envs/furqan_env/lib/python3.10/site-packages/_pytest/config/__init__.py:1373: PytestConfigWarning: Unknown config option: doctestplus
+  
+    self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED test_zeroshot_generated.py::test_subs_piecewise_is_zero - assert None ...
+1 failed, 6 passed, 2 warnings in 0.65s

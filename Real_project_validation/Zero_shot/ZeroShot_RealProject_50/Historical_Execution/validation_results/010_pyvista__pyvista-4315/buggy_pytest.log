@@ -1,0 +1,54 @@
+INTERNALERROR> Traceback (most recent call last):
+INTERNALERROR>   File "/home/furqan/miniconda3/envs/furqan_env/lib/python3.10/site-packages/pluggy/_callers.py", line 43, in run_old_style_hookwrapper
+INTERNALERROR>     teardown.send(result)
+INTERNALERROR>   File "/home/furqan/miniconda3/envs/furqan_env/lib/python3.10/site-packages/_pytest/config/__init__.py", line 1346, in pytest_collection
+INTERNALERROR>     self._validate_config_options()
+INTERNALERROR>   File "/home/furqan/miniconda3/envs/furqan_env/lib/python3.10/site-packages/_pytest/config/__init__.py", line 1373, in _validate_config_options
+INTERNALERROR>     self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
+INTERNALERROR>   File "/home/furqan/miniconda3/envs/furqan_env/lib/python3.10/site-packages/_pytest/config/__init__.py", line 1409, in _warn_or_fail_if_strict
+INTERNALERROR>     raise UsageError(message)
+INTERNALERROR> _pytest.config.exceptions.UsageError: Unknown config option: doc_failed_image_dir
+INTERNALERROR> 
+INTERNALERROR> 
+INTERNALERROR> During handling of the above exception, another exception occurred:
+INTERNALERROR> 
+INTERNALERROR> Traceback (most recent call last):
+INTERNALERROR>   File "/home/furqan/miniconda3/envs/furqan_env/lib/python3.10/site-packages/_pytest/main.py", line 271, in wrap_session
+INTERNALERROR>     session.exitstatus = doit(config, session) or 0
+INTERNALERROR>   File "/home/furqan/miniconda3/envs/furqan_env/lib/python3.10/site-packages/_pytest/main.py", line 324, in _main
+INTERNALERROR>     config.hook.pytest_collection(session=session)
+INTERNALERROR>   File "/home/furqan/miniconda3/envs/furqan_env/lib/python3.10/site-packages/pluggy/_hooks.py", line 512, in __call__
+INTERNALERROR>     return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+INTERNALERROR>   File "/home/furqan/miniconda3/envs/furqan_env/lib/python3.10/site-packages/pluggy/_manager.py", line 120, in _hookexec
+INTERNALERROR>     return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+INTERNALERROR>   File "/home/furqan/miniconda3/envs/furqan_env/lib/python3.10/site-packages/pluggy/_callers.py", line 167, in _multicall
+INTERNALERROR>     raise exception
+INTERNALERROR>   File "/home/furqan/miniconda3/envs/furqan_env/lib/python3.10/site-packages/pluggy/_callers.py", line 139, in _multicall
+INTERNALERROR>     teardown.throw(exception)
+INTERNALERROR>   File "/home/furqan/miniconda3/envs/furqan_env/lib/python3.10/site-packages/pluggy/_callers.py", line 53, in run_old_style_hookwrapper
+INTERNALERROR>     return result.get_result()
+INTERNALERROR>   File "/home/furqan/miniconda3/envs/furqan_env/lib/python3.10/site-packages/pluggy/_result.py", line 103, in get_result
+INTERNALERROR>     raise exc.with_traceback(tb)
+INTERNALERROR>   File "/home/furqan/miniconda3/envs/furqan_env/lib/python3.10/site-packages/pluggy/_callers.py", line 38, in run_old_style_hookwrapper
+INTERNALERROR>     res = yield
+INTERNALERROR>   File "/home/furqan/miniconda3/envs/furqan_env/lib/python3.10/site-packages/pluggy/_callers.py", line 139, in _multicall
+INTERNALERROR>     teardown.throw(exception)
+INTERNALERROR>   File "/home/furqan/miniconda3/envs/furqan_env/lib/python3.10/site-packages/pluggy/_callers.py", line 53, in run_old_style_hookwrapper
+INTERNALERROR>     return result.get_result()
+INTERNALERROR>   File "/home/furqan/miniconda3/envs/furqan_env/lib/python3.10/site-packages/pluggy/_result.py", line 103, in get_result
+INTERNALERROR>     raise exc.with_traceback(tb)
+INTERNALERROR>   File "/home/furqan/miniconda3/envs/furqan_env/lib/python3.10/site-packages/pluggy/_callers.py", line 38, in run_old_style_hookwrapper
+INTERNALERROR>     res = yield
+INTERNALERROR>   File "/home/furqan/miniconda3/envs/furqan_env/lib/python3.10/site-packages/pluggy/_callers.py", line 152, in _multicall
+INTERNALERROR>     teardown.send(result)
+INTERNALERROR>   File "/home/furqan/miniconda3/envs/furqan_env/lib/python3.10/site-packages/pluggy/_callers.py", line 47, in run_old_style_hookwrapper
+INTERNALERROR>     _warn_teardown_exception(hook_name, hook_impl, e)
+INTERNALERROR>   File "/home/furqan/miniconda3/envs/furqan_env/lib/python3.10/site-packages/pluggy/_callers.py", line 73, in _warn_teardown_exception
+INTERNALERROR>     warnings.warn(PluggyTeardownRaisedWarning(msg), stacklevel=6)
+INTERNALERROR> pluggy.PluggyTeardownRaisedWarning: A plugin raised an exception during an old-style hookwrapper teardown.
+INTERNALERROR> Plugin: pytestconfig, Hook: pytest_collection
+INTERNALERROR> UsageError: Unknown config option: doc_failed_image_dir
+INTERNALERROR> 
+INTERNALERROR> For more information see https://pluggy.readthedocs.io/en/stable/api_reference.html#pluggy.PluggyTeardownRaisedWarning
+
+1 error in 0.35s

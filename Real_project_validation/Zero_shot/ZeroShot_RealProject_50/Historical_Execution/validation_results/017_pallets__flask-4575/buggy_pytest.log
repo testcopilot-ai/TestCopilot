@@ -1,0 +1,73 @@
+..F...                                                                   [100%]
+=================================== FAILURES ===================================
+____________________ test_redirect_uses_app_response_class _____________________
+
+    def test_redirect_uses_app_response_class():
+        """Test that the app's redirect method uses the app's response_class."""
+        app = Flask(__name__)
+    
+        # Create a custom response class
+        class CustomResponse:
+            def __init__(self, response, status, headers):
+                self.response = response
+                self.status_code = status
+                self.headers = headers
+    
+        app.response_class = CustomResponse
+    
+        with app.app_context():
+>           response = redirect("/test", 302)
+
+test_zeroshot_generated.py:42: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../miniconda3/envs/furqan_env/lib/python3.10/site-packages/flask/helpers.py:268: in redirect
+    return current_app.redirect(location, code=code)
+../../../../miniconda3/envs/furqan_env/lib/python3.10/site-packages/flask/sansio/app.py:905: in redirect
+    return _wz_redirect(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+location = '/test', code = 302
+Response = <class 'test_zeroshot_generated.test_redirect_uses_app_response_class.<locals>.CustomResponse'>
+
+    def redirect(
+        location: str, code: int = 302, Response: type[Response] | None = None
+    ) -> Response:
+        """Returns a response object (a WSGI application) that, if called,
+        redirects the client to the target location. Supported codes are
+        301, 302, 303, 305, 307, and 308. 300 is not supported because
+        it's not a real redirect and 304 because it's the answer for a
+        request with a request with defined If-Modified-Since headers.
+    
+        .. versionadded:: 0.6
+           The location can now be a unicode string that is encoded using
+           the :func:`iri_to_uri` function.
+    
+        .. versionadded:: 0.10
+            The class used for the Response object can now be passed in.
+    
+        :param location: the location the response should redirect to.
+        :param code: the redirect status code. defaults to 302.
+        :param class Response: a Response class to use when instantiating a
+            response. The default is :class:`werkzeug.wrappers.Response` if
+            unspecified.
+        """
+        if Response is None:
+            from .wrappers import Response
+    
+        html_location = escape(location)
+>       response = Response(  # type: ignore[misc]
+            "<!doctype html>\n"
+            "<html lang=en>\n"
+            "<title>Redirecting...</title>\n"
+            "<h1>Redirecting...</h1>\n"
+            "<p>You should be redirected automatically to the target URL: "
+            f'<a href="{html_location}">{html_location}</a>. If not, click the link.\n',
+            code,
+            mimetype="text/html",
+        )
+E       TypeError: test_redirect_uses_app_response_class.<locals>.CustomResponse.__init__() got an unexpected keyword argument 'mimetype'
+
+../../../../miniconda3/envs/furqan_env/lib/python3.10/site-packages/werkzeug/utils.py:261: TypeError
+=========================== short test summary info ============================
+FAILED test_zeroshot_generated.py::test_redirect_uses_app_response_class - Ty...
+1 failed, 5 passed in 0.66s

@@ -1,0 +1,22 @@
+[PATCH APPLY FAILED]
+error: patch failed: astropy/coordinates/angles.py:314
+error: astropy/coordinates/angles.py: patch does not apply
+
+
+--- RETRY ---
+Checking patch astropy/coordinates/angles.py...
+error: while searching for:
+                )
+            func = ("{:g}" if precision is None else f"{{0:0.{precision}f}}").format
+            # Don't add unit by default for decimal.
+            if not (decimal and format is None):
+                unit_string = unit.to_string(format=format)
+                if format == "latex" or format == "latex_inline":
+                    unit_string = unit_string[1:-1]
+                format_func = func
+                func = lambda x: format_func(x) + unit_string
+
+
+error: patch failed: astropy/coordinates/angles.py:314
+Applying patch astropy/coordinates/angles.py with 1 reject...
+Rejected hunk #1.
