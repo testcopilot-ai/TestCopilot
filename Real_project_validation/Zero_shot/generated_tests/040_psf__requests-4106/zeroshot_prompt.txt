@@ -1,0 +1,116 @@
+
+You are given a real Python repository bug-fixing task.
+
+Task ID:
+psf__requests-4106
+
+Repository:
+psf/requests
+
+Repository path:
+/home/furqan/ScenarioGenerated/Real_project_validation/repo_cache/psf__requests
+
+Problem statement:
+AttributeError: module 'requests.packages' has no attribute 'urllib3'
+This [commit](https://github.com/requests/requests/commit/588e8f7f640f774e71d61b53ccb34d310172e0ad) seems to have broken requests.packages.
+
+## Expected Result
+
+requests.packages.urllib3 to be the urllib3 package
+
+## Actual Result
+
+AttributeError: module 'requests.packages' has no attribute 'urllib3'
+
+## Reproduction Steps
+
+```python
+import requests
+requests.packages.urllib3
+```
+
+## System Information
+
+    $ python -m requests.help
+
+```
+{
+  "chardet": {
+    "version": "3.0.3"
+  },
+  "cryptography": {
+    "version": ""
+  },
+  "implementation": {
+    "name": "CPython",
+    "version": "3.6.1"
+  },
+  "platform": {
+    "release": "4.11.2-1-ARCH",
+    "system": "Linux"
+  },
+  "pyOpenSSL": {
+    "openssl_version": "",
+    "version": null
+  },
+  "requests": {
+    "version": "2.17.1"
+  },
+  "system_ssl": {
+    "version": "1010006f"
+  },
+  "urllib3": {
+    "version": "1.21.1"
+  },
+  "using_pyopenssl": false
+}
+```
+
+
+Developer patch:
+diff --git a/requests/packages.py b/requests/packages.py
+--- a/requests/packages.py
++++ b/requests/packages.py
+@@ -4,7 +4,7 @@
+ # I don't like it either. Just look the other way. :)
+ 
+ for package in ('urllib3', 'idna', 'chardet'):
+-    __import__(package)
++    locals()[package] = __import__(package)
+     # This traversal is apparently necessary such that the identities are
+     # preserved (requests.packages.urllib3.* is urllib3.*)
+     for mod in list(sys.modules):
+
+
+Reference test patch, if available:
+diff --git a/tests/test_packages.py b/tests/test_packages.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_packages.py
+@@ -0,0 +1,13 @@
++import requests
++
++
++def test_can_access_urllib3_attribute():
++    requests.packages.urllib3
++
++
++def test_can_access_idna_attribute():
++    requests.packages.idna
++
++
++def test_can_access_chardet_attribute():
++    requests.packages.chardet
+
+
+Your task:
+Generate pytest test cases that expose the bug in the buggy version and pass after the fix.
+
+Rules:
+1. Generate only executable pytest tests.
+2. Do not modify source code.
+3. Do not use the reference test patch directly.
+4. Write tests that check the externally visible buggy behavior.
+5. Prefer small focused tests.
+6. Use imports from the target repository.
+7. Return only Python test code.

@@ -1,0 +1,76 @@
+
+You are given a real Python repository bug-fixing task.
+
+Task ID:
+pvlib__pvlib-python-1154
+
+Repository:
+pvlib/pvlib-python
+
+Repository path:
+
+
+Problem statement:
+pvlib.irradiance.reindl() model generates NaNs when GHI = 0
+**Describe the bug**
+The reindl function should give zero sky diffuse when GHI is zero. Instead it generates NaN or Inf values due to "term3" having a quotient that divides by GHI.  
+
+**Expected behavior**
+The reindl function should result in zero sky diffuse when GHI is zero.
+
+
+pvlib.irradiance.reindl() model generates NaNs when GHI = 0
+**Describe the bug**
+The reindl function should give zero sky diffuse when GHI is zero. Instead it generates NaN or Inf values due to "term3" having a quotient that divides by GHI.  
+
+**Expected behavior**
+The reindl function should result in zero sky diffuse when GHI is zero.
+
+
+
+
+Developer patch:
+diff --git a/pvlib/irradiance.py b/pvlib/irradiance.py
+--- a/pvlib/irradiance.py
++++ b/pvlib/irradiance.py
+@@ -886,8 +886,9 @@ def reindl(surface_tilt, surface_azimuth, dhi, dni, ghi, dni_extra,
+     # these are the () and [] sub-terms of the second term of eqn 8
+     term1 = 1 - AI
+     term2 = 0.5 * (1 + tools.cosd(surface_tilt))
+-    term3 = 1 + np.sqrt(HB / ghi) * (tools.sind(0.5 * surface_tilt) ** 3)
+-
++    with np.errstate(invalid='ignore', divide='ignore'):
++        hb_to_ghi = np.where(ghi == 0, 0, np.divide(HB, ghi))
++    term3 = 1 + np.sqrt(hb_to_ghi) * (tools.sind(0.5 * surface_tilt)**3)
+     sky_diffuse = dhi * (AI * Rb + term1 * term2 * term3)
+     sky_diffuse = np.maximum(sky_diffuse, 0)
+ 
+
+
+Reference test patch, if available:
+diff --git a/pvlib/tests/test_irradiance.py b/pvlib/tests/test_irradiance.py
+--- a/pvlib/tests/test_irradiance.py
++++ b/pvlib/tests/test_irradiance.py
+@@ -203,7 +203,7 @@ def test_reindl(irrad_data, ephem_data, dni_et):
+         40, 180, irrad_data['dhi'], irrad_data['dni'], irrad_data['ghi'],
+         dni_et, ephem_data['apparent_zenith'], ephem_data['azimuth'])
+     # values from matlab 1.4 code
+-    assert_allclose(result, [np.nan, 27.9412, 104.1317, 34.1663], atol=1e-4)
++    assert_allclose(result, [0., 27.9412, 104.1317, 34.1663], atol=1e-4)
+ 
+ 
+ def test_king(irrad_data, ephem_data):
+
+
+Your task:
+Generate pytest test cases that expose the bug in the buggy
+version and pass after the fix.
+
+Rules:
+1. Generate only executable pytest tests.
+2. Do not modify source code.
+3. Do not use the reference test patch directly.
+4. Write tests that check externally visible buggy behavior.
+5. Prefer small focused tests.
+6. Use imports from the target repository.
+7. Return only Python test code.

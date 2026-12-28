@@ -1,0 +1,238 @@
+
+You are given a real Python repository bug-fixing task.
+
+Task ID:
+matplotlib__matplotlib-13908
+
+Repository:
+matplotlib/matplotlib
+
+Repository path:
+/home/furqan/ScenarioGenerated/Real_project_validation/repo_cache/matplotlib__matplotlib
+
+Problem statement:
+Minor ticklabels are missing at positions of major ticks.
+<!--To help us understand and resolve your issue, please fill out the form to the best of your ability.-->
+<!--You can feel free to delete the sections that do not apply.-->
+
+### Bug report
+
+**Bug summary**
+
+Minor ticklabels are missing at positions of major ticks.
+
+**Code for reproduction**
+
+```
+import numpy as np
+import matplotlib.dates as mdates
+import matplotlib.pyplot as plt
+
+t = np.arange("2018-11-03", "2018-11-06", dtype="datetime64")
+x = np.random.rand(len(t))
+
+fig, ax = plt.subplots()
+ax.plot(t,x)
+
+ax.xaxis.set_major_locator(mdates.DayLocator())
+ax.xaxis.set_major_formatter(mdates.DateFormatter('\n%a'))
+
+ax.xaxis.set_minor_locator(mdates.HourLocator((0,6,12,18)))
+ax.xaxis.set_minor_formatter(mdates.DateFormatter('%H:%M'))
+
+plt.show()
+```
+
+**Actual outcome**
+
+The above code run with current master produces
+
+![image](https://user-images.githubusercontent.com/23121882/53986707-332eaf80-411f-11e9-9d0b-4d1df4bae02a.png)
+
+The minor ticklabels showing the `00:00` hours are missing.
+
+**Expected outcome**
+
+The expected outcome would be the same as when running the code with matplotlib 3.0.2 or below:
+
+![image](https://user-images.githubusercontent.com/23121882/53986815-7b4dd200-411f-11e9-84d2-e820792bf6ce.png)
+
+I would expect to see the hours throughout.
+
+**Matplotlib version**
+<!--Please specify your platform and versions of the relevant libraries you are using:-->
+  * Operating system: Win8
+  * Matplotlib version: master
+  * Matplotlib backend (`print(matplotlib.get_backend())`): any
+  * Python version: 3.6
+
+
+
+
+Developer patch:
+diff --git a/lib/matplotlib/axis.py b/lib/matplotlib/axis.py
+--- a/lib/matplotlib/axis.py
++++ b/lib/matplotlib/axis.py
+@@ -723,6 +723,8 @@ def __init__(self, axes, pickradius=15):
+             `.Axis.contains`.
+         """
+         martist.Artist.__init__(self)
++        self._remove_overlapping_locs = True
++
+         self.set_figure(axes.figure)
+ 
+         self.isDefault_label = True
+@@ -754,6 +756,17 @@ def __init__(self, axes, pickradius=15):
+     majorTicks = _LazyTickList(major=True)
+     minorTicks = _LazyTickList(major=False)
+ 
++    def get_remove_overlapping_locs(self):
++        return self._remove_overlapping_locs
++
++    def set_remove_overlapping_locs(self, val):
++        self._remove_overlapping_locs = bool(val)
++
++    remove_overlapping_locs = property(
++        get_remove_overlapping_locs, set_remove_overlapping_locs,
++        doc=('If minor ticker locations that overlap with major '
++             'ticker locations should be trimmed.'))
++
+     def set_label_coords(self, x, y, transform=None):
+         """
+         Set the coordinates of the label.
+@@ -1064,23 +1077,29 @@ def _update_ticks(self):
+         Update ticks (position and labels) using the current data interval of
+         the axes.  Return the list of ticks that will be drawn.
+         """
+-
+-        major_locs = self.major.locator()
+-        major_ticks = self.get_major_ticks(len(major_locs))
++        major_locs = self.get_majorticklocs()
+         major_labels = self.major.formatter.format_ticks(major_locs)
++        major_ticks = self.get_major_ticks(len(major_locs))
++        self.major.formatter.set_locs(major_locs)
+         for tick, loc, label in zip(major_ticks, major_locs, major_labels):
+             tick.update_position(loc)
+             tick.set_label1(label)
+             tick.set_label2(label)
+-        minor_locs = self.minor.locator()
+-        minor_ticks = self.get_minor_ticks(len(minor_locs))
++        minor_locs = self.get_minorticklocs()
+         minor_labels = self.minor.formatter.format_ticks(minor_locs)
++        minor_ticks = self.get_minor_ticks(len(minor_locs))
++        self.minor.formatter.set_locs(minor_locs)
+         for tick, loc, label in zip(minor_ticks, minor_locs, minor_labels):
+             tick.update_position(loc)
+             tick.set_label1(label)
+             tick.set_label2(label)
+         ticks = [*major_ticks, *minor_ticks]
+ 
++        # mark the ticks that we will not be using as not visible
++        for t in (self.minorTicks[len(minor_locs):] +
++                  self.majorTicks[len(major_locs):]):
++            t.set_visible(False)
++
+         view_low, view_high = self.get_view_interval()
+         if view_low > view_high:
+             view_low, view_high = view_high, view_low
+@@ -1322,9 +1341,10 @@ def get_minorticklocs(self):
+         # Use the transformed view limits as scale.  1e-5 is the default rtol
+         # for np.isclose.
+         tol = (hi - lo) * 1e-5
+-        minor_locs = [
+-            loc for loc, tr_loc in zip(minor_locs, tr_minor_locs)
+-            if not np.isclose(tr_loc, tr_major_locs, atol=tol, rtol=0).any()]
++        if self.remove_overlapping_locs:
++            minor_locs = [
++                loc for loc, tr_loc in zip(minor_locs, tr_minor_locs)
++                if ~np.isclose(tr_loc, tr_major_locs, atol=tol, rtol=0).any()]
+         return minor_locs
+ 
+     def get_ticklocs(self, minor=False):
+@@ -1390,7 +1410,7 @@ def get_minor_formatter(self):
+     def get_major_ticks(self, numticks=None):
+         'Get the tick instances; grow as necessary.'
+         if numticks is None:
+-            numticks = len(self.get_major_locator()())
++            numticks = len(self.get_majorticklocs())
+ 
+         while len(self.majorTicks) < numticks:
+             # Update the new tick label properties from the old.
+@@ -1404,7 +1424,7 @@ def get_major_ticks(self, numticks=None):
+     def get_minor_ticks(self, numticks=None):
+         'Get the minor tick instances; grow as necessary.'
+         if numticks is None:
+-            numticks = len(self.get_minor_locator()())
++            numticks = len(self.get_minorticklocs())
+ 
+         while len(self.minorTicks) < numticks:
+             # Update the new tick label properties from the old.
+
+
+Reference test patch, if available:
+diff --git a/lib/matplotlib/tests/test_ticker.py b/lib/matplotlib/tests/test_ticker.py
+--- a/lib/matplotlib/tests/test_ticker.py
++++ b/lib/matplotlib/tests/test_ticker.py
+@@ -923,3 +923,49 @@ def minorticksubplot(xminor, yminor, i):
+     minorticksubplot(True, False, 2)
+     minorticksubplot(False, True, 3)
+     minorticksubplot(True, True, 4)
++
++
++@pytest.mark.parametrize('remove_overlapping_locs, expected_num',
++                         ((True, 6),
++                          (None, 6),  # this tests the default
++                          (False, 9)))
++def test_remove_overlap(remove_overlapping_locs, expected_num):
++    import numpy as np
++    import matplotlib.dates as mdates
++
++    t = np.arange("2018-11-03", "2018-11-06", dtype="datetime64")
++    x = np.ones(len(t))
++
++    fig, ax = plt.subplots()
++    ax.plot(t, x)
++
++    ax.xaxis.set_major_locator(mdates.DayLocator())
++    ax.xaxis.set_major_formatter(mdates.DateFormatter('\n%a'))
++
++    ax.xaxis.set_minor_locator(mdates.HourLocator((0, 6, 12, 18)))
++    ax.xaxis.set_minor_formatter(mdates.DateFormatter('%H:%M'))
++    # force there to be extra ticks
++    ax.xaxis.get_minor_ticks(15)
++    if remove_overlapping_locs is not None:
++        ax.xaxis.remove_overlapping_locs = remove_overlapping_locs
++
++    # check that getter/setter exists
++    current = ax.xaxis.remove_overlapping_locs
++    assert (current == ax.xaxis.get_remove_overlapping_locs())
++    plt.setp(ax.xaxis, remove_overlapping_locs=current)
++    new = ax.xaxis.remove_overlapping_locs
++    assert (new == ax.xaxis.remove_overlapping_locs)
++
++    # check that the accessors filter correctly
++    # this is the method that does the actual filtering
++    assert len(ax.xaxis.get_minorticklocs()) == expected_num
++    # these three are derivative
++    assert len(ax.xaxis.get_minor_ticks()) == expected_num
++    assert len(ax.xaxis.get_minorticklabels()) == expected_num
++    assert len(ax.xaxis.get_minorticklines()) == expected_num*2
++
++    # force a draw to call _update_ticks under the hood
++    fig.canvas.draw()
++    # check that the correct number of ticks report them selves as
++    # visible
++    assert sum(t.get_visible() for t in ax.xaxis.minorTicks) == expected_num
+
+
+Your task:
+Generate pytest test cases that expose the bug in the buggy version and pass after the fix.
+
+Rules:
+1. Generate only executable pytest tests.
+2. Do not modify source code.
+3. Do not use the reference test patch directly.
+4. Write tests that check the externally visible buggy behavior.
+5. Prefer small focused tests.
+6. Use imports from the target repository.
+7. Return only Python test code.
