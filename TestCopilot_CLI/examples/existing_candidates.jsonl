@@ -1,0 +1,1 @@
+{"Dataset_ID": "Example:increment", "Functional_Requirement": "Return the input integer plus one.", "Method_Signature": "def increment(x: int) -> int", "Scenarios": ["Positive input: 2 -> 3", "Negative input: -1 -> 0"], "Testcases": "from solution import increment\n\ndef test_increment():\n    assert increment(2) == 3\n    assert increment(-1) == 0\n"}

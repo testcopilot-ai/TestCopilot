@@ -1,0 +1,2 @@
+[console_scripts]
+testcopilot = testcopilot.cli:main

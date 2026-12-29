@@ -1,0 +1,15 @@
+{
+  "backend": "api",
+  "model": "deepseek-flash",
+  "temperature": 0.2,
+  "max_tokens": null,
+  "initial_count": 3,
+  "scenario_count": 6,
+  "context_candidates": 8,
+  "context_top_k": 3,
+  "context_iterations": 3,
+  "alpha": 0.4,
+  "theta_ctx": 0.85,
+  "max_retries": 3,
+  "context_mode": "scgf"
+}

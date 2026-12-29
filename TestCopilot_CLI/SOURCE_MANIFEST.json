@@ -1,0 +1,242 @@
+{
+  "repository": "https://github.com/testcopilot-ai/TestCopilot",
+  "commit": "737516bfbda2ff7fe4d1b872d210993ac0426d96",
+  "files": [
+    {
+      "path": ".gitignore",
+      "sha256": "025afd8684a4fe1de084fd2bf904e72fb5aba3efed5986e092b61a537e9ece2f",
+      "source": "new CLI packaging and documentation"
+    },
+    {
+      "path": "README.md",
+      "sha256": "570151984dc7381ba00ce9e32fa31c599012dd380d251f7142bb4875f1592566",
+      "source": "new CLI packaging and documentation"
+    },
+    {
+      "path": "configs/deepseek_coder_local.json",
+      "sha256": "6da2cf6b4b1d2331aeef204b4869c7121b308e49ea129bc75378a71831d78825",
+      "source": "new CLI packaging and documentation"
+    },
+    {
+      "path": "configs/gpt4_turbo.json",
+      "sha256": "68213255e04ae4567daafee374f5bc204cb7d6c561b437d33a6418e9e6c692c0",
+      "source": "new CLI packaging and documentation"
+    },
+    {
+      "path": "configs/mixed_models.json",
+      "sha256": "8c72347c73edcc86df1d605a96369a4f789c4a27ef6088c0f9da8ae06b4f712b",
+      "source": "new CLI packaging and documentation"
+    },
+    {
+      "path": "docs/CONFIGURATION.md",
+      "sha256": "1ecb1fd8a4abe3706d68cedb8ef073187355d9a5b8645823ba969d512994d948",
+      "source": "new CLI packaging and documentation"
+    },
+    {
+      "path": "docs/IMPLEMENTATION.md",
+      "sha256": "76f167aa3c984da9742727d4b109455b1ffe9248d7cfd16930d34862f6966c02",
+      "source": "new CLI packaging and documentation"
+    },
+    {
+      "path": "docs/REVIEWER_RESPONSE.md",
+      "sha256": "ec0ddd81d4524c679520d7aa746217f1e24f9fa8e786aaad8ba36126e1b2f40c",
+      "source": "new CLI packaging and documentation"
+    },
+    {
+      "path": "docs/VERIFICATION.md",
+      "sha256": "5143af1c08c82c4f1c5ad7f19921b009ffbfaeb3cba7d8bd1497f8d5e35d2f0a",
+      "source": "new CLI packaging and documentation"
+    },
+    {
+      "path": "examples/README.md",
+      "sha256": "aeb30f20ec607df6296132310e2974534687db1c251f89b56c0a486df3327ba8",
+      "source": "new CLI packaging and documentation"
+    },
+    {
+      "path": "examples/evaluation_mutants.jsonl",
+      "sha256": "fa7de597542740b717b7d1107bee3ac46b99040d7815906ebb5071bc84904eed",
+      "source": "new CLI packaging and documentation"
+    },
+    {
+      "path": "examples/existing_candidates.jsonl",
+      "sha256": "7557fd69050bef2c7c4fe2134cff9dfdec41d869f696f68e36f780a0e980d6b1",
+      "source": "new CLI packaging and documentation"
+    },
+    {
+      "path": "examples/references.jsonl",
+      "sha256": "77759bfd0dade8da4d0c77658979cfb1c9b7d2456ed9ffb960ec7ae33804d605",
+      "source": "new CLI packaging and documentation"
+    },
+    {
+      "path": "examples/representatives.jsonl",
+      "sha256": "4d54a3210e9cca58820aa1868b194b9029fd2cbcdf5fc0360c4cae6634461ef8",
+      "source": "new CLI packaging and documentation"
+    },
+    {
+      "path": "examples/tasks.jsonl",
+      "sha256": "7971c0993bae9b90bc0bbfb2ff1475bae0a1808ce6899e1b6bf432d3f793d32e",
+      "source": "new CLI packaging and documentation"
+    },
+    {
+      "path": "pyproject.toml",
+      "sha256": "f05411fb433f0da462c2a13e16dd84087e8e3a53d2555b59735714d3b497191b",
+      "source": "new CLI packaging and documentation"
+    },
+    {
+      "path": "src/testcopilot/__init__.py",
+      "sha256": "8d17d980c4be117cdc3ef9b8b9478fb3bfcbaf3694ad7b57971924193c7f7f83",
+      "source": "new CLI packaging and documentation"
+    },
+    {
+      "path": "src/testcopilot/__main__.py",
+      "sha256": "79ee6f134c5c5193377cf9b189cbdcc3e2095e49ba9cec310114441c15a917c4",
+      "source": "new CLI packaging and documentation"
+    },
+    {
+      "path": "src/testcopilot/cli.py",
+      "sha256": "c7397d2b54a23ef0a74b04cce8ee2ed006d98221634bd55628d2228d634a5436",
+      "source": "new CLI packaging and documentation"
+    },
+    {
+      "path": "src/testcopilot/context.py",
+      "sha256": "2807da5f24d04c781a409f2044a4d340c89607e65ce31c2b1e49e2d7808b0d59",
+      "source": "new CLI packaging and documentation"
+    },
+    {
+      "path": "src/testcopilot/protocol/__init__.py",
+      "sha256": "4e07fe74b27e9fa04be224306ddf46a27b4908a32a81f04eca6f02227b13241d",
+      "source": "Reviewer2_Isolation_HE_MBPP.zip",
+      "archive_path": "Reviewer2_Isolation_HE_MBPP/protocol/__init__.py",
+      "change": "reused"
+    },
+    {
+      "path": "src/testcopilot/protocol/evaluation.py",
+      "sha256": "8d4e216d797a348ad5deb45a464681e0d56c0aafac87ebfdad3e8c100aea636f",
+      "source": "Reviewer2_Isolation_HE_MBPP.zip",
+      "archive_path": "Reviewer2_Isolation_HE_MBPP/protocol/evaluation.py",
+      "change": "reused"
+    },
+    {
+      "path": "src/testcopilot/protocol/generation.py",
+      "sha256": "fd4397f13038fa81985ed379b3dcd69b55d5c29d04d48ad9b390b7a89e7f9a1e",
+      "source": "Reviewer2_Isolation_HE_MBPP.zip",
+      "archive_path": "Reviewer2_Isolation_HE_MBPP/protocol/generation.py",
+      "change": "adapted for CLI"
+    },
+    {
+      "path": "src/testcopilot/protocol/io.py",
+      "sha256": "a89c47d0d14736e4b7f2baccf757513042aac27726e3eda7d150d6e95f4453ef",
+      "source": "Reviewer2_Isolation_HE_MBPP.zip",
+      "archive_path": "Reviewer2_Isolation_HE_MBPP/protocol/io.py",
+      "change": "adapted for CLI"
+    },
+    {
+      "path": "src/testcopilot/protocol/pools.py",
+      "sha256": "1ed5539d2780a2ff6702ef7289a64bbd8aeba26f04bdb3fdc6c73a9a1dcdd4d4",
+      "source": "Reviewer2_Isolation_HE_MBPP.zip",
+      "archive_path": "Reviewer2_Isolation_HE_MBPP/protocol/pools.py",
+      "change": "reused"
+    },
+    {
+      "path": "src/testcopilot/protocol/refinement.py",
+      "sha256": "f2f4d1036c6fb15ccf68068ace513063a1d8dbeef71179f6540941f83b0b2757",
+      "source": "Reviewer2_Isolation_HE_MBPP.zip",
+      "archive_path": "Reviewer2_Isolation_HE_MBPP/protocol/refinement.py",
+      "change": "adapted for CLI"
+    },
+    {
+      "path": "src/testcopilot/protocol/worker.py",
+      "sha256": "1f7e02210a579075115727f88874029f256f674c0b881bdd11ddc0fdfe917521",
+      "source": "Reviewer2_Isolation_HE_MBPP.zip",
+      "archive_path": "Reviewer2_Isolation_HE_MBPP/protocol/worker.py",
+      "change": "reused"
+    },
+    {
+      "path": "src/testcopilot/selftest.py",
+      "sha256": "f466db5990f8ac1c6f6ca4a431a2924fb8758085012b122d3fe27a67af9cb258",
+      "source": "new CLI packaging and documentation"
+    },
+    {
+      "path": "src/testcopilot/upstream/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "new CLI packaging and documentation"
+    },
+    {
+      "path": "src/testcopilot/upstream/fix_validate_swebench_django_tests.py",
+      "sha256": "2bb7acbdce6bb1488a990b1ba982e6b696b566d6ec3b6333a231fa37b6389d8b",
+      "source": "GitHub TestCopilot",
+      "repository_path": "Real_project_validation/scripts/fix_validate_swebench_django_tests.py",
+      "git_blob_sha": "bf7c4624e541a7b0b7004d59988c0a3dc8834483",
+      "change": "packaged source; secret-like tokens redacted during collection if present"
+    },
+    {
+      "path": "src/testcopilot/upstream/generate_swebench_scenarios_agents.py",
+      "sha256": "1cba4a41258adc5c60360461e162598115a2ac11efab6b83ecd50d7ec0780783",
+      "source": "GitHub TestCopilot",
+      "repository_path": "Real_project_validation/scripts/generate_swebench_scenarios_agents.py",
+      "git_blob_sha": "6ca6ef1a5085d636f01d2eabe8ab3837fd586a5a",
+      "change": "packaged source; secret-like tokens redacted during collection if present"
+    },
+    {
+      "path": "src/testcopilot/upstream/mainagentmetrics.py",
+      "sha256": "c8cd25af8d25603bdc6e9a5dc01bbe67a8692fe65b8c62d5be748d044843c1d4",
+      "source": "GitHub TestCopilot",
+      "repository_path": "LLM-Based Evaluation/mainagentmetrics.py",
+      "git_blob_sha": "be0be6464374bbc047eb7f2bff505b3acd27262f",
+      "change": "packaged source; secret-like tokens redacted during collection if present"
+    },
+    {
+      "path": "src/testcopilot/upstream/mainchatgpt.py",
+      "sha256": "12aa11d352df631ade16442aebd76c3963f82f29188eb33fdcdca5e40ed68e13",
+      "source": "GitHub TestCopilot",
+      "repository_path": "LLM-Based Evaluation/mainchatgpt.py",
+      "git_blob_sha": "7fd4aba8c66e9e6fbffc0482f3c454420dc25478",
+      "change": "packaged source; secret-like tokens redacted during collection if present"
+    },
+    {
+      "path": "src/testcopilot/upstream/maindeepseek.py",
+      "sha256": "27752e9966972a40eeb06a08608f79bdaf3580ea5444e97ee1d6db2a4df20bf9",
+      "source": "GitHub TestCopilot",
+      "repository_path": "LLM-Based Evaluation/maindeepseek.py",
+      "git_blob_sha": "09bb6d72a5ac3ada27a885e29244e20d39fce9aa",
+      "change": "packaged source; secret-like tokens redacted during collection if present"
+    },
+    {
+      "path": "src/testcopilot/upstream/mainscenariometrics.py",
+      "sha256": "1622eb4b360d992db379135e379aa306fcffe4df109f01b76a9312a66d639455",
+      "source": "GitHub TestCopilot",
+      "repository_path": "scenariogenerated/mainscenariometrics.py",
+      "git_blob_sha": "ef0310a16f2afbbb2a12b57e8617c12e4c569a02",
+      "change": "packaged source; secret-like tokens redacted during collection if present"
+    },
+    {
+      "path": "src/testcopilot/upstream/mainscenarios.py",
+      "sha256": "256cd1b26a84f5851e22126709afd65784e95d72f94912a96da1e01083743a68",
+      "source": "GitHub TestCopilot",
+      "repository_path": "scenariogenerated/mainscenarios.py",
+      "git_blob_sha": "a606ff0cf2f35cf6e0050316d146c6999020c3c8",
+      "change": "hard-coded placeholder replaced by environment variables"
+    },
+    {
+      "path": "src/testcopilot/upstream/mutation_audit_v3.py",
+      "sha256": "f989ade33cc5cd0b93bd4de6f22ac65d14a22aad650a3ab426c7a5664b411e47",
+      "source": "GitHub TestCopilot",
+      "repository_path": "LLM-Based Evaluation/Mutation_Audit/testcopilot_mutation_audit_v3.py",
+      "git_blob_sha": "38dd90b3d063ae695684ab109a5eac154f8da97f",
+      "change": "packaged source; secret-like tokens redacted during collection if present"
+    },
+    {
+      "path": "src/testcopilot/upstream/validate_swebench_fixed_version.py",
+      "sha256": "1aa7a660251147dff40f11c1ffbcbcba7bbff4cce90b93ef193bcf373d0f80c8",
+      "source": "GitHub TestCopilot",
+      "repository_path": "Real_project_validation/scripts/validate_swebench_fixed_version.py",
+      "git_blob_sha": "e296e04bf5883821651f930094ad0d250b6d56ef",
+      "change": "packaged source; secret-like tokens redacted during collection if present"
+    },
+    {
+      "path": "tests/test_cli.py",
+      "sha256": "59a0d6c2d8ca3e5ff795842faf63bbf49b95517c9bad28328a72c7cad83bed61",
+      "source": "new CLI packaging and documentation"
+    }
+  ]
+}

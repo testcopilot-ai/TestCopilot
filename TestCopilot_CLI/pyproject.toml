@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "testcopilot-research"
+version = "0.1.0"
+description = "TestCopilot scenario-driven Python test generation and offline mutation evaluation"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+[project.optional-dependencies]
+evaluation = ["pytest>=7,<9", "coverage>=7", "sortedcontainers>=2.4", "radon>=6"]
+tables = ["pandas>=1.5", "openpyxl>=3.1"]
+context = ["sentence-transformers>=3,<6", "transformers>=4.45,<5", "torch>=2"]
+realproject = ["requests>=2.31"]
+all = ["pytest>=7,<9", "coverage>=7", "sortedcontainers>=2.4", "radon>=6", "pandas>=1.5", "openpyxl>=3.1", "sentence-transformers>=3,<6", "transformers>=4.45,<5", "torch>=2", "requests>=2.31"]
+
+[project.scripts]
+testcopilot = "testcopilot.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
