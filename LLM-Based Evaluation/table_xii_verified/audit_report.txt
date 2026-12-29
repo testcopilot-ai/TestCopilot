@@ -1,0 +1,6 @@
+HumanEval C2: WRONG DATASET mapping: exact complete requirement set of MBPP C0, MBPP C1, MBPP C2, MBPP C3
+Raw file audit: 12/12 files present.
+Syntax-validation summaries and McNemar results are NOT mutation scores.
+TABLE XII MS NOT RECOMPUTED: no verified per-task MS/count file was supplied.
+Recover genuine per-task mutation results by configuration and canonical task IDs; do not infer MS from LLM evaluation or syntax PASS.
+BASELINE MS TESTS NOT RECOMPUTED: no matched per-task baseline MS data supplied.

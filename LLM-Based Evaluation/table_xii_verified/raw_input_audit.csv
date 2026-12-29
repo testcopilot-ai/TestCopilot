@@ -1,0 +1,13 @@
+dataset,configuration,source,expected_tasks,exists,rows,has_numeric_ms_column,error_evaluation_rows,unique_requirements,finding,unique_task_ids,pass_count,fail_count,invalid_syntax_count
+HumanEval,C0,HumanEvalu_Tools_AI_Evaluation_Results.xlsx,164,True,180,False,180,164.0,duplicate requirement records; not assumed to be independent tasks,,,,
+HumanEval,C1,HumanEvalu_Tools_AI_Evaluation_Results_temp_1.xlsx,164,True,199,False,0,164.0,duplicate requirement records; not assumed to be independent tasks,,,,
+HumanEval,C2,HumanEvalu_Tools_AI_Evaluation_Results_temp_2.xlsx,164,True,171,False,0,151.0,"WRONG DATASET mapping: exact complete requirement set of MBPP C0, MBPP C1, MBPP C2, MBPP C3",,,,
+HumanEval,C3,HumanEvalu_Tools_AI_Evaluation_Results_temp3.xlsx,164,True,166,False,0,164.0,duplicate requirement records; not assumed to be independent tasks,,,,
+MBPP,C0,Mbpp_Tools_AI_Evaluation_Results.xlsx,151,True,157,False,156,151.0,duplicate requirement records; not assumed to be independent tasks,,,,
+MBPP,C1,Mbpp_Tools_AI_Evaluation_Results_temp_1.xlsx,151,True,174,False,0,151.0,duplicate requirement records; not assumed to be independent tasks,,,,
+MBPP,C2,Mbpp_Tools_AI_Evaluation_Results_temp_2.xlsx,151,True,157,False,0,151.0,duplicate requirement records; not assumed to be independent tasks,,,,
+MBPP,C3,Mbpp_Tools_AI_Evaluation_Results_temp3.xlsx,151,True,158,False,0,151.0,duplicate requirement records; not assumed to be independent tasks,,,,
+LeetCode,C0,Leetcode_agentai_temp_0_Temp_0.csv,210,True,210,False,0,,,210.0,207.0,0.0,3.0
+LeetCode,C1,Leetcode_agentai_temp1_Temp_1.csv,210,True,210,False,0,,,210.0,199.0,8.0,3.0
+LeetCode,C2,Leetcode_agentai_temp2_Temp_2.csv,210,True,210,False,0,,,210.0,151.0,56.0,3.0
+LeetCode,C3,Leetcode_agentai_temp3_Temp_3.csv,210,True,210,False,0,,,210.0,196.0,11.0,3.0

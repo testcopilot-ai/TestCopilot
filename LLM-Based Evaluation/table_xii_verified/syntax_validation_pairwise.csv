@@ -1,0 +1,7 @@
+dataset,comparison,metric,n_paired,first_only_pass,second_only_pass,test,p_raw,p_holm
+LeetCode,C0 vs C1,syntax_validation_status_only,210,8,0,exact McNemar,0.0078125,0.015625
+LeetCode,C0 vs C2,syntax_validation_status_only,210,56,0,exact McNemar,2.7755575615628914e-17,1.6653345369377348e-16
+LeetCode,C0 vs C3,syntax_validation_status_only,210,11,0,exact McNemar,0.0009765625,0.0029296875
+LeetCode,C1 vs C2,syntax_validation_status_only,210,48,0,exact McNemar,7.105427357601002e-15,3.552713678800501e-14
+LeetCode,C1 vs C3,syntax_validation_status_only,210,5,2,exact McNemar,0.453125,0.453125
+LeetCode,C2 vs C3,syntax_validation_status_only,210,0,45,exact McNemar,5.684341886080802e-14,2.2737367544323206e-13
