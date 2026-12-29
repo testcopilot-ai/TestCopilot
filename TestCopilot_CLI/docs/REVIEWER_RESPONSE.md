@@ -12,4 +12,4 @@ We thank the reviewer for this suggestion. We have expanded the implementation d
 
 ## Add to root repository README after upload
 
-The installable TestCopilot command-line interface is available in [TestCopilot_CLI]([./TestCopilot_CLI/README.md](https://github.com/testcopilot-ai/TestCopilot/blob/main/TestCopilot_CLI/README.md)). See the directory for setup, model configuration, stage-by-stage commands, offline mutation evaluation, and examples.
+The installable TestCopilot command-line interface is available in [TestCopilot_CLI]([./TestCopilot_CLI/README.md]). See the directory for setup, model configuration, stage-by-stage commands, offline mutation evaluation, and examples.
