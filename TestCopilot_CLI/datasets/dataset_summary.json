@@ -1,0 +1,36 @@
+{
+  "cohort": {
+    "HumanEval": {
+      "tasks": 164,
+      "references": 164
+    },
+    "MBPP": {
+      "tasks": 151,
+      "references": 151,
+      "raw_signatures_with_invalid_declaration": 54,
+      "encoding_corrections": 1
+    },
+    "LeetCode": {
+      "tasks": 210,
+      "references": 210,
+      "historical_method_inference_mismatches": 34
+    }
+  },
+  "total_tasks": 525,
+  "total_references": 525,
+  "source_files": {
+    "RQ5_Reference_Datasets.zip": "a940245bae2eaab8a4662d5c609353dbae2a58e92c2dd15d0dbe1e2e41d6da11",
+    "HumanEvaludata.csv": "3519eebf8ade046fba9f1e7dc229490b272ca0aa1d0665529ad00d20df0e1291",
+    "eMbppdata.csv": "b3267ac049d4d514859f3d50f3a2e5f237602f864392d65268c687370de5fe8b",
+    "Leetcode_agentai_temp_0_Temp_0(6).csv": "32f0e02b2847b0af2cba1fa53f14965b662d325f029f3907708052380dd57391"
+  },
+  "verification": {
+    "task_rows": "PASS",
+    "reference_compile": "PASS",
+    "unique_ids_and_alignment": "PASS",
+    "target_declaration_match": "PASS",
+    "reference_runtime": "NOT_EXECUTED"
+  },
+  "historical_membership": "Saved 164/151/210 schema files; MBPP membership taken from the saved 151-ID schema, not the full 399-row CSV.",
+  "notes": "No tests or implementation bodies in generation task files. No mutation logs or metrics fabricated."
+}
