@@ -1,0 +1,9 @@
+{
+  "rows": 1350,
+  "per_task_sha256": "fdfafabd3b9493cf45fe6409a988fa4ed75ca25d9f606181231e0f8b56f661a9",
+  "python": "3.10.13 | packaged by conda-forge | (main, Dec 23 2023, 15:36:39) [GCC 12.3.0]",
+  "engine": "pytest",
+  "timeout": 10,
+  "jobs": 4,
+  "far_evaluated": false
+}

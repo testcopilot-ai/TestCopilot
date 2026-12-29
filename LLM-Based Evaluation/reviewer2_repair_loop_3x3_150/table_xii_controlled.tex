@@ -1,0 +1,43 @@
+\begin{table*}[t]
+\centering
+\caption{Repair-loop temperature and repair-budget sensitivity with a fixed output-token budget. MS is conditional on reference eligibility; yield is observed fault detection over all assigned tasks.}
+\label{tab:controlled_decoding_results}
+\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{llrrrrrrr}
+\toprule
+Dataset & Setting & $T$ & $M$ & $R_{\max}$ & Defined MS / Assigned & Mean MS & Sample SD & Yield (\%) \\
+\midrule
+HumanEval & Normal & 0 & 800 & 1 & 19/50 & 0.9256 & 0.1452 & 38.00 \\
+ & Normal & 0 & 800 & 2 & 19/50 & 0.9256 & 0.1452 & 38.00 \\
+ & Normal & 0 & 800 & 3 & 19/50 & 0.9256 & 0.1452 & 38.00 \\
+ & Standard & 1 & 800 & 1 & 19/50 & 0.9314 & 0.1459 & 38.00 \\
+ & Standard & 1 & 800 & 2 & 20/50 & 0.9293 & 0.1423 & 40.00 \\
+ & Standard & 1 & 800 & 3 & 20/50 & 0.9293 & 0.1423 & 40.00 \\
+ & Stochastic & 2 & 800 & 1 & 3/50 & 0.9444 & 0.0962 & 6.00 \\
+ & Stochastic & 2 & 800 & 2 & 3/50 & 0.9444 & 0.0962 & 6.00 \\
+ & Stochastic & 2 & 800 & 3 & 3/50 & 0.9444 & 0.0962 & 6.00 \\
+\midrule
+MBPP & Normal & 0 & 800 & 1 & 5/50 & 0.8714 & 0.2167 & 10.00 \\
+ & Normal & 0 & 800 & 2 & 5/50 & 0.8714 & 0.2167 & 10.00 \\
+ & Normal & 0 & 800 & 3 & 5/50 & 0.8714 & 0.2167 & 10.00 \\
+ & Standard & 1 & 800 & 1 & 5/50 & 0.8714 & 0.2167 & 10.00 \\
+ & Standard & 1 & 800 & 2 & 5/50 & 0.8714 & 0.2167 & 10.00 \\
+ & Standard & 1 & 800 & 3 & 5/50 & 0.8714 & 0.2167 & 10.00 \\
+ & Stochastic & 2 & 800 & 1 & 0/50 & -- & -- & 0.00 \\
+ & Stochastic & 2 & 800 & 2 & 0/50 & -- & -- & 0.00 \\
+ & Stochastic & 2 & 800 & 3 & 0/50 & -- & -- & 0.00 \\
+\midrule
+LeetCode & Normal & 0 & 800 & 1 & 1/50 & 1.0000 & -- & 2.00 \\
+ & Normal & 0 & 800 & 2 & 1/50 & 1.0000 & -- & 2.00 \\
+ & Normal & 0 & 800 & 3 & 1/50 & 1.0000 & -- & 2.00 \\
+ & Standard & 1 & 800 & 1 & 1/50 & 1.0000 & -- & 2.00 \\
+ & Standard & 1 & 800 & 2 & 1/50 & 1.0000 & -- & 2.00 \\
+ & Standard & 1 & 800 & 3 & 1/50 & 1.0000 & -- & 2.00 \\
+ & Stochastic & 2 & 800 & 1 & 0/50 & -- & -- & 0.00 \\
+ & Stochastic & 2 & 800 & 2 & 0/50 & -- & -- & 0.00 \\
+ & Stochastic & 2 & 800 & 3 & 0/50 & -- & -- & 0.00 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table*}

@@ -1,0 +1,4 @@
+dataset,full_roster,assigned,shared_input_ready,upstream_unavailable,assigned_nonempty_mutant_pools
+HumanEval,164,50,47,3,45
+MBPP,151,50,39,11,36
+LeetCode,210,50,28,22,50

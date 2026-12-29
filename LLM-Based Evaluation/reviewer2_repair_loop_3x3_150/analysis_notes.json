@@ -1,0 +1,14 @@
+{
+  "protocol": "reviewer2-comment7-repair-loop-temperature-budget-3x3-v1",
+  "model_reported": [
+    "deepseek-flash"
+  ],
+  "model_consistency_warning": false,
+  "tested_pairs_per_endpoint": 54,
+  "holm": "one family of 54 planned contrasts across the three datasets and six within-factor series, separately for MS and observed yield; undefined contrasts retain their place in the planned family size",
+  "ms": "conditional on passing all reference tests and nonempty mutant denominator; compare common-defined paired tasks only",
+  "yield_metric": "all assigned tasks; no observed kill counted as observed non-success, not a confirmed fault-detection failure",
+  "effect_size": "Vargha-Delaney A12: marginal dominance on common-defined paired cohorts",
+  "ci": "paired percentile bootstrap, 10000 resamples, seed 42; descriptive unadjusted 95% intervals",
+  "limitations": "shared pre-repair input; DeepSeek prospective study, not historical results or whole-pipeline sensitivity. One temperature trajectory per task; repair-cap comparisons share prefixes; no run-to-run variance claim. No equivalence claim. Prior upstream unavailability reported. Does not estimate the effect of changing token budget. No baseline inference unless separately supported. FAR not evaluated."
+}

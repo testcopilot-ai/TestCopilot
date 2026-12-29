@@ -1,0 +1,70 @@
+\begin{table*}[t]
+\centering
+\caption{Paired repair-loop comparisons at fixed repair cap or fixed temperature. Holm adjustment is applied separately to each endpoint across datasets and contrasts.}
+\label{tab:controlled_decoding_pairs}
+\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{llrrrrrr}
+\toprule
+Dataset & Contrast & Assigned pairs & MS pairs & MS $p_{adj}$ & $A_{12}$ & Yield diff. (pp) & Yield $p_{adj}$ \\
+\midrule
+HumanEval & Normal\_R1 vs Standard\_R1 & 50 & 18 & 1 & 0.500 & 0.00 & 1 \\
+ & Normal\_R1 vs Stochastic\_R1 & 50 & 3 & 1 & 0.500 & 32.00 & 0.00159 \\
+ & Standard\_R1 vs Stochastic\_R1 & 50 & 3 & 1 & 0.500 & 32.00 & 0.00159 \\
+ & Normal\_R2 vs Standard\_R2 & 50 & 19 & 1 & 0.500 & -2.00 & 1 \\
+ & Normal\_R2 vs Stochastic\_R2 & 50 & 3 & 1 & 0.500 & 32.00 & 0.00159 \\
+ & Standard\_R2 vs Stochastic\_R2 & 50 & 3 & 1 & 0.500 & 34.00 & $<0.001$ \\
+ & Normal\_R3 vs Standard\_R3 & 50 & 19 & 1 & 0.500 & -2.00 & 1 \\
+ & Normal\_R3 vs Stochastic\_R3 & 50 & 3 & 1 & 0.500 & 32.00 & 0.00159 \\
+ & Standard\_R3 vs Stochastic\_R3 & 50 & 3 & 1 & 0.500 & 34.00 & $<0.001$ \\
+ & Normal\_R1 vs Normal\_R2 & 50 & 19 & 1 & 0.500 & 0.00 & 1 \\
+ & Normal\_R1 vs Normal\_R3 & 50 & 19 & 1 & 0.500 & 0.00 & 1 \\
+ & Normal\_R2 vs Normal\_R3 & 50 & 19 & 1 & 0.500 & 0.00 & 1 \\
+ & Standard\_R1 vs Standard\_R2 & 50 & 19 & 1 & 0.500 & -2.00 & 1 \\
+ & Standard\_R1 vs Standard\_R3 & 50 & 19 & 1 & 0.500 & -2.00 & 1 \\
+ & Standard\_R2 vs Standard\_R3 & 50 & 20 & 1 & 0.500 & 0.00 & 1 \\
+ & Stochastic\_R1 vs Stochastic\_R2 & 50 & 3 & 1 & 0.500 & 0.00 & 1 \\
+ & Stochastic\_R1 vs Stochastic\_R3 & 50 & 3 & 1 & 0.500 & 0.00 & 1 \\
+ & Stochastic\_R2 vs Stochastic\_R3 & 50 & 3 & 1 & 0.500 & 0.00 & 1 \\
+\midrule
+MBPP & Normal\_R1 vs Standard\_R1 & 50 & 5 & 1 & 0.500 & 0.00 & 1 \\
+ & Normal\_R1 vs Stochastic\_R1 & 50 & 0 & -- & -- & 10.00 & 1 \\
+ & Standard\_R1 vs Stochastic\_R1 & 50 & 0 & -- & -- & 10.00 & 1 \\
+ & Normal\_R2 vs Standard\_R2 & 50 & 5 & 1 & 0.500 & 0.00 & 1 \\
+ & Normal\_R2 vs Stochastic\_R2 & 50 & 0 & -- & -- & 10.00 & 1 \\
+ & Standard\_R2 vs Stochastic\_R2 & 50 & 0 & -- & -- & 10.00 & 1 \\
+ & Normal\_R3 vs Standard\_R3 & 50 & 5 & 1 & 0.500 & 0.00 & 1 \\
+ & Normal\_R3 vs Stochastic\_R3 & 50 & 0 & -- & -- & 10.00 & 1 \\
+ & Standard\_R3 vs Stochastic\_R3 & 50 & 0 & -- & -- & 10.00 & 1 \\
+ & Normal\_R1 vs Normal\_R2 & 50 & 5 & 1 & 0.500 & 0.00 & 1 \\
+ & Normal\_R1 vs Normal\_R3 & 50 & 5 & 1 & 0.500 & 0.00 & 1 \\
+ & Normal\_R2 vs Normal\_R3 & 50 & 5 & 1 & 0.500 & 0.00 & 1 \\
+ & Standard\_R1 vs Standard\_R2 & 50 & 5 & 1 & 0.500 & 0.00 & 1 \\
+ & Standard\_R1 vs Standard\_R3 & 50 & 5 & 1 & 0.500 & 0.00 & 1 \\
+ & Standard\_R2 vs Standard\_R3 & 50 & 5 & 1 & 0.500 & 0.00 & 1 \\
+ & Stochastic\_R1 vs Stochastic\_R2 & 50 & 0 & -- & -- & 0.00 & 1 \\
+ & Stochastic\_R1 vs Stochastic\_R3 & 50 & 0 & -- & -- & 0.00 & 1 \\
+ & Stochastic\_R2 vs Stochastic\_R3 & 50 & 0 & -- & -- & 0.00 & 1 \\
+\midrule
+LeetCode & Normal\_R1 vs Standard\_R1 & 50 & 1 & -- & 0.500 & 0.00 & 1 \\
+ & Normal\_R1 vs Stochastic\_R1 & 50 & 0 & -- & -- & 2.00 & 1 \\
+ & Standard\_R1 vs Stochastic\_R1 & 50 & 0 & -- & -- & 2.00 & 1 \\
+ & Normal\_R2 vs Standard\_R2 & 50 & 1 & -- & 0.500 & 0.00 & 1 \\
+ & Normal\_R2 vs Stochastic\_R2 & 50 & 0 & -- & -- & 2.00 & 1 \\
+ & Standard\_R2 vs Stochastic\_R2 & 50 & 0 & -- & -- & 2.00 & 1 \\
+ & Normal\_R3 vs Standard\_R3 & 50 & 1 & -- & 0.500 & 0.00 & 1 \\
+ & Normal\_R3 vs Stochastic\_R3 & 50 & 0 & -- & -- & 2.00 & 1 \\
+ & Standard\_R3 vs Stochastic\_R3 & 50 & 0 & -- & -- & 2.00 & 1 \\
+ & Normal\_R1 vs Normal\_R2 & 50 & 1 & -- & 0.500 & 0.00 & 1 \\
+ & Normal\_R1 vs Normal\_R3 & 50 & 1 & -- & 0.500 & 0.00 & 1 \\
+ & Normal\_R2 vs Normal\_R3 & 50 & 1 & -- & 0.500 & 0.00 & 1 \\
+ & Standard\_R1 vs Standard\_R2 & 50 & 1 & -- & 0.500 & 0.00 & 1 \\
+ & Standard\_R1 vs Standard\_R3 & 50 & 1 & -- & 0.500 & 0.00 & 1 \\
+ & Standard\_R2 vs Standard\_R3 & 50 & 1 & -- & 0.500 & 0.00 & 1 \\
+ & Stochastic\_R1 vs Stochastic\_R2 & 50 & 0 & -- & -- & 0.00 & 1 \\
+ & Stochastic\_R1 vs Stochastic\_R3 & 50 & 0 & -- & -- & 0.00 & 1 \\
+ & Stochastic\_R2 vs Stochastic\_R3 & 50 & 0 & -- & -- & 0.00 & 1 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table*}
